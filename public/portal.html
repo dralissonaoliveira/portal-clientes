@@ -19,10 +19,10 @@
         --cor-rodape: #d8dce4;
       }
 
-      * { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: border-box; }
       body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background-color: var(--cor-fundo); 
+        background-color: var(--cor-fundo);
         min-height: 100vh;
         margin: 0;
         padding: 30px 12px 50px;
@@ -32,7 +32,7 @@
       .wrapper {
         max-width: 850px;
         margin: 0 auto;
-        background-color: var(--cor-container); 
+        background-color: var(--cor-container);
         border-radius: 12px;
         border: 1px solid #b8bfca;
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.16);
@@ -155,7 +155,7 @@
       .upload-card.success { border: 2px solid #2e7d32; background-color: #f1f8e9; }
       .upload-card.missing-error { border: 2px solid #c62828; background-color: #fff5f5; }
       .upload-card.highlight { border-color: var(--cor-destaque); background-color: #fcf9f2; }
-      
+
       .badge-req { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px; align-self: center; }
       .badge-obrigatorio { background-color: #faf3e6; color: var(--cor-destaque-hover); border: 1px solid #e0c899; }
       .badge-opcional { background-color: #f0f2f5; color: #656d78; border: 1px solid #d2d6dc; }
@@ -165,7 +165,7 @@
       .upload-card input[type="file"] { display: none; }
       .upload-btn { display: inline-block; background: #f4f6f9; border: 1px solid #c2c8d1; color: var(--cor-texto-principal); padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
       .upload-btn:hover { border-color: var(--cor-destaque); color: var(--cor-destaque); }
-      
+
       .status-text { margin-top: 14px; font-size: 13px; font-weight: 600; color: #8c939d; }
       .loaded .status-text { color: var(--cor-destaque-hover); }
       .success .status-text { color: #2e7d32; }
@@ -308,7 +308,7 @@
   </head>
   <body>
     <div class="wrapper" id="mainWrapper" style="display: none;">
-      
+
       <!-- CABEÇALHO DINÂMICO -->
       <div class="header" id="headerBox">
         <img id="logoImg" class="logo-img" alt="Logo" style="display: none;">
@@ -325,7 +325,7 @@
       </div>
 
       <div class="content-body" id="areaConteudo">
-        
+
         <div id="telaLogin">
           <h2>Acesso Restrito</h2>
           <form onsubmit="fazerLogin(event)">
@@ -343,7 +343,7 @@
         </div>
 
         <div id="telaPortal">
-          
+
           <div class="welcome-banner">
             <h2><span id="saudacaoTempo">Olá</span>, Sr.(a) <span id="nomeCliente"></span>!</h2>
             <p>Seja bem-vindo(a) à sua área segura de gestão de documentos. Este ambiente é exclusivo para que você baixe suas declarações e envie sua documentação com total praticidade, sigilo profissional e proteção de dados (LGPD) diretamente para nossa equipe jurídica.</p>
@@ -364,7 +364,7 @@
           <div class="section-divider">
             <span style="color: var(--cor-destaque);">2.</span> Envio de Documentos e Provas
           </div>
-          
+
           <div class="upload-grid" id="grid-documentos"></div>
 
           <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
@@ -556,7 +556,7 @@
         var senha = document.getElementById('loginSenha').value;
         var btn = document.getElementById('btnEntrar');
         var erro = document.getElementById('erroBox');
-        
+
         btn.disabled = true;
         btn.innerText = "VERIFICANDO...";
         erro.style.display = 'none';
@@ -566,15 +566,15 @@
             if (res.sucesso) {
               var hora = new Date().getHours();
               var textoSaudacao = "Boa noite";
-              if (hora >= 5 && hora < 12) { textoSaudacao = "Bom dia"; } 
+              if (hora >= 5 && hora < 12) { textoSaudacao = "Bom dia"; }
               else if (hora >= 12 && hora < 18) { textoSaudacao = "Boa tarde"; }
               document.getElementById('saudacaoTempo').innerText = textoSaudacao;
-              
+
               cpfLogado = String(cpf).replace(/\D/g, '');
               nomeLogado = res.nomeCompleto;
               primeiroNomeLogado = res.nome;
               document.getElementById('nomeCliente').innerText = res.nome;
-              
+
               desenharCartoes(res.perfil);
 
               document.getElementById('telaLogin').style.display = 'none';
@@ -947,7 +947,7 @@
           .then(function(res) {
             btn.disabled = false;
             btn.innerText = textoOriginal;
-            
+
             if (res.sucesso) {
               var link = document.createElement('a');
               link.href = 'data:application/pdf;base64,' + res.base64;
