@@ -148,28 +148,151 @@
 
       .section-divider { font-family: 'Cinzel', serif; font-size: 20px; color: var(--cor-texto-principal); font-weight: 700; border-bottom: 2px solid var(--cor-destaque); padding-bottom: 10px; margin: 40px 0 20px; display: flex; align-items: center; gap: 10px; }
 
+      /* SEÇÃO EM DESTAQUE: PROCURAÇÃO E CONTRATO ASSINADO */
+      .priority-box {
+        background: #fcfaf5;
+        border: 2px solid var(--cor-destaque);
+        border-radius: 10px;
+        padding: 22px 20px;
+        margin-bottom: 36px;
+        box-shadow: 0 6px 18px rgba(179, 139, 77, 0.12);
+      }
+      .priority-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .priority-title {
+        font-family: 'Cinzel', serif;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--cor-texto-principal);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .badge-destaque-topo {
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        border: 1px solid var(--cor-destaque);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 4px;
+      }
+      .priority-desc {
+        margin: 0 0 18px;
+        font-size: 13.5px;
+        color: #49505b;
+        line-height: 1.5;
+      }
+      .priority-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      @media (max-width: 640px) {
+        .priority-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .priority-actions {
+        margin-top: 18px;
+        text-align: center;
+      }
+      .btn-priority-send {
+        width: 100%;
+        max-width: 460px;
+        padding: 14px 22px;
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        border: 1.5px solid var(--cor-destaque);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.9px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-transform: uppercase;
+      }
+      .btn-priority-send:hover {
+        background-color: var(--cor-destaque);
+        color: #ffffff;
+      }
+      .btn-priority-send:disabled {
+        background: #8c939d;
+        border-color: #8c939d;
+        color: #fff;
+        cursor: not-allowed;
+      }
+      #alertaPrioritarios {
+        display: none;
+        background-color: #fdecea;
+        color: #b71c1c;
+        border: 1.5px solid #e57373;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin: 14px auto 0;
+        max-width: 540px;
+        text-align: left;
+        font-size: 13.5px;
+      }
+      #feedbackPrioritarios {
+        display: none;
+        background-color: #e8f5e9;
+        color: #1b5e20;
+        border: 1.5px solid #4caf50;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin: 14px auto 0;
+        max-width: 540px;
+        text-align: center;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
       /* CARTÕES DE SELEÇÃO DE ARQUIVOS */
       .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
       .upload-card { background: #fff; border: 1.5px dashed #b8bfca; border-radius: 8px; padding: 24px 20px 20px; text-align: center; transition: all 0.3s ease; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
       .upload-card.loaded { border: 2px solid var(--cor-destaque); background-color: #fcf9f2; }
       .upload-card.success { border: 2px solid #2e7d32; background-color: #f1f8e9; }
+      .upload-card.already-sent { border: 2px solid #2e7d32; background-color: #e8f5e9; }
       .upload-card.missing-error { border: 2px solid #c62828; background-color: #fff5f5; }
       .upload-card.highlight { border-color: var(--cor-destaque); background-color: #fcf9f2; }
 
       .badge-req { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px; align-self: center; }
       .badge-obrigatorio { background-color: #faf3e6; color: var(--cor-destaque-hover); border: 1px solid #e0c899; }
       .badge-opcional { background-color: #f0f2f5; color: #656d78; border: 1px solid #d2d6dc; }
+      .badge-enviado { background-color: #2e7d32; color: #ffffff; border: 1px solid #1b5e20; }
 
       .upload-card h4 { margin: 0 0 6px; color: var(--cor-texto-principal); font-size: 16px; }
       .upload-card p { margin: 0 0 18px; color: #666; font-size: 13px; line-height: 1.4; }
       .upload-card input[type="file"] { display: none; }
       .upload-btn { display: inline-block; background: #f4f6f9; border: 1px solid #c2c8d1; color: var(--cor-texto-principal); padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
       .upload-btn:hover { border-color: var(--cor-destaque); color: var(--cor-destaque); }
+      .already-sent .upload-btn { background: #ffffff; border-color: #2e7d32; color: #1b5e20; }
 
       .status-text { margin-top: 14px; font-size: 13px; font-weight: 600; color: #8c939d; }
       .loaded .status-text { color: var(--cor-destaque-hover); }
-      .success .status-text { color: #2e7d32; }
+      .success .status-text, .already-sent .status-text { color: #1b5e20; }
       .missing-error .status-text { color: #c62828; }
+
+      .sent-banner {
+        margin-top: 10px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background-color: #c8e6c9;
+        color: #1b5e20;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
 
       .file-list { margin-top: 12px; text-align: left; font-size: 12px; color: #24282e; max-height: 120px; overflow-y: auto; padding: 0 4px; }
       .file-item {
@@ -182,6 +305,9 @@
         align-items: center;
         gap: 8px;
         font-weight: 500;
+      }
+      .already-sent .file-item {
+        background: rgba(46, 125, 50, 0.12);
       }
       .file-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .btn-remove-file {
@@ -349,6 +475,27 @@
             <p>Seja bem-vindo(a) à sua área segura de gestão de documentos. Este ambiente é exclusivo para que você baixe suas declarações e envie sua documentação com total praticidade, sigilo profissional e proteção de dados (LGPD) diretamente para nossa equipe jurídica.</p>
           </div>
 
+          <!-- SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO ASSINADA E CONTRATO ASSINADO -->
+          <div class="priority-box" id="secaoPrioritaria">
+            <div class="priority-header">
+              <h3 class="priority-title">
+                <span style="color: var(--cor-destaque);">★</span> Procuração e Contrato Assinados
+              </h3>
+              <span class="badge-destaque-topo">Prioridade • Qualquer Ação</span>
+            </div>
+            <p class="priority-desc">
+              Independentemente do tipo de ação ou da solicitação de Justiça Gratuita, envie aqui a sua <strong>Procuração Assinada</strong> e o seu <strong>Contrato Assinado</strong>. Você pode enviar ambos de uma vez ou apenas um deles agora e voltar depois se precisar.
+            </p>
+            <div class="priority-grid" id="grid-prioritarios"></div>
+            <div class="priority-actions">
+              <button type="button" id="btnEnviarPrioritarios" class="btn-priority-send" onclick="iniciarEnvioPrioritarios()">
+                ENVIAR PROCURAÇÃO / CONTRATO ASSINADO
+              </button>
+              <div id="alertaPrioritarios"></div>
+              <div id="feedbackPrioritarios"></div>
+            </div>
+          </div>
+
           <!-- ÁREA 1: GERAÇÃO DE DOCUMENTOS -->
           <div class="section-divider">
             <span style="color: var(--cor-destaque);">1.</span> Geração de Documentos
@@ -370,7 +517,7 @@
           <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
           <div class="submit-panel" id="painelEnvioFinal">
             <p>
-              Após carregar todos os documentos obrigatórios nos cartões acima, clique no botão abaixo para concluir o envio ao escritório.
+              Após carregar todos os documentos obrigatórios nos cartões acima, clique no botão abaixo para concluir o envio ao escritório. Caso já tenha enviado algum documento anteriormente, ele já estará marcado em verde e você poderá enviar novos documentos ou provas a qualquer momento.
             </p>
 
             <div id="alertaFaltantes"></div>
@@ -427,7 +574,10 @@
       var nomeLogado = "";
       var primeiroNomeLogado = "";
       var registroCartoes = {};
+      var documentosJaEnviadosMap = {};
       var envioEmAndamento = false;
+
+      var PRIORITARIOS_IDS = ['proc-assinada', 'contrato-assinado'];
 
       function chamarApiPost(payload) {
         return fetch(API_URL, {
@@ -574,6 +724,9 @@
               nomeLogado = res.nomeCompleto;
               primeiroNomeLogado = res.nome;
               document.getElementById('nomeCliente').innerText = res.nome;
+              documentosJaEnviadosMap = (res.documentosEnviados && typeof res.documentosEnviados === 'object')
+                ? res.documentosEnviados
+                : {};
 
               desenharCartoes(res.perfil);
 
@@ -594,12 +747,74 @@
           });
       }
 
+      function obterInfoJaEnviado_(idCartao, titulo) {
+        if (!documentosJaEnviadosMap) return null;
+        if (documentosJaEnviadosMap[idCartao]) return documentosJaEnviadosMap[idCartao];
+        if (titulo && documentosJaEnviadosMap[titulo]) return documentosJaEnviadosMap[titulo];
+        return null;
+      }
+
       function desenharCartoes(perfil) {
+        var gridPrioritarios = document.getElementById('grid-prioritarios');
         var gridDocumentos = document.getElementById('grid-documentos');
         var gridBotoes = document.getElementById('grid-botoes-declaracao');
+        gridPrioritarios.innerHTML = '';
         gridDocumentos.innerHTML = '';
         gridBotoes.innerHTML = '';
         registroCartoes = {};
+
+        function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque) {
+          var jaEnviado = obterInfoJaEnviado_(id, titulo);
+          var classeDestaque = ehDestaque ? ' highlight' : '';
+          var classeEnviado = jaEnviado ? ' already-sent' : '';
+
+          var badgeHtml = jaEnviado
+            ? '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>'
+            : (obrigatorio
+                ? '<span class="badge-req badge-obrigatorio" id="badge-card-' + id + '">Obrigatório</span>'
+                : '<span class="badge-req badge-opcional" id="badge-card-' + id + '">Opcional</span>');
+
+          var attrMultiple = multiplo ? 'multiple' : '';
+          var textoBotao = jaEnviado
+            ? (multiplo ? 'Reenviar / Selecionar Arquivo(s)' : 'Reenviar / Selecionar Arquivo')
+            : (multiplo ? 'Selecionar Arquivo(s)' : 'Selecionar Arquivo');
+
+          var statusInicial = jaEnviado
+            ? '✓ Este documento já foi enviado anteriormente.'
+            : 'Aguardando arquivo...';
+
+          var bannerEnviadoHtml = jaEnviado
+            ? '<div class="sent-banner" id="sent-banner-' + id + '">✓ Documento já enviado ao escritório' +
+              (jaEnviado.nomeSalvo ? ' (' + jaEnviado.nomeSalvo + ')' : '') +
+              '. Você pode reenviar caso deseje atualizar.</div>'
+            : '<div class="sent-banner" id="sent-banner-' + id + '" style="display:none;"></div>';
+
+          return `
+            <div class="upload-card${classeDestaque}${classeEnviado}" id="card-${id}">
+              <div>${badgeHtml}<h4>${titulo}</h4><p>${subtitulo}</p></div>
+              <div>
+                <label class="upload-btn" id="btn-label-card-${id}">
+                  ${textoBotao}
+                  <input type="file" ${attrMultiple} onchange="carregarNaFila(this, '${id}')">
+                </label>
+                <div class="status-text" id="status-card-${id}">${statusInicial}</div>
+                ${bannerEnviadoHtml}
+                <div class="file-list" id="list-card-${id}"></div>
+              </div>
+            </div>`;
+        }
+
+        function addPriorityCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false) {
+          registroCartoes[id] = {
+            id: id,
+            titulo: titulo,
+            obrigatorio: obrigatorio,
+            multiplo: multiplo,
+            prioritario: true,
+            arquivos: []
+          };
+          gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, true);
+        }
 
         function addCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false, ehDestaque = false) {
           registroCartoes[id] = {
@@ -607,27 +822,10 @@
             titulo: titulo,
             obrigatorio: obrigatorio,
             multiplo: multiplo,
+            prioritario: false,
             arquivos: []
           };
-
-          var classeDestaque = ehDestaque ? ' highlight' : '';
-          var badgeHtml = obrigatorio ? '<span class="badge-req badge-obrigatorio">Obrigatório</span>' : '<span class="badge-req badge-opcional">Opcional</span>';
-          var attrMultiple = multiplo ? 'multiple' : '';
-          var textoBotao = multiplo ? 'Selecionar Arquivo(s)' : 'Selecionar Arquivo';
-
-          var cardHtml = `
-            <div class="upload-card${classeDestaque}" id="card-${id}">
-              <div>${badgeHtml}<h4>${titulo}</h4><p>${subtitulo}</p></div>
-              <div>
-                <label class="upload-btn">
-                  ${textoBotao}
-                  <input type="file" ${attrMultiple} onchange="carregarNaFila(this, '${id}')">
-                </label>
-                <div class="status-text" id="status-card-${id}">Aguardando arquivo...</div>
-                <div class="file-list" id="list-card-${id}"></div>
-              </div>
-            </div>`;
-          gridDocumentos.innerHTML += cardHtml;
+          gridDocumentos.innerHTML += buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque);
         }
 
         function addDeclaracao(id, titulo, codigoId) {
@@ -635,10 +833,12 @@
           gridBotoes.innerHTML += btnHtml;
         }
 
-        // DOCUMENTOS FIXOS
-        addDeclaracao('procuracao', 'PROCURAÇÃO AD JUDICIA', 'Procuracao');
-        addCard('proc-assinada', 'Procuração Assinada', 'Anexe o documento gerado acima devidamente assinado', true, false, true);
+        // SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO PRIMEIRO, CONTRATO ASSINADO DEPOIS (HORIZONTAL)
+        addPriorityCard('proc-assinada', 'Procuração Assinada', 'Anexe a procuração assinada (Gov.br, digital ou manuscrita)', true, false);
+        addPriorityCard('contrato-assinado', 'Contrato Assinado', 'Anexe o contrato assinado referente ao seu atendimento', true, false);
 
+        // DOCUMENTOS FIXOS (ÁREA 1 E ÁREA 2)
+        addDeclaracao('procuracao', 'PROCURAÇÃO AD JUDICIA', 'Procuracao');
         addDeclaracao('hipossuficiencia', 'DECLARAÇÃO DE HIPOSSUFICIÊNCIA', 'Hipossuficiencia');
         addCard('hipo-assinada', 'Declaração de Hipossuficiência', 'Anexe o documento gerado acima devidamente assinado', true, false, true);
 
@@ -727,6 +927,7 @@
         inputElement.value = "";
         atualizarVisualCartao(idCartao);
         document.getElementById('alertaFaltantes').style.display = 'none';
+        document.getElementById('alertaPrioritarios').style.display = 'none';
       }
 
       function removerArquivoDaFila(idCartao, indiceArquivo) {
@@ -738,22 +939,78 @@
         atualizarVisualCartao(idCartao);
       }
 
+      function marcarCartaoComoEnviadoVisual_(idCartao, nomeSalvo) {
+        var infoCartao = registroCartoes[idCartao];
+        var titulo = infoCartao ? infoCartao.titulo : idCartao;
+
+        documentosJaEnviadosMap[idCartao] = {
+          tipoDoc: titulo,
+          nomeSalvo: nomeSalvo || '',
+          enviadoEm: new Date().toISOString()
+        };
+        if (titulo) {
+          documentosJaEnviadosMap[titulo] = documentosJaEnviadosMap[idCartao];
+        }
+
+        var cardEl = document.getElementById('card-' + idCartao);
+        var statusEl = document.getElementById('status-card-' + idCartao);
+        var badgeEl = document.getElementById('badge-card-' + idCartao);
+        var bannerEl = document.getElementById('sent-banner-' + idCartao);
+        var labelBtnEl = document.getElementById('btn-label-card-' + idCartao);
+
+        if (cardEl) {
+          cardEl.classList.remove('missing-error', 'loaded', 'success');
+          cardEl.classList.add('already-sent');
+        }
+        if (badgeEl) {
+          badgeEl.className = 'badge-req badge-enviado';
+          badgeEl.innerText = '✓ Já enviado';
+        }
+        if (labelBtnEl && infoCartao) {
+          var inputEl = labelBtnEl.querySelector('input[type="file"]');
+          var novoTexto = infoCartao.multiplo ? 'Reenviar / Selecionar Arquivo(s)' : 'Reenviar / Selecionar Arquivo';
+          if (inputEl) {
+            labelBtnEl.innerHTML = novoTexto + '<input type="file" ' + (infoCartao.multiplo ? 'multiple' : '') + ' onchange="carregarNaFila(this, \'' + idCartao + '\')">';
+          }
+        }
+        if (statusEl) {
+          statusEl.style.color = '#1b5e20';
+          statusEl.innerText = '✓ Este documento já foi enviado anteriormente.';
+        }
+        if (bannerEl) {
+          bannerEl.style.display = 'block';
+          bannerEl.innerHTML = '✓ Documento já enviado ao escritório' +
+            (nomeSalvo ? ' (' + nomeSalvo + ')' : '') +
+            '. Você pode reenviar caso deseje atualizar.';
+        }
+      }
+
       function atualizarVisualCartao(idCartao) {
         var infoCartao = registroCartoes[idCartao];
         var cardEl = document.getElementById('card-' + idCartao);
         var statusEl = document.getElementById('status-card-' + idCartao);
         var listEl = document.getElementById('list-card-' + idCartao);
+        var jaEnviado = obterInfoJaEnviado_(idCartao, infoCartao ? infoCartao.titulo : '');
 
         cardEl.classList.remove('missing-error', 'loaded', 'success');
+        if (jaEnviado) {
+          cardEl.classList.add('already-sent');
+        }
         listEl.innerHTML = '';
 
         if (infoCartao.arquivos.length === 0) {
-          statusEl.innerText = "Aguardando arquivo...";
+          statusEl.style.color = jaEnviado ? '#1b5e20' : '#8c939d';
+          statusEl.innerText = jaEnviado
+            ? '✓ Este documento já foi enviado anteriormente.'
+            : 'Aguardando arquivo...';
           return;
         }
 
         cardEl.classList.add('loaded');
-        statusEl.innerText = "✓ Carregado (aguardando envio final)";
+        statusEl.style.color = 'var(--cor-destaque-hover)';
+        statusEl.innerText = jaEnviado
+          ? '✓ Novo arquivo selecionado para reenvio'
+          : '✓ Carregado (aguardando envio)';
 
         for (var i = 0; i < infoCartao.arquivos.length; i++) {
           var item = document.createElement('div');
@@ -763,6 +1020,128 @@
             '<button type="button" class="btn-remove-file" title="Remover arquivo" onclick="removerArquivoDaFila(\'' + idCartao + '\', ' + i + ')">✕</button>';
           listEl.appendChild(item);
         }
+      }
+
+      function enviarItemUnicoPromessa_(itemFila) {
+        return new Promise(function(resolve, reject) {
+          var leitor = new FileReader();
+          leitor.onload = function(e) {
+            var payload = {
+              perfilAtual: perfilAtual,
+              bytes: e.target.result.split(',')[1],
+              mimeType: itemFila.arquivo.type,
+              nomeOriginal: itemFila.arquivo.name,
+              tipoDoc: itemFila.tipoDoc,
+              idCartao: itemFila.idCartao,
+              cpf: cpfLogado,
+              nomeCompleto: nomeLogado
+            };
+
+            chamarApiPost({ acao: 'salvarDocumento', dados: payload })
+              .then(function(res) {
+                if (res && res.sucesso) {
+                  resolve(res);
+                } else {
+                  reject(new Error((res && res.mensagem) || 'Falha ao enviar documento.'));
+                }
+              })
+              .catch(function(err) {
+                reject(err);
+              });
+          };
+          leitor.onerror = function() {
+            reject(new Error('Falha ao ler o arquivo selecionado.'));
+          };
+          leitor.readAsDataURL(itemFila.arquivo);
+        });
+      }
+
+      function iniciarEnvioPrioritarios() {
+        if (envioEmAndamento) return;
+
+        var alertaPrio = document.getElementById('alertaPrioritarios');
+        var feedbackPrio = document.getElementById('feedbackPrioritarios');
+        alertaPrio.style.display = 'none';
+        feedbackPrio.style.display = 'none';
+
+        var filaPrio = [];
+        for (var i = 0; i < PRIORITARIOS_IDS.length; i++) {
+          var idP = PRIORITARIOS_IDS[i];
+          var infoP = registroCartoes[idP];
+          if (infoP && infoP.arquivos.length > 0) {
+            for (var j = 0; j < infoP.arquivos.length; j++) {
+              filaPrio.push({
+                idCartao: idP,
+                tipoDoc: infoP.titulo,
+                arquivo: infoP.arquivos[j]
+              });
+            }
+          }
+        }
+
+        if (filaPrio.length === 0) {
+          alertaPrio.innerHTML = '<strong>Atenção:</strong> Selecione a Procuração Assinada e/ou o Contrato Assinado antes de clicar em enviar.';
+          alertaPrio.style.display = 'block';
+          return;
+        }
+
+        envioEmAndamento = true;
+        var btnPrio = document.getElementById('btnEnviarPrioritarios');
+        btnPrio.disabled = true;
+        btnPrio.innerText = 'ENVIANDO...';
+
+        var idx = 0;
+        var enviadosSucesso = [];
+
+        function proximoPrio() {
+          if (idx >= filaPrio.length) {
+            envioEmAndamento = false;
+            btnPrio.disabled = false;
+            btnPrio.innerText = 'ENVIAR PROCURAÇÃO / CONTRATO ASSINADO';
+
+            for (var k = 0; k < PRIORITARIOS_IDS.length; k++) {
+              var idLimpo = PRIORITARIOS_IDS[k];
+              if (registroCartoes[idLimpo] && registroCartoes[idLimpo].arquivos.length > 0) {
+                registroCartoes[idLimpo].arquivos = [];
+                var listP = document.getElementById('list-card-' + idLimpo);
+                if (listP) listP.innerHTML = '';
+              }
+            }
+
+            feedbackPrio.innerHTML = '✓ Enviado com sucesso (' + enviadosSucesso.join(', ') + '). Os documentos já estão marcados em verde.';
+            feedbackPrio.style.display = 'block';
+            return;
+          }
+
+          var atual = filaPrio[idx];
+          var statusEl = document.getElementById('status-card-' + atual.idCartao);
+          if (statusEl) {
+            statusEl.style.color = 'var(--cor-destaque-hover)';
+            statusEl.innerText = 'Enviando para o escritório...';
+          }
+
+          enviarItemUnicoPromessa_(atual)
+            .then(function(res) {
+              var nomeSalvo = res.nomeSalvo || atual.tipoDoc;
+              enviadosSucesso.push(atual.tipoDoc);
+              marcarCartaoComoEnviadoVisual_(atual.idCartao, nomeSalvo);
+              idx++;
+              proximoPrio();
+            })
+            .catch(function(err) {
+              envioEmAndamento = false;
+              btnPrio.disabled = false;
+              btnPrio.innerText = 'ENVIAR PROCURAÇÃO / CONTRATO ASSINADO';
+              if (statusEl) {
+                statusEl.style.color = '#b71c1c';
+                statusEl.innerText = 'Erro: ' + err.message;
+              }
+              alertaPrio.innerHTML = '<strong>Erro no envio:</strong> ' + err.message;
+              alertaPrio.style.display = 'block';
+            });
+        }
+
+        proximoPrio();
       }
 
       function iniciarEnvioEmLote() {
@@ -775,8 +1154,9 @@
           if (Object.prototype.hasOwnProperty.call(registroCartoes, idCartao)) {
             var info = registroCartoes[idCartao];
             var cardEl = document.getElementById('card-' + idCartao);
+            var jaEnviado = obterInfoJaEnviado_(idCartao, info.titulo);
 
-            if (info.obrigatorio && info.arquivos.length === 0) {
+            if (info.obrigatorio && info.arquivos.length === 0 && !jaEnviado) {
               faltantes.push(info.titulo);
               cardEl.classList.add('missing-error');
               document.getElementById('status-card-' + idCartao).innerText = "⚠ Documento obrigatório pendente";
@@ -807,7 +1187,7 @@
         }
 
         if (filaCompleta.length === 0) {
-          alertaEl.innerHTML = '<strong>Atenção:</strong> Selecione pelo menos um documento antes de enviar.';
+          alertaEl.innerHTML = '<strong>Atenção:</strong> Selecione pelo menos um novo documento antes de enviar.';
           alertaEl.style.display = 'block';
           return;
         }
@@ -857,60 +1237,31 @@
           barra.style.width = pctAtual + '%';
           textoProg.innerText = 'Enviando ' + (indiceAtual + 1) + ' de ' + total + ' (' + itemFila.tipoDoc + ') — ' + pctAtual + '%';
 
-          var cardEl = document.getElementById('card-' + itemFila.idCartao);
           var statusEl = document.getElementById('status-card-' + itemFila.idCartao);
           statusEl.style.color = 'var(--cor-destaque-hover)';
           statusEl.innerText = 'Enviando para o escritório...';
 
-          var leitor = new FileReader();
-          leitor.onload = function(e) {
-            var payload = {
-              perfilAtual: perfilAtual,
-              bytes: e.target.result.split(',')[1],
-              mimeType: itemFila.arquivo.type,
-              nomeOriginal: itemFila.arquivo.name,
-              tipoDoc: itemFila.tipoDoc,
-              cpf: cpfLogado,
-              nomeCompleto: nomeLogado
-            };
+          enviarItemUnicoPromessa_(itemFila)
+            .then(function(res) {
+              var nomeSalvo = res.nomeSalvo || itemFila.tipoDoc;
+              arquivosSalvosNomes.push(nomeSalvo);
+              marcarCartaoComoEnviadoVisual_(itemFila.idCartao, nomeSalvo);
 
-            chamarApiPost({ acao: 'salvarDocumento', dados: payload })
-              .then(function(res) {
-                if (res.sucesso) {
-                  cardEl.classList.remove('loaded');
-                  cardEl.classList.add('success');
-                  statusEl.style.color = '#2e7d32';
-                  statusEl.innerText = res.identificadoPorId
-                    ? "✓ Identificado e salvo como: " + res.documentoIdentificado
-                    : "✓ Enviado com sucesso";
+              indiceAtual++;
+              var pctConcluido = Math.round((indiceAtual / total) * 100);
+              barra.style.width = pctConcluido + '%';
+              textoProg.innerText = 'Progresso do envio: ' + pctConcluido + '%';
 
-                  arquivosSalvosNomes.push(res.nomeSalvo || itemFila.tipoDoc);
-
-                  indiceAtual++;
-                  var pctConcluido = Math.round((indiceAtual / total) * 100);
-                  barra.style.width = pctConcluido + '%';
-                  textoProg.innerText = 'Progresso do envio: ' + pctConcluido + '%';
-
-                  enviarProximoDaFila();
-                } else {
-                  envioEmAndamento = false;
-                  btnEnviar.disabled = false;
-                  btnEnviar.innerText = "TENTAR NOVAMENTE";
-                  statusEl.style.color = '#b71c1c';
-                  statusEl.innerText = "Erro: " + res.mensagem;
-                  textoProg.innerText = "Envio interrompido no arquivo: " + itemFila.arquivo.name;
-                }
-              })
-              .catch(function() {
-                envioEmAndamento = false;
-                btnEnviar.disabled = false;
-                btnEnviar.innerText = "TENTAR NOVAMENTE";
-                statusEl.style.color = '#b71c1c';
-                statusEl.innerText = "Falha de conexão.";
-                textoProg.innerText = "Falha de conexão com o servidor. Clique em Tentar Novamente.";
-              });
-          };
-          leitor.readAsDataURL(itemFila.arquivo);
+              enviarProximoDaFila();
+            })
+            .catch(function() {
+              envioEmAndamento = false;
+              btnEnviar.disabled = false;
+              btnEnviar.innerText = "TENTAR NOVAMENTE";
+              statusEl.style.color = '#b71c1c';
+              statusEl.innerText = "Falha de conexão.";
+              textoProg.innerText = "Falha de conexão com o servidor. Clique em Tentar Novamente.";
+            });
         }
 
         enviarProximoDaFila();
@@ -968,3 +1319,4 @@
     </script>
   </body>
 </html>
+```[cite: 18]
