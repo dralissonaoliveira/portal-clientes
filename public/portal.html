@@ -148,7 +148,16 @@
 
       .section-divider { font-family: 'Cinzel', serif; font-size: 20px; color: var(--cor-texto-principal); font-weight: 700; border-bottom: 2px solid var(--cor-destaque); padding-bottom: 10px; margin: 40px 0 20px; display: flex; align-items: center; gap: 10px; }
 
-      /* SEÇÃO EM DESTAQUE: PROCURAÇÃO E CONTRATO ASSINADO */
+      .gov-link {
+        color: var(--cor-destaque-hover);
+        font-weight: 700;
+        text-decoration: underline;
+      }
+      .gov-link:hover {
+        color: var(--cor-texto-principal);
+      }
+
+      /* SEÇÃO EM DESTAQUE: PROCURAÇÃO E CONTRATO ASSINADOS */
       .priority-box {
         background: #fcfaf5;
         border: 2px solid var(--cor-destaque);
@@ -175,22 +184,11 @@
         align-items: center;
         gap: 8px;
       }
-      .badge-destaque-topo {
-        background-color: var(--cor-principal);
-        color: var(--cor-texto-botao);
-        border: 1px solid var(--cor-destaque);
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.9px;
-        text-transform: uppercase;
-        padding: 4px 10px;
-        border-radius: 4px;
-      }
       .priority-desc {
         margin: 0 0 18px;
-        font-size: 13.5px;
+        font-size: 14px;
         color: #49505b;
-        line-height: 1.5;
+        line-height: 1.55;
       }
       .priority-grid {
         display: grid;
@@ -481,10 +479,9 @@
               <h3 class="priority-title">
                 <span style="color: var(--cor-destaque);">★</span> Procuração e Contrato Assinados
               </h3>
-              <span class="badge-destaque-topo">Prioridade • Qualquer Ação</span>
             </div>
             <p class="priority-desc">
-              Independentemente do tipo de ação ou da solicitação de Justiça Gratuita, envie aqui a sua <strong>Procuração Assinada</strong> e o seu <strong>Contrato Assinado</strong>. Você pode enviar ambos de uma vez ou apenas um deles agora e voltar depois se precisar.
+              Esta é uma seção separada para subir apenas a <strong>Procuração Assinada</strong> e o <strong>Contrato Assinado</strong>. Assim que você gerar e assinar a procuração ou receber o contrato, pode enviar um ou outro ou ambos de uma vez por aqui — você pode assinar preferencialmente pelo <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a>.
             </p>
             <div class="priority-grid" id="grid-prioritarios"></div>
             <div class="priority-actions">
@@ -502,7 +499,7 @@
           </div>
           <div id="area-declaracoes" style="text-align: center; margin-bottom: 40px;">
             <p style="margin: 0 auto 25px; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify;">
-              Selecione os botões abaixo para emitir a documentação jurídica personalizada para o seu caso. Recomendamos que a assinatura seja feita <strong>preferencialmente via Gov.br</strong> ou certificado digital. Se optar pela impressão e assinatura manual, digitalize o documento ou tire uma foto nítida e anexe no respectivo campo abaixo.
+              Selecione os botões abaixo para emitir a documentação jurídica personalizada para o seu caso. Recomendamos que a assinatura seja feita <strong>preferencialmente via <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a></strong> ou certificado digital. Se optar pela impressão e assinatura manual, digitalize o documento ou tire uma foto nítida e anexe no respectivo campo abaixo.
             </p>
             <div id="grid-botoes-declaracao" style="max-width: 450px; margin: 0 auto;"></div>
           </div>
@@ -517,7 +514,7 @@
           <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
           <div class="submit-panel" id="painelEnvioFinal">
             <p>
-              Após carregar todos os documentos obrigatórios nos cartões acima, clique no botão abaixo para concluir o envio ao escritório. Caso já tenha enviado algum documento anteriormente, ele já estará marcado em verde e você poderá enviar novos documentos ou provas a qualquer momento.
+              Após carregar todos os documentos obrigatórios nos cartões abaixo, clique no botão abaixo para concluir o envio ao escritório. Caso já tenha enviado algum documento anteriormente, ele já estará marcado em verde e você poderá enviar novos documentos ou provas a qualquer momento.
             </p>
 
             <div id="alertaFaltantes"></div>
@@ -763,16 +760,21 @@
         gridBotoes.innerHTML = '';
         registroCartoes = {};
 
-        function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque) {
+        function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, mostrarBadge) {
           var jaEnviado = obterInfoJaEnviado_(id, titulo);
           var classeDestaque = ehDestaque ? ' highlight' : '';
           var classeEnviado = jaEnviado ? ' already-sent' : '';
 
-          var badgeHtml = jaEnviado
-            ? '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>'
-            : (obrigatorio
-                ? '<span class="badge-req badge-obrigatorio" id="badge-card-' + id + '">Obrigatório</span>'
-                : '<span class="badge-req badge-opcional" id="badge-card-' + id + '">Opcional</span>');
+          var badgeHtml = '';
+          if (mostrarBadge !== false) {
+            badgeHtml = jaEnviado
+              ? '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>'
+              : (obrigatorio
+                  ? '<span class="badge-req badge-obrigatorio" id="badge-card-' + id + '">Obrigatório</span>'
+                  : '<span class="badge-req badge-opcional" id="badge-card-' + id + '">Opcional</span>');
+          } else if (jaEnviado) {
+            badgeHtml = '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>';
+          }
 
           var attrMultiple = multiplo ? 'multiple' : '';
           var textoBotao = jaEnviado
@@ -804,16 +806,16 @@
             </div>`;
         }
 
-        function addPriorityCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false) {
+        function addPriorityCard(id, titulo, subtitulo, multiplo = false) {
           registroCartoes[id] = {
             id: id,
             titulo: titulo,
-            obrigatorio: obrigatorio,
+            obrigatorio: false,
             multiplo: multiplo,
             prioritario: true,
             arquivos: []
           };
-          gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, true);
+          gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, false, multiplo, true, false);
         }
 
         function addCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false, ehDestaque = false) {
@@ -825,7 +827,7 @@
             prioritario: false,
             arquivos: []
           };
-          gridDocumentos.innerHTML += buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque);
+          gridDocumentos.innerHTML += buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, true);
         }
 
         function addDeclaracao(id, titulo, codigoId) {
@@ -834,8 +836,8 @@
         }
 
         // SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO PRIMEIRO, CONTRATO ASSINADO DEPOIS (HORIZONTAL)
-        addPriorityCard('proc-assinada', 'Procuração Assinada', 'Anexe a procuração assinada (Gov.br, digital ou manuscrita)', true, false);
-        addPriorityCard('contrato-assinado', 'Contrato Assinado', 'Anexe o contrato assinado referente ao seu atendimento', true, false);
+        addPriorityCard('proc-assinada', 'Procuração Assinada', 'Anexe a procuração assinada (Gov.br, digital ou manuscrita)', false);
+        addPriorityCard('contrato-assinado', 'Contrato Assinado', 'Anexe o contrato assinado referente ao seu atendimento', false);
 
         // DOCUMENTOS FIXOS (ÁREA 1 E ÁREA 2)
         addDeclaracao('procuracao', 'PROCURAÇÃO AD JUDICIA', 'Procuracao');
@@ -1148,11 +1150,24 @@
         if (envioEmAndamento) return;
 
         var faltantes = [];
-        var filaCompleta = [];
+        var filaSecaoBaixo = [];
+        var filaPrioritariosAnexados = [];
 
         for (var idCartao in registroCartoes) {
           if (Object.prototype.hasOwnProperty.call(registroCartoes, idCartao)) {
             var info = registroCartoes[idCartao];
+
+            if (info.prioritario) {
+              for (var p = 0; p < info.arquivos.length; p++) {
+                filaPrioritariosAnexados.push({
+                  idCartao: idCartao,
+                  tipoDoc: info.titulo,
+                  arquivo: info.arquivos[p]
+                });
+              }
+              continue;
+            }
+
             var cardEl = document.getElementById('card-' + idCartao);
             var jaEnviado = obterInfoJaEnviado_(idCartao, info.titulo);
 
@@ -1163,7 +1178,7 @@
             } else {
               cardEl.classList.remove('missing-error');
               for (var j = 0; j < info.arquivos.length; j++) {
-                filaCompleta.push({
+                filaSecaoBaixo.push({
                   idCartao: idCartao,
                   tipoDoc: info.titulo,
                   arquivo: info.arquivos[j]
@@ -1185,6 +1200,8 @@
           alertaEl.style.display = 'block';
           return;
         }
+
+        var filaCompleta = filaPrioritariosAnexados.concat(filaSecaoBaixo);
 
         if (filaCompleta.length === 0) {
           alertaEl.innerHTML = '<strong>Atenção:</strong> Selecione pelo menos um novo documento antes de enviar.';
@@ -1319,3 +1336,4 @@
     </script>
   </body>
 </html>
+```[cite: 17, 18]
