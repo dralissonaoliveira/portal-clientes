@@ -462,6 +462,7 @@
                     <option value="PJ">Pessoa Jurídica (PJ)</option>
                     <option value="Autônomo">Autônomo(a) / Profissional Liberal</option>
                     <option value="Aposentado">Aposentado(a) ou Pensionista</option>
+                    <option value="Estudante">Estudante</option>
                     <option value="Sem Renda Fixa">Sem renda fixa no momento</option>
                   </select>
                 </div>
@@ -484,6 +485,7 @@
                   <option value="Afastado">Afastado(a) por Motivo Médico ou Acidente</option>
                   <option value="Benefício Social">Beneficiário(a) de Programa Social</option>
                   <option value="Aposentado">Aposentado(a) ou Pensionista</option>
+                  <option value="Estudante">Estudante</option>
                   <option value="Sem Renda Fixa">Sem vínculo empregatício / Sem renda fixa</option>
                 </select>
               </div>
@@ -1181,16 +1183,5 @@
           });
       }
     </script>
-<script>
-  // Repassa o parâmetro de cor (ex: ?p=OAS) para o sistema do Google
-  window.addEventListener('DOMContentLoaded', function() {
-    var parametrosDaUrl = window.location.search;
-    if (parametrosDaUrl) {
-      var iframe = document.querySelector('iframe');
-      if (iframe && iframe.src.indexOf('?') === -1) {
-        iframe.src = iframe.src + parametrosDaUrl;
-      }
-    }
-  });
-</script>
+  </body>
 </html>
