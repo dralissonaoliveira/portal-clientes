@@ -18,9 +18,11 @@
         --cor-fundo: #cfd4dd;
         --cor-container: #e4e7ed;
         --cor-rodape: #d8dce4;
+        --cor-nome-titulo: #e0e4e8;
+        --cor-frase-subtitulo: #b8bec8;
       }
 
-      * { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: border-box; }
       body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         background-color: var(--cor-fundo);
@@ -75,12 +77,14 @@
         font-family: 'Cinzel', serif;
         font-size: 26px;
         font-weight: 500;
+        color: var(--cor-nome-titulo);
         margin: 0;
         letter-spacing: 2px;
       }
       .logo-subtext {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         font-size: 11px;
+        color: var(--cor-frase-subtitulo);
         margin: 8px 0 0;
         letter-spacing: 4px;
         text-transform: uppercase;
@@ -652,6 +656,9 @@
         if (!cfg) return;
         perfilAtual = cfg.perfil || perfilAtual;
 
+        var corNome = cfg.corNome || cfg.nomeCorBase || (cfg.cabecalhoClaro ? '#2b2b2b' : '#e0e4e8');
+        var corFrase = cfg.corFrase || cfg.corSubtitulo || (cfg.cabecalhoClaro ? '#5f6773' : '#b8bec8');
+
         var root = document.documentElement;
         root.style.setProperty('--cor-principal', cfg.corPrincipal);
         root.style.setProperty('--cor-texto-principal', cfg.corTextoPrincipal || cfg.corPrincipal);
@@ -662,6 +669,8 @@
         root.style.setProperty('--cor-fundo', cfg.corFundo);
         root.style.setProperty('--cor-container', cfg.corContainer);
         root.style.setProperty('--cor-rodape', cfg.corRodape);
+        root.style.setProperty('--cor-nome-titulo', corNome);
+        root.style.setProperty('--cor-frase-subtitulo', corFrase);
 
         if (cfg.googleFontsUrl) {
           document.getElementById('dynamicFonts').href = cfg.googleFontsUrl;
@@ -679,7 +688,7 @@
         }
 
         var logoImg = document.getElementById('logoImg');
-        var apenasLogo = (!cfg.nomeHtml && !cfg.fraseHtml);
+        var apenasLogo = (!cfg.nomeHtml && !cfg.fraseHtml && !cfg.nomeTexto && !cfg.fraseTexto);
         if (cfg.logoBase64) {
           logoImg.src = cfg.logoBase64;
           logoImg.style.display = 'inline-block';
@@ -692,14 +701,25 @@
           logoImg.style.marginBottom = apenasLogo ? '0' : '20px';
         }
 
+        var logoText = document.getElementById('logoText');
         if (cfg.nomeHtml) {
-          var logoText = document.getElementById('logoText');
           logoText.innerHTML = cfg.nomeHtml;
+          logoText.style.color = corNome;
+          logoText.style.display = 'block';
+        } else if (cfg.nomeTexto) {
+          logoText.innerText = cfg.nomeTexto;
+          logoText.style.color = corNome;
           logoText.style.display = 'block';
         }
+
+        var logoSubtext = document.getElementById('logoSubtext');
         if (cfg.fraseHtml) {
-          var logoSubtext = document.getElementById('logoSubtext');
           logoSubtext.innerHTML = cfg.fraseHtml;
+          logoSubtext.style.color = corFrase;
+          logoSubtext.style.display = 'block';
+        } else if (cfg.fraseTexto) {
+          logoSubtext.innerText = cfg.fraseTexto;
+          logoSubtext.style.color = corFrase;
           logoSubtext.style.display = 'block';
         }
 
