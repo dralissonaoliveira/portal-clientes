@@ -574,6 +574,7 @@
             <th>CPF</th>
             <th>Área Jurídica</th>
             <th>Cadastro</th>
+            <th>Envio Portal 01</th>
             <th>Documentos</th>
             <th>Breve Relato</th>
             <th>Ações</th>
@@ -820,13 +821,19 @@
     return `<span class="badge-status badge-neutral">${escaparTexto(valor)}</span>`;
   }
 
+  function formatarDataPortal01Tabela_(valor) {
+    const txt = String(valor || '').trim();
+    if (!txt || txt === '—' || txt === '-') return '—';
+    return txt;
+  }
+
   function renderizarTabelaClientes(lista) {
     listaExibidaAtual = lista || [];
     const tbody = document.getElementById('corpoTabelaClientes');
     tbody.innerHTML = '';
 
     if (listaExibidaAtual.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhum cliente encontrado neste filtro.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhum cliente encontrado neste filtro.</td></tr>';
       return;
     }
 
@@ -837,6 +844,7 @@
       const chaveLinha = `${c.origem || 'FS'}_${idUnico}`;
       const emEdicao = linhaEmEdicao === chaveLinha;
       const isCodex = c.origem === 'CODEX';
+      const dataPortal01Fmt = formatarDataPortal01Tabela_(c.dataCadastroPortal01);
 
       const tr = document.createElement('tr');
       tr.id = `tr_${idx}_${String(idUnico).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
@@ -860,6 +868,7 @@
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
           <td>${montarSelectHtml('area', areasBase, c.area, false)}</td>
           <td>${montarSelectHtml('cadastro', OPCOES_CADASTRO, c.cadastro, isCodex)}</td>
+          <td style="white-space: nowrap;">${escaparTexto(dataPortal01Fmt)}</td>
           <td>${montarSelectHtml('documentos', OPCOES_DOCUMENTOS, c.documentos, isCodex)}</td>
           <td>${montarSelectHtml('breveRelato', OPCOES_RELATO, c.breveRelato, isCodex)}</td>
           <td>
@@ -881,6 +890,7 @@
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
           <td><span class="badge-area">${escaparTexto(c.area)}</span></td>
           <td>${obterBadgeStatusHtml(c.cadastro, ['concluído', 'concluido'], ['pendente', 'pendente (portal 01)', 'incompleto'])}</td>
+          <td style="white-space: nowrap;">${escaparTexto(dataPortal01Fmt)}</td>
           <td>${obterBadgeStatusHtml(c.documentos, ['enviados', 'concluído', 'concluido'], ['pendente'])}</td>
           <td>${obterBadgeStatusHtml(c.breveRelato, ['concluído', 'concluido'], ['pendente'])}</td>
           <td>
