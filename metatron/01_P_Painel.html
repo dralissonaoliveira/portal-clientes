@@ -179,7 +179,7 @@
        ============================================================== -->
   <script>
     // Substitua pela URL /exec da implantação Web App do METATRON no Google Apps Script
-    const METATRON_API_URL = window.METATRON_API_URL || "COLE_AQUI_A_URL_DO_WEB_APP_EXEC";
+    const METATRON_API_URL = window.METATRON_API_URL || "https://script.google.com/macros/s/AKfycby_o3K7-0xPGMuxsmd0tOj52Wm6exyEiuzM-SdOU2L6uqXSvmPwh1eSraJPUNh0NPM/exec";
 
     function metatronChamarBackend(acao, payloadObj) {
       const dadosBase = (payloadObj && typeof payloadObj === "object") ? Object.assign({}, payloadObj) : {};
