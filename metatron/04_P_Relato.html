@@ -43,6 +43,29 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
+  .relato-gerar-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .relato-gerar-acoes > button {
+    margin-top: 0 !important;
+  }
+
+  .relato-gerar-acoes > #btnGerarRelato {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .relato-btn-cancelar-ia {
+    width: auto !important;
+    padding: 12px 18px !important;
+    font-size: 0.86rem !important;
+  }
+
   .relato-audio-box {
     margin-bottom: 18px;
     padding: 16px 18px;
@@ -358,9 +381,14 @@
   <label for="transcricaoInput">Transcrição Bruta da Reunião (Fathom / Áudios / Atendimento)</label>
   <textarea id="transcricaoInput" rows="8" placeholder="Cole aqui a transcrição completa da reunião ou transcreva os áudios da pasta acima..."></textarea>
 
-  <button type="button" class="btn-primary relato-btn-ornado" id="btnGerarRelato" onclick="processarRelatoIA()">
-    ✦ Gerar Breve Relato com IA
-  </button>
+  <div class="relato-gerar-acoes">
+    <button type="button" class="btn-primary relato-btn-ornado" id="btnGerarRelato" onclick="processarRelatoIA()">
+      ✦ Gerar Breve Relato com IA
+    </button>
+    <button type="button" class="btn-modal-cancel relato-btn-ornado relato-btn-excluir relato-btn-cancelar-ia" id="btnCancelarGerarRelato" style="display: none;" onclick="cancelarGeracaoRelatoIA()">
+      ✕ Cancelar
+    </button>
+  </div>
 
   <div class="relato-status-linha">
     <div id="statusRelato" class="status" style="margin-top: 0; flex: 1;"></div>
@@ -422,6 +450,9 @@
   let intervaloTimerRelato_ = null;
   let inicioTimerRelato_ = 0;
 
+  let geracaoRelatoEmAndamento_ = false;
+  let execucaoRelatoToken_ = 0;
+
   let subpastasAudioCache_ = [];
   let audiosSubpastaAtual_ = [];
   let statusFilaAudio_ = {};
@@ -435,6 +466,61 @@
     return {
       email: (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : ''
     };
+  }
+
+  function alternarBotaoCancelarRelatoIA_(visivel) {
+    const btnCancelar = document.getElementById('btnCancelarGerarRelato');
+    if (btnCancelar) {
+      btnCancelar.style.display = visivel ? 'inline-block' : 'none';
+      btnCancelar.disabled = !visivel;
+    }
+  }
+
+  function cancelarGeracaoRelatoIA() {
+    if (!geracaoRelatoEmAndamento_) return;
+
+    execucaoRelatoToken_++;
+    geracaoRelatoEmAndamento_ = false;
+    pararTimerRelato_('Cancelado');
+
+    const btnGerar = document.getElementById('btnGerarRelato');
+    const btnFilaAudio = document.getElementById('btnIniciarFilaAudio');
+    if (btnGerar) btnGerar.disabled = false;
+    if (btnFilaAudio) btnFilaAudio.disabled = audiosSubpastaAtual_.length === 0 || transcricaoAudioEmAndamento_;
+    alternarBotaoCancelarRelatoIA_(false);
+
+    mostrarStatus('statusRelato', 'ok', 'Geração do Breve Relato cancelada. Se o servidor responder depois, o resultado será ignorado.');
+  }
+
+  function exibirPopupConfirmacaoConcluido_(titulo, mensagem, resumoHtml, aoFecharExtra) {
+    const btnCancelar = document.getElementById('btnModalCancelar');
+    const btnConfirmar = document.getElementById('btnModalConfirmar');
+    const checkLabel = document.getElementById('modalCheckDriveLabel');
+
+    if (checkLabel) checkLabel.style.display = 'none';
+    if (btnCancelar) btnCancelar.style.display = 'none';
+
+    abrirModalConfirmacao({
+      titulo: titulo,
+      mensagem: mensagem,
+      resumoHtml: resumoHtml || '',
+      textoConfirmar: 'OK',
+      perigo: false,
+      aoConfirmar: function() {
+        fecharModalConfirmacao();
+        if (btnCancelar) btnCancelar.style.display = '';
+        if (btnConfirmar) btnConfirmar.disabled = false;
+        if (typeof aoFecharExtra === 'function') {
+          aoFecharExtra();
+        }
+      }
+    });
+
+    const btnConfAtual = document.getElementById('btnModalConfirmar');
+    if (btnConfAtual) {
+      btnConfAtual.disabled = false;
+      btnConfAtual.innerText = 'OK';
+    }
   }
 
   function alternarBotaoCancelarAudio_(visivel) {
@@ -479,6 +565,9 @@
   }
 
   function reiniciarTelaBreveRelato() {
+    if (geracaoRelatoEmAndamento_) {
+      cancelarGeracaoRelatoIA();
+    }
     if (transcricaoAudioEmAndamento_) {
       cancelarTranscricaoAudios();
     }
@@ -522,6 +611,7 @@
     if (btnAtualizarAudio) btnAtualizarAudio.disabled = false;
     if (btnGerar) btnGerar.disabled = false;
     alternarBotaoCancelarAudio_(false);
+    alternarBotaoCancelarRelatoIA_(false);
 
     const transcricaoEl = document.getElementById('transcricaoInput');
     if (transcricaoEl) transcricaoEl.value = '';
@@ -1021,6 +1111,8 @@
   }
 
   function processarRelatoIA() {
+    if (geracaoRelatoEmAndamento_) return;
+
     const transcricao = document.getElementById('transcricaoInput').value;
     const btn = document.getElementById('btnGerarRelato');
 
@@ -1029,11 +1121,15 @@
       return;
     }
 
+    const tokenAtual = ++execucaoRelatoToken_;
+    geracaoRelatoEmAndamento_ = true;
+
     docIdRascunhoRelato_ = '';
     urlRascunhoRelato_ = '';
     atualizarAvisoRascunhoDocs_();
 
     if (btn) btn.disabled = true;
+    alternarBotaoCancelarRelatoIA_(true);
     iniciarTimerRelato_('IA');
     mostrarStatus('statusRelato', 'loading', 'Analisando transcrição e estruturando o Breve Relato com IA...');
 
@@ -1042,8 +1138,14 @@
       usuarioContexto: obterContextoUsuarioRelato_()
     })
       .withSuccessHandler(function(resp) {
+        if (tokenAtual !== execucaoRelatoToken_ || !geracaoRelatoEmAndamento_) {
+          return;
+        }
+        geracaoRelatoEmAndamento_ = false;
+        alternarBotaoCancelarRelatoIA_(false);
         pararTimerRelato_('Concluído');
         if (btn) btn.disabled = false;
+
         const res = (resp && resp.relato) ? resp.relato : resp;
         if (!res || (resp && resp.sucesso === false)) {
           mostrarStatus('statusRelato', 'err', (resp && resp.erro) || 'Não foi possível gerar o Breve Relato.');
@@ -1064,6 +1166,11 @@
         mostrarStatus('statusRelato', 'ok', 'Breve Relato gerado com sucesso. Confira os dados, as anotações e a área antes de salvar.');
       })
       .withFailureHandler(function(err) {
+        if (tokenAtual !== execucaoRelatoToken_ || !geracaoRelatoEmAndamento_) {
+          return;
+        }
+        geracaoRelatoEmAndamento_ = false;
+        alternarBotaoCancelarRelatoIA_(false);
         pararTimerRelato_('Erro');
         if (btn) btn.disabled = false;
         mostrarStatus('statusRelato', 'err', 'Erro ao gerar Breve Relato: ' + ((err && err.message) || 'Falha de comunicação'));
@@ -1155,6 +1262,8 @@
               carregarResumoGerencial();
             }
 
+            const areaFinal = res.categoriaAtribuida || payload.areaRecomendada;
+            const pastaFinal = res.nomePasta || '';
             const nomeArqDetalhe = res.nomeArquivo
               ? ' (<strong>' + escaparTexto(res.nomeArquivo) + '</strong>)'
               : '';
@@ -1162,7 +1271,16 @@
             mostrarStatus(
               'statusRelato',
               'ok',
-              'Breve Relato' + nomeArqDetalhe + ' salvo em <strong>' + escaparTexto(res.categoriaAtribuida || payload.areaRecomendada) + '</strong> na pasta <strong>' + escaparTexto(res.nomePasta || '') + '</strong>.'
+              'Breve Relato' + nomeArqDetalhe + ' salvo em <strong>' + escaparTexto(areaFinal) + '</strong> na pasta <strong>' + escaparTexto(pastaFinal) + '</strong>.'
+            );
+
+            exibirPopupConfirmacaoConcluido_(
+              'Breve Relato Salvo',
+              'O Breve Relato foi salvo no Google Drive com sucesso.',
+              (res.nomeArquivo ? '<strong>Arquivo:</strong> ' + escaparTexto(res.nomeArquivo) + '<br>' : '') +
+              '<strong>Cliente:</strong> ' + escaparTexto(payload.nomeCliente) + '<br>' +
+              '<strong>Área Jurídica:</strong> ' + escaparTexto(areaFinal) +
+              (pastaFinal ? '<br><strong>Pasta:</strong> ' + escaparTexto(pastaFinal) : '')
             );
           })
           .withFailureHandler(function(err) {
@@ -1204,6 +1322,12 @@
         document.getElementById('areaResultadoRelato').style.display = 'none';
         fecharModalConfirmacao();
         mostrarStatus('statusRelato', 'ok', 'Breve Relato removido da tela.');
+
+        exibirPopupConfirmacaoConcluido_(
+          'Breve Relato Excluído',
+          'O Breve Relato foi excluído/limpo da tela com sucesso.',
+          nomeCliente ? '<strong>Cliente:</strong> ' + escaparTexto(nomeCliente) : ''
+        );
       }
     });
   }
