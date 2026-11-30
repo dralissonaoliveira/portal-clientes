@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>METATRON — Hub Jurídico OAS</title>
+  
+  <!-- Fontes Premium do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Container para injeção de 02_P_Estilos.html no GitHub Pages -->
+  <div id="metatron-estilos-container" style="display:none;"></div>
+
+  <style>
+    #manutencaoSection {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-app, #cfd4dd);
+    }
+
+    .manutencao-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border, #d5d9e2);
+      border-radius: 14px;
+      padding: 36px 30px;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+    }
+
+    .manutencao-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      margin-bottom: 14px;
+    }
+
+    .manutencao-card h2 {
+      margin: 0 0 10px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.45rem;
+      color: var(--text-main, #1f2937);
+    }
+
+    .manutencao-card p {
+      margin: 0 0 22px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text-muted, #6b7280);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODAL POP-UP DE CONFIRMAÇÃO GLOBAL -->
+  <div id="modalConfirmacao" class="modal-overlay">
+    <div id="modalBox" class="modal-box">
+      <div id="modalTitulo" class="modal-title">Confirmar Ação</div>
+      <div id="modalMensagem" class="modal-text"></div>
+      <div id="modalResumo" class="modal-summary" style="display: none;"></div>
+      <label id="modalCheckDriveLabel" class="modal-checkbox-row" style="display: none;">
+        <input type="checkbox" id="modalCheckDrive">
+        <span>Mover também a pasta do cliente no Google Drive para a lixeira</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" id="btnModalCancelar" onclick="fecharModalConfirmacao()">Cancelar</button>
+        <button type="button" class="btn-success" id="btnModalConfirmar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       SEÇÃO 0: TELA DE MANUTENÇÃO DO METATRON
+       ============================================================== -->
+  <div id="manutencaoSection">
+    <div class="manutencao-card">
+      <img src="https://lh3.googleusercontent.com/d/15oO1yGYmxzsvLm8WA1nLBPTmN-9-nQjW" alt="Logo OAS" class="login-logo" style="margin-bottom: 18px;">
+      <div class="manutencao-badge">Sistema em Manutenção</div>
+      <h2>METATRON em Manutenção</h2>
+      <p id="manutencaoDescricaoTexto">
+        O sistema encontra-se temporariamente em manutenção para melhorias ou ajustes técnicos.
+        O acesso está restrito ao nível administrador durante este período.
+      </p>
+      <button type="button" class="btn-primary" onclick="voltarTelaLoginManutencao_()">
+        Voltar para o Login
+      </button>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       SEÇÃO 1: TELA DE LOGIN
+       ============================================================== -->
+  <div id="loginSection">
+    <div class="login-card">
+      <img src="https://lh3.googleusercontent.com/d/15oO1yGYmxzsvLm8WA1nLBPTmN-9-nQjW" alt="Logo OAS" class="login-logo">
+      
+      <h2>Acesso Restrito</h2>
+      
+      <label for="emailLogin">E-mail Corporativo</label>
+      <input type="email" id="emailLogin" placeholder="advogado@oas.com">
+      
+      <label for="senhaLogin">Senha</label>
+      <input type="password" id="senhaLogin" placeholder="••••••••">
+      
+      <div class="remember-container">
+        <input type="checkbox" id="lembrarLogin">
+        <label for="lembrarLogin">Manter conectado</label>
+      </div>
+      
+      <button id="btnEntrar" class="btn-primary" style="margin-top: 24px;" onclick="fazerLogin()">Entrar no Sistema</button>
+      
+      <div id="statusLogin" class="status"></div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       SEÇÃO 2: APLICATIVO / DASHBOARD
+       ============================================================== -->
+  <div id="appLayout">
+    
+    <!-- MENU LATERAL -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <img src="https://lh3.googleusercontent.com/d/15oO1yGYmxzsvLm8WA1nLBPTmN-9-nQjW" alt="OAS">
+      </div>
+      
+      <div class="nav-menu">
+        <div class="nav-item active" onclick="navegar('view-welcome', this)">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          Início
+        </div>
+        <div class="nav-item" onclick="navegar('view-relato', this)">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          Breve Relato
+        </div>
+        <div class="nav-item" onclick="navegar('view-contratos', this)">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          Documentos e Contratos
+        </div>
+        <div class="nav-item" id="navItemConfiguracoes" style="display: none;" onclick="navegar('view-configuracoes', this)">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+          Configurações
+        </div>
+        
+        <div class="nav-item logout-btn" onclick="fazerLogout()">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+          Sair do Sistema
+        </div>
+      </div>
+      
+      <div class="user-footer">
+        Sessão ativa:
+        <span class="user-name" id="usuarioLogado">Usuário</span>
+      </div>
+    </nav>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL (TELAS MODULARES) -->
+    <main class="main-content" id="metatron-views-container">
+      <!-- 03_P_Inicio.html, 04_P_Relato.html, 05_P_Documentos.html, 06_P_Envios.html, 08_P_Configuracoes.html, 09_P_Layout.html -->
+    </main>
+  </div>
+
+  <!-- ==============================================================
+       SCRIPTS GLOBAIS (LOGIN, NAVEGAÇÃO, MODAL E UTILITÁRIOS)
+       ============================================================== -->
+  <script>
+    // Substitua pela URL /exec da implantação Web App do METATRON no Google Apps Script
+    const METATRON_API_URL = window.METATRON_API_URL || "COLE_AQUI_A_URL_DO_WEB_APP_EXEC";
+
+    function metatronChamarBackend(acao, payloadObj) {
+      const dadosBase = (payloadObj && typeof payloadObj === "object") ? Object.assign({}, payloadObj) : {};
+      dadosBase.acao = acao;
+
+      let onSuccess = null;
+      let onFailure = null;
+
+      const builder = {
+        withSuccessHandler: function(cb) {
+          onSuccess = typeof cb === "function" ? cb : null;
+          return builder;
+        },
+        withFailureHandler: function(cb) {
+          onFailure = typeof cb === "function" ? cb : null;
+          return builder;
+        }
+      };
+
+      fetch(METATRON_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(dadosBase)
+      })
+        .then(function(resp) {
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status);
+          }
+          return resp.text();
+        })
+        .then(function(texto) {
+          const json = texto ? JSON.parse(texto) : {};
+          if (onSuccess) onSuccess(json);
+        })
+        .catch(function(err) {
+          if (onFailure) onFailure(err);
+        });
+
+      return builder;
+    }
+
+    function executarScriptsEmOrdem_(container) {
+      if (!container) return;
+      const scripts = Array.from(container.querySelectorAll("script"));
+      scripts.forEach(function(antigo) {
+        const novo = document.createElement("script");
+        Array.from(antigo.attributes).forEach(function(attr) {
+          novo.setAttribute(attr.name, attr.value);
+        });
+        novo.textContent = antigo.textContent || "";
+        antigo.parentNode.replaceChild(novo, antigo);
+      });
+    }
+
+    function carregarFragmentoHtml_(nomeArquivo) {
+      return fetch("./" + encodeURIComponent(nomeArquivo), { cache: "no-cache" })
+        .then(function(resp) {
+          if (!resp.ok) {
+            throw new Error("Falha ao carregar " + nomeArquivo + " (HTTP " + resp.status + ")");
+          }
+          return resp.text();
+        });
+    }
+
+    let promessaFragmentosMetatron_ = null;
+
+    function carregarFragmentosMetatron_() {
+      if (promessaFragmentosMetatron_) return promessaFragmentosMetatron_;
+
+      const modulosViews = [
+        "03_P_Inicio.html",
+        "04_P_Relato.html",
+        "05_P_Documentos.html",
+        "06_P_Envios.html",
+        "08_P_Configuracoes.html",
+        "09_P_Layout.html"
+      ];
+
+      const pEstilos = carregarFragmentoHtml_("02_P_Estilos.html").then(function(htmlEstilos) {
+        const estiloHost = document.getElementById("metatron-estilos-container");
+        if (estiloHost) {
+          estiloHost.innerHTML = htmlEstilos;
+          estiloHost.style.display = "block";
+          executarScriptsEmOrdem_(estiloHost);
+        }
+      });
+
+      const pViews = Promise.all(modulosViews.map(carregarFragmentoHtml_)).then(function(listaHtml) {
+        const mainHost = document.getElementById("metatron-views-container");
+        if (mainHost) {
+          mainHost.innerHTML = listaHtml.join("\n");
+          executarScriptsEmOrdem_(mainHost);
+        }
+      });
+
+      promessaFragmentosMetatron_ = Promise.all([pEstilos, pViews]).then(function() {
+        aplicarEspelhoLocalMetatron01_();
+        return true;
+      });
+
+      return promessaFragmentosMetatron_;
+    }
+
+    let dadosResumoCache = null;
+    let dadosContratosCache = null;
+    let carregandoContratosAgora = false;
+    let emailUsuarioLogado = '';
+    let usuarioEhAdmin = false;
+    let nivelUsuarioLogado = 'ASSOCIADO';
+    let identidadeUsuarioLogado = '';
+    let nomeCompletoUsuarioLogado = '';
+    let generoUsuarioLogado = 'NEUTRO';
+    let manutencaoMetatronAtiva = false;
+    let intervaloFiscalizacaoManutencao_ = null;
+    let modoDetalheAtual = null;
+    let listaBaseFiltrada = [];
+    let listaExibidaAtual = [];
+    let linhaEmEdicao = null;
+
+    const TEXTO_MANUTENCAO_PADRAO_ =
+      'O sistema encontra-se temporariamente em manutenção para melhorias ou ajustes técnicos. ' +
+      'O acesso está restrito ao nível administrador durante este período.';
+
+    function pararFiscalizacaoManutencao_() {
+      if (intervaloFiscalizacaoManutencao_) {
+        clearInterval(intervaloFiscalizacaoManutencao_);
+        intervaloFiscalizacaoManutencao_ = null;
+      }
+    }
+
+    function derrubarSessaoPorManutencao_(mensagemPersonalizada) {
+      pararFiscalizacaoManutencao_();
+      manutencaoMetatronAtiva = true;
+
+      const atorEncerrando = obterAtorAuditoriaAtual_();
+      notificarEncerramentoSessaoBackend_(atorEncerrando);
+
+      localStorage.removeItem('metatron_auth');
+      localStorage.removeItem('metatron_lembrar_email');
+      dadosResumoCache = null;
+      dadosContratosCache = null;
+      carregandoContratosAgora = false;
+      emailUsuarioLogado = '';
+      usuarioEhAdmin = false;
+      nivelUsuarioLogado = 'ASSOCIADO';
+      identidadeUsuarioLogado = '';
+      nomeCompletoUsuarioLogado = '';
+      generoUsuarioLogado = 'NEUTRO';
+      atualizarVisibilidadeMenuConfiguracoes_();
+      resetarParaTelaInicial_();
+
+      if (typeof fecharDetalheKpi === 'function') fecharDetalheKpi();
+      if (typeof fecharModalConfirmacao === 'function') fecharModalConfirmacao();
+
+      exibirTelaManutencaoMetatron_(mensagemPersonalizada);
+    }
+
+    function verificarManutencaoSessaoAtiva_() {
+      if (!emailUsuarioLogado || usuarioEhAdmin || nivelUsuarioLogado === 'ADM') return;
+
+      const emailRef = emailUsuarioLogado;
+      try {
+        metatronChamarBackend("verificarAcessoSessaoMetatron", { emailUsuario: emailRef })
+          .withSuccessHandler(function(res) {
+            if (!emailUsuarioLogado || emailUsuarioLogado !== emailRef) return;
+            if (usuarioEhAdmin || nivelUsuarioLogado === 'ADM') return;
+            if (res && res.sucesso && res.emManutencao) {
+              derrubarSessaoPorManutencao_(
+                res.erro || 'O METATRON entrou em manutenção e sua sessão foi encerrada para usuários de nível inferior a ADM.'
+              );
+            }
+          })
+          .withFailureHandler(function() {});
+      } catch (e) {}
+    }
+
+    function iniciarFiscalizacaoManutencao_() {
+      pararFiscalizacaoManutencao_();
+      if (!emailUsuarioLogado || usuarioEhAdmin || nivelUsuarioLogado === 'ADM') return;
+      verificarManutencaoSessaoAtiva_();
+      intervaloFiscalizacaoManutencao_ = setInterval(verificarManutencaoSessaoAtiva_, 15000);
+    }
+
+    function exibirTelaManutencaoMetatron_(mensagemPersonalizada) {
+      const descEl = document.getElementById('manutencaoDescricaoTexto');
+      if (descEl) {
+        descEl.innerText = mensagemPersonalizada || TEXTO_MANUTENCAO_PADRAO_;
+      }
+      document.getElementById('appLayout').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('manutencaoSection').style.display = 'flex';
+      const btn = document.getElementById('btnEntrar');
+      if (btn) btn.disabled = false;
+    }
+
+    function voltarTelaLoginManutencao_() {
+      document.getElementById('manutencaoSection').style.display = 'none';
+      document.getElementById('appLayout').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'flex';
+      const btn = document.getElementById('btnEntrar');
+      if (btn) btn.disabled = false;
+    }
+
+    function obterAtorAuditoriaAtual_() {
+      return {
+        email: emailUsuarioLogado,
+        identidade: identidadeUsuarioLogado,
+        nomeCompleto: nomeCompletoUsuarioLogado,
+        nivelAcesso: nivelUsuarioLogado
+      };
+    }
+
+    function notificarEncerramentoSessaoBackend_(atorRef) {
+      const ator = atorRef || obterAtorAuditoriaAtual_();
+      if (!ator || !ator.email) return;
+      try {
+        metatronChamarBackend("encerrarSessaoMetatron", { atorContexto: ator })
+          .withSuccessHandler(function() {})
+          .withFailureHandler(function() {});
+      } catch (e) {}
+    }
+
+    function lerTamanhoIndependente01_(chaveCache, valorDireto, fallbackPx) {
+      const direto = parseInt(valorDireto, 10);
+      if (!isNaN(direto) && direto >= 20 && direto <= 420) return direto;
+      try {
+        const salvo = parseInt(localStorage.getItem(chaveCache), 10);
+        if (!isNaN(salvo) && salvo >= 20 && salvo <= 420) return salvo;
+      } catch (e) {}
+      return fallbackPx;
+    }
+
+    function aplicarEspelhoLocalMetatron01_() {
+      try {
+        const raw = localStorage.getItem('metatron_layout_metatron_cache');
+        const cfg = raw ? JSON.parse(raw) : {};
+
+        const imgMenu = document.querySelector('.sidebar-header img');
+        const tamMenu = lerTamanhoIndependente01_(
+          'metatron_logo_menu_px',
+          cfg && cfg.tamanhoLogoMenu,
+          220
+        );
+        if (imgMenu) {
+          imgMenu.style.width = tamMenu + 'px';
+          imgMenu.style.maxWidth = '100%';
+          imgMenu.style.height = 'auto';
+          imgMenu.style.display = 'block';
+          imgMenu.style.margin = '0 auto';
+        }
+
+        const imgAcessoRestrito = document.querySelector('.login-logo');
+        const tamAcessoRestrito = lerTamanhoIndependente01_(
+          'metatron_logo_acesso_restrito_px',
+          cfg && cfg.tamanhoLogoLogin,
+          260
+        );
+        if (imgAcessoRestrito) {
+          imgAcessoRestrito.style.width = tamAcessoRestrito + 'px';
+          imgAcessoRestrito.style.maxWidth = '100%';
+          imgAcessoRestrito.style.height = 'auto';
+          imgAcessoRestrito.style.display = 'block';
+          imgAcessoRestrito.style.margin = '0 auto 30px auto';
+        }
+
+        if (cfg && typeof cfg === 'object') {
+          if (cfg.corLetraTitulo) {
+            document.querySelectorAll('[data-layout-titulo], .inicio-brand-title').forEach(function(el) {
+              el.style.color = cfg.corLetraTitulo;
+            });
+          }
+          if (cfg.corLetraSubtitulo) {
+            document.querySelectorAll('[data-layout-subtitulo], .inicio-brand-subtitle').forEach(function(el) {
+              el.style.color = cfg.corLetraSubtitulo;
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    aplicarEspelhoLocalMetatron01_();
+
+    function aplicarLayoutMetatronSalvoAoIniciar_(emailRef) {
+      aplicarEspelhoLocalMetatron01_();
+      if (typeof aplicarTemaMetatronNaTela09_ !== 'function') return;
+
+      metatronChamarBackend("pcListarLayouts", { emailSolicitante: emailRef || emailUsuarioLogado || '' })
+        .withSuccessHandler(function(res) {
+          if (!res || !res.sucesso || !Array.isArray(res.layouts)) return;
+          const metatronCfg = res.layouts.find(function(item) {
+            const p = String(item.portal || '').trim().toLowerCase();
+            const perfil = String(item.perfil || '').trim().toLowerCase();
+            return p === 'metatron' || perfil === 'metatron';
+          });
+          if (metatronCfg) {
+            aplicarTemaMetatronNaTela09_(metatronCfg);
+          }
+        })
+        .withFailureHandler(function() {});
+    }
+
+    function normalizarNivelPainel_(nivel, isAdmin) {
+      if (isAdmin) return 'ADM';
+      const n = String(nivel || 'ASSOCIADO')
+        .trim()
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      if (n === 'ADM' || n === 'ADMIN' || n === 'ADMINISTRADOR') return 'ADM';
+      if (n === 'SOCIO') return 'SOCIO';
+      return 'ASSOCIADO';
+    }
+
+    function usuarioPodeAcessarCodex_() {
+      return Boolean(usuarioEhAdmin || nivelUsuarioLogado === 'ADM');
+    }
+
+    function atualizarVisibilidadeMenuConfiguracoes_() {
+      const btnCfg = document.getElementById('navItemConfiguracoes');
+      if (!btnCfg) return;
+      const podeVer = usuarioPodeAcessarCodex_();
+      btnCfg.style.display = podeVer ? 'flex' : 'none';
+    }
+
+    function obterContextoUsuarioCodex_() {
+      return {
+        email: emailUsuarioLogado,
+        nivelAcesso: nivelUsuarioLogado,
+        isAdmin: usuarioEhAdmin,
+        manutencaoMetatronAtiva: manutencaoMetatronAtiva
+      };
+    }
+
+    function obterTratamentoUsuario_(genero, tratamentoBackend) {
+      if (typeof tratamentoBackend === 'string' && tratamentoBackend.trim() !== '') {
+        return tratamentoBackend.trim();
+      }
+      const g = String(genero || '')
+        .trim()
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      if (g === 'MASCULINO' || g === 'M' || g === 'HOMEM') return 'Dr.';
+      if (g === 'FEMININO' || g === 'F' || g === 'MULHER') return 'Dra.';
+      return '';
+    }
+
+    function formatarNomeComTratamento_(nome, genero, tratamentoBackend) {
+      const nomeLimpo = String(nome || '').trim();
+      const pronome = obterTratamentoUsuario_(genero, tratamentoBackend);
+      if (!pronome) return nomeLimpo;
+      if (!nomeLimpo) return pronome;
+      return `${pronome} ${nomeLimpo}`;
+    }
+
+    function resetarParaTelaInicial_() {
+      const primeiroItemMenu = document.querySelector('.nav-menu .nav-item');
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if (primeiroItemMenu) primeiroItemMenu.classList.add('active');
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const viewWelcome = document.getElementById('view-welcome');
+      if (viewWelcome) viewWelcome.classList.add('active');
+    }
+
+    window.onload = function() {
+      aplicarEspelhoLocalMetatron01_();
+      localStorage.removeItem('metatron_auth');
+
+      carregarFragmentosMetatron_()
+        .catch(function(err) {
+          console.error("Erro ao carregar fragmentos HTML:", err);
+        })
+        .finally(function() {
+          const emailSalvo = String(localStorage.getItem('metatron_lembrar_email') || '').trim();
+          if (emailSalvo) {
+            document.getElementById('emailLogin').value = emailSalvo;
+            document.getElementById('lembrarLogin').checked = true;
+          }
+
+          metatronChamarBackend("obterStatusManutencaoMetatron", {})
+            .withSuccessHandler(function(st) {
+              if (st && st.sucesso && st.manutencaoAtiva) {
+                manutencaoMetatronAtiva = true;
+              }
+            })
+            .withFailureHandler(function() {});
+        });
+    };
+
+    document.getElementById('emailLogin').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') fazerLogin();
+    });
+    
+    document.getElementById('senhaLogin').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') fazerLogin();
+    });
+
+    function obterSaudacao() {
+      const hora = new Date().getHours();
+      if (hora >= 5 && hora < 12) return "BOM DIA";
+      if (hora >= 12 && hora < 18) return "BOA TARDE";
+      return "BOA NOITE";
+    }
+
+    function navegar(idAlvo, elementoClicado) {
+      if (emailUsuarioLogado && !usuarioEhAdmin && nivelUsuarioLogado !== 'ADM') {
+        verificarManutencaoSessaoAtiva_();
+      }
+
+      if (idAlvo === 'view-configuracoes' && !usuarioPodeAcessarCodex_()) {
+        idAlvo = 'view-welcome';
+        elementoClicado = document.querySelector('.nav-menu .nav-item');
+      }
+
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if (elementoClicado) elementoClicado.classList.add('active');
+      
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const alvoEl = document.getElementById(idAlvo);
+      if (alvoEl) alvoEl.classList.add('active');
+      
+      if (idAlvo === 'view-welcome') {
+        const nomeAdv = document.getElementById('usuarioLogado').getAttribute('data-nome') || '';
+        const genAdv = document.getElementById('usuarioLogado').getAttribute('data-genero') || generoUsuarioLogado;
+        const nomeExibido = formatarNomeComTratamento_(nomeAdv, genAdv);
+        document.getElementById('saudacaoTexto').innerHTML =
+          `<span class="greeting-time">${obterSaudacao()}</span><br><span class="greeting-name">${escaparTexto(nomeExibido)}</span>`;
+      } else if (idAlvo === 'view-contratos' && typeof carregarDadosAbaContratos === 'function') {
+        carregarDadosAbaContratos();
+      } else if (idAlvo === 'view-configuracoes' && typeof prepararTelaConfiguracoes === 'function') {
+        prepararTelaConfiguracoes();
+      }
+    }
+
+    function fazerLogin() {
+      const email = document.getElementById('emailLogin').value;
+      const senha = document.getElementById('senhaLogin').value;
+      const btn = document.getElementById('btnEntrar');
+      const manterConectado = document.getElementById('lembrarLogin').checked;
+      
+      if (!email || !senha) {
+        mostrarStatus('statusLogin', 'err', 'Por favor, preencha o e-mail e a senha.');
+        return;
+      }
+
+      btn.disabled = true;
+      mostrarStatus('statusLogin', 'loading', 'Autenticando credenciais no banco de dados...');
+
+      carregarFragmentosMetatron_()
+        .then(function() {
+          return new Promise(function(resolve, reject) {
+            metatronChamarBackend("validarLogin", { email: email, senha: senha })
+              .withSuccessHandler(resolve)
+              .withFailureHandler(reject);
+          });
+        })
+        .then(function(res) {
+          if (res && res.emManutencao) {
+            manutencaoMetatronAtiva = true;
+            localStorage.removeItem('metatron_auth');
+            exibirTelaManutencaoMetatron_(res.erro);
+            return;
+          }
+
+          if (res && res.sucesso) {
+            emailUsuarioLogado = res.email || email.trim().toLowerCase();
+            usuarioEhAdmin = Boolean(res.isAdmin);
+            nivelUsuarioLogado = normalizarNivelPainel_(res.nivelAcesso, usuarioEhAdmin);
+            identidadeUsuarioLogado = String(res.identidade || '').trim();
+            nomeCompletoUsuarioLogado = String(res.nomeCompleto || '').trim();
+            generoUsuarioLogado = res.genero || 'NEUTRO';
+            manutencaoMetatronAtiva = Boolean(res.manutencaoAtiva);
+            atualizarVisibilidadeMenuConfiguracoes_();
+            resetarParaTelaInicial_();
+            iniciarFiscalizacaoManutencao_();
+
+            localStorage.removeItem('metatron_auth');
+            if (manterConectado) {
+              localStorage.setItem('metatron_lembrar_email', emailUsuarioLogado);
+            } else {
+              localStorage.removeItem('metatron_lembrar_email');
+            }
+
+            document.getElementById('statusLogin').style.display = 'none'; 
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('manutencaoSection').style.display = 'none';
+            document.getElementById('appLayout').style.display = 'flex';
+
+            const nomeFormatado = formatarNomeComTratamento_(res.nome, generoUsuarioLogado, res.tratamento);
+            const elUsuario = document.getElementById('usuarioLogado');
+            elUsuario.innerText = nomeFormatado;
+            elUsuario.setAttribute('data-nome', res.nome || '');
+            elUsuario.setAttribute('data-genero', generoUsuarioLogado);
+            
+            document.getElementById('saudacaoTexto').innerHTML =
+              `<span class="greeting-time">${obterSaudacao()}</span><br><span class="greeting-name">${escaparTexto(nomeFormatado)}</span>`;
+
+            aplicarLayoutMetatronSalvoAoIniciar_(emailUsuarioLogado);
+            if (typeof carregarResumoGerencial === 'function') carregarResumoGerencial();
+            if (typeof carregarDadosAbaContratos === 'function') carregarDadosAbaContratos();
+          } else {
+            btn.disabled = false;
+            mostrarStatus('statusLogin', 'err', (res && res.erro) || 'Falha na autenticação.');
+          }
+        })
+        .catch(function() {
+          btn.disabled = false;
+          mostrarStatus('statusLogin', 'err', 'Erro de conexão com o servidor do Google.');
+        });
+    }
+    
+    function fazerLogout() {
+      pararFiscalizacaoManutencao_();
+      const atorEncerrando = obterAtorAuditoriaAtual_();
+      notificarEncerramentoSessaoBackend_(atorEncerrando);
+
+      localStorage.removeItem('metatron_auth');
+      dadosResumoCache = null;
+      dadosContratosCache = null;
+      carregandoContratosAgora = false;
+      emailUsuarioLogado = '';
+      usuarioEhAdmin = false;
+      nivelUsuarioLogado = 'ASSOCIADO';
+      identidadeUsuarioLogado = '';
+      nomeCompletoUsuarioLogado = '';
+      generoUsuarioLogado = 'NEUTRO';
+      atualizarVisibilidadeMenuConfiguracoes_();
+      resetarParaTelaInicial_();
+
+      if (typeof fecharDetalheKpi === 'function') fecharDetalheKpi();
+      
+      document.getElementById('appLayout').style.display = 'none';
+      document.getElementById('manutencaoSection').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'flex';
+      
+      document.getElementById('senhaLogin').value = '';
+      document.getElementById('btnEntrar').disabled = false;
+      
+      mostrarStatus('statusLogin', 'ok', 'Sessão encerrada com segurança.');
+    }
+
+    function abrirModalConfirmacao(opcoes) {
+      const overlay = document.getElementById('modalConfirmacao');
+      const box = document.getElementById('modalBox');
+      const titulo = document.getElementById('modalTitulo');
+      const msg = document.getElementById('modalMensagem');
+      const resumo = document.getElementById('modalResumo');
+      const checkLabel = document.getElementById('modalCheckDriveLabel');
+      const checkInput = document.getElementById('modalCheckDrive');
+      const btnConf = document.getElementById('btnModalConfirmar');
+
+      box.className = opcoes.perigo ? 'modal-box modal-danger' : 'modal-box';
+      titulo.innerText = opcoes.titulo || 'Confirmar Ação';
+      msg.innerHTML = opcoes.mensagem || '';
+
+      if (opcoes.resumoHtml) {
+        resumo.style.display = 'block';
+        resumo.innerHTML = opcoes.resumoHtml;
+      } else {
+        resumo.style.display = 'none';
+      }
+
+      if (opcoes.mostrarCheckDrive) {
+        checkLabel.style.display = 'flex';
+        checkInput.checked = false;
+      } else {
+        checkLabel.style.display = 'none';
+        checkInput.checked = false;
+      }
+
+      btnConf.className = opcoes.perigo ? 'btn-modal-danger' : 'btn-success';
+      btnConf.innerText = opcoes.textoConfirmar || 'Confirmar';
+      btnConf.disabled = false;
+
+      btnConf.onclick = function() {
+        btnConf.disabled = true;
+        btnConf.innerText = 'Processando...';
+        opcoes.aoConfirmar(checkInput.checked);
+      };
+
+      overlay.style.display = 'flex';
+    }
+
+    function fecharModalConfirmacao() {
+      document.getElementById('modalConfirmacao').style.display = 'none';
+    }
+
+    function escaparTexto(str) {
+      const amp = String.fromCharCode(38);
+      return String(str || '')
+        .replace(/&/g, amp + 'amp;')
+        .replace(/</g, amp + 'lt;')
+        .replace(/>/g, amp + 'gt;')
+        .replace(/"/g, amp + 'quot;');
+    }
+
+    function escaparAtributo(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function mostrarStatus(id, tipo, mensagem) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'status ' + tipo;
+      el.style.display = 'flex';
+      el.innerHTML = mensagem;
+    }
+  </script>
+</body>
+</html>
