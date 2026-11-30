@@ -1,0 +1,1965 @@
+<style>
+  .l09-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .l09-subtabs {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .l09-subtab-btn {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 9px 18px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .l09-subtab-btn:hover {
+    border-color: #b38b4d !important;
+    background: #fdf8ef !important;
+    color: #111827 !important;
+  }
+
+  .l09-subtab-btn.active {
+    background: #121418 !important;
+    border-color: #b38b4d !important;
+    color: #f3d28f !important;
+  }
+
+  .l09-grupo-titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #8a6428;
+    margin: 18px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e5dcc8;
+  }
+
+  .l09-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .l09-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .l09-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .l09-logo-field-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 115px);
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+  }
+
+  .l09-logo-field-row > div,
+  .l09-grid-2 > div,
+  .l09-grid-3 > div,
+  .l09-grid-4 > div {
+    min-width: 0;
+  }
+
+  .l09-logo-size-box {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .l09-color-input {
+    height: 40px !important;
+    padding: 2px !important;
+    cursor: pointer;
+  }
+
+  .l09-midia-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .l09-midia-header label {
+    margin: 0;
+  }
+
+  .l09-midia-toggle {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    border: 1px solid transparent !important;
+    transition: all 0.2s ease;
+  }
+
+  .l09-midia-toggle.ativo {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border-color: #86efac !important;
+  }
+
+  .l09-midia-toggle.desativado {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border-color: #fca5a5 !important;
+  }
+
+  .l09-midia-input-off {
+    opacity: 0.6;
+  }
+
+  .l09-preview-metatron {
+    border: 1.5px solid #d5d9e2;
+    border-radius: 10px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 150px;
+    margin-bottom: 14px;
+  }
+
+  .l09-preview-sidebar {
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .l09-preview-main {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .l09-preview-card {
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid #d5d9e2;
+  }
+
+  .l09-preview-portal-box {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #cbd1da;
+    margin-bottom: 12px;
+  }
+
+  .l09-preview-portal-header {
+    padding: 20px 16px;
+    text-align: center;
+    border-bottom: 3px solid #b38b4d;
+  }
+
+  .l09-preview-portal-body {
+    padding: 16px 18px;
+  }
+
+  .l09-preview-portal-card {
+    background: #ffffff;
+    border: 1px solid #cbd1da;
+    border-top: 3px solid #b38b4d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .l09-preview-portal-footer {
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 0.72rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    border-top: 1px solid #c5cbd4;
+  }
+
+  .l09-presets-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .l09-preset-card {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .l09-preset-card.ocupado {
+    background: #fcfaf5;
+    border-color: #d6be93;
+  }
+
+  .l09-preset-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .l09-preset-sub {
+    font-size: 0.75rem;
+    color: #4b5563;
+    margin-top: 3px;
+    word-break: break-word;
+  }
+
+  .l09-preset-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  @media (max-width: 980px) {
+    .l09-grid-2,
+    .l09-grid-3,
+    .l09-grid-4,
+    .l09-logo-field-row,
+    .l09-preview-metatron,
+    .l09-presets-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div id="l09Root" class="cfg-card" style="display: none;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+    <div>
+      <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">Layout & Identidade</h3>
+      <span style="font-size: 0.82rem; color: #4b5563;">Escolha entre Layout Metatron ou Layout Portais</span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="layout09Recarregar()">Carregar / Atualizar</button>
+      <button type="button" class="btn-success cfg-btn-mini" onclick="layout09Salvar()">Salvar Layout</button>
+    </div>
+  </div>
+
+  <div class="l09-subtabs">
+    <button type="button" id="btnSubLayoutMetatron" class="l09-subtab-btn active" onclick="selecionarSubLayout09('metatron')">
+      Layout Metatron
+    </button>
+    <button type="button" id="btnSubLayoutPortais" class="l09-subtab-btn" onclick="selecionarSubLayout09('portais')">
+      Layout Portais
+    </button>
+  </div>
+
+  <div id="l09SecaoMetatron" class="l09-wrap">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px;">
+      <div class="l09-grupo-titulo" style="margin: 0; border: 0; padding: 0;">Prévia ao Vivo — Metatron</div>
+      <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="restaurarPadraoMetatron09()">
+        Restaurar Padrão de Cores
+      </button>
+    </div>
+
+    <div id="l09PreviewMetatron" class="l09-preview-metatron">
+      <div id="l09PrevSidebar" class="l09-preview-sidebar">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
+          <img id="l09PrevLogoMenu" src="" alt="Logo Menu" style="width: 150px; max-width: 100%; height: auto; object-fit: contain; display: none; border-radius: 6px; margin: 0 auto;">
+          <div>
+            <div id="l09PrevTitulo" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 1px;">METATRON</div>
+            <div id="l09PrevSubtitulo" style="font-size: 0.7rem; opacity: 0.85;">PAINEL DO ADVOGADO • VISÃO GERAL</div>
+          </div>
+        </div>
+        <div id="l09PrevItemAtivo" style="padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
+          Início (Ativo)
+        </div>
+      </div>
+
+      <div id="l09PrevMain" class="l09-preview-main">
+        <div id="l09PrevCard" class="l09-preview-card">
+          <div id="l09PrevTextoMain" style="font-size: 0.92rem; font-weight: 700;">Título Principal do Painel</div>
+          <div id="l09PrevTextoMuted" style="font-size: 0.78rem; margin-top: 4px;">Texto secundário, descrições e legendas do sistema.</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" id="l09PrevBtnPrimario" class="cfg-btn-mini" onclick="return false;">Botão Predominante</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">1. Identidade & Marca</div>
+    <div class="l09-grid-2">
+      <div class="l09-logo-field-row">
+        <div>
+          <label for="l09LogoMenu">Logo do Menu Início (Link ou ID do Drive)</label>
+          <input type="text" id="l09LogoMenu" oninput="atualizarPreviewMetatron09()" placeholder="Cole o link ou ID da logo do menu">
+        </div>
+        <div class="l09-logo-size-box">
+          <label for="l09TamanhoLogoMenu">Menu Início (px)</label>
+          <input type="number" id="l09TamanhoLogoMenu" min="20" max="420" step="5" value="220" oninput="atualizarPreviewMetatron09()">
+        </div>
+      </div>
+      <div class="l09-logo-field-row">
+        <div>
+          <label for="l09LogoLogin">Logo Acesso Restrito (Link ou ID do Drive)</label>
+          <input type="text" id="l09LogoLogin" oninput="atualizarPreviewMetatron09()" placeholder="Opcional (usa a logo do menu se vazio)">
+        </div>
+        <div class="l09-logo-size-box">
+          <label for="l09TamanhoLogoLogin">Acesso Restrito (px)</label>
+          <input type="number" id="l09TamanhoLogoLogin" min="20" max="420" step="5" value="260" oninput="atualizarPreviewMetatron09()">
+        </div>
+      </div>
+    </div>
+
+    <div class="l09-grid-2">
+      <div>
+        <label for="l09TituloSistema">Título / Nome do Painel</label>
+        <input type="text" id="l09TituloSistema" value="METATRON" oninput="atualizarPreviewMetatron09()" placeholder="Ex: METATRON">
+      </div>
+      <div>
+        <label for="l09SubtituloSistema">Subtítulo / Assinatura</label>
+        <input type="text" id="l09SubtituloSistema" value="PAINEL DO ADVOGADO • VISÃO GERAL" oninput="atualizarPreviewMetatron09()" placeholder="Ex: PAINEL DO ADVOGADO • VISÃO GERAL">
+      </div>
+    </div>
+
+    <div class="l09-grid-2" style="margin-top: 12px;">
+      <div>
+        <label for="l09CorLetraTitulo">Cor da Letra do Título</label>
+        <input type="color" id="l09CorLetraTitulo" class="l09-color-input" value="#1f2937" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorLetraSubtitulo">Cor da Letra do Subtítulo</label>
+        <input type="color" id="l09CorLetraSubtitulo" class="l09-color-input" value="#6b7280" oninput="atualizarPreviewMetatron09()">
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">2. Fundo & Superfícies</div>
+    <div class="l09-grid-3">
+      <div>
+        <label for="l09CorFundoPagina">Cor Predominante do Fundo</label>
+        <input type="color" id="l09CorFundoPagina" class="l09-color-input" value="#f4f1ea" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorFundoCard">Cor de Fundo dos Cards</label>
+        <input type="color" id="l09CorFundoCard" class="l09-color-input" value="#ffffff" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorBorda">Cor de Bordas & Linhas</label>
+        <input type="color" id="l09CorBorda" class="l09-color-input" value="#d5d9e2" oninput="atualizarPreviewMetatron09()">
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">3. Menu Lateral</div>
+    <div class="l09-grid-4">
+      <div>
+        <label for="l09CorFundoMenu">Cor do Menu Lateral</label>
+        <input type="color" id="l09CorFundoMenu" class="l09-color-input" value="#ffffff" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorTextoMenu">Cor das Letras do Menu</label>
+        <input type="color" id="l09CorTextoMenu" class="l09-color-input" value="#1f2937" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorAtivoFundo">Fundo do Item Ativo</label>
+        <input type="color" id="l09CorAtivoFundo" class="l09-color-input" value="#fcf7ec" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorAtivoTexto">Cor do Item Ativo</label>
+        <input type="color" id="l09CorAtivoTexto" class="l09-color-input" value="#8a6428" oninput="atualizarPreviewMetatron09()">
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">4. Cores das Letras & Tipografia</div>
+    <div class="l09-grid-4">
+      <div>
+        <label for="l09CorLetraPrincipal">Cor Principal das Letras</label>
+        <input type="color" id="l09CorLetraPrincipal" class="l09-color-input" value="#1f2937" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorLetraSecundaria">Cor Letras Secundárias</label>
+        <input type="color" id="l09CorLetraSecundaria" class="l09-color-input" value="#6b7280" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09FonteTitulo">Fonte dos Títulos</label>
+        <select id="l09FonteTitulo" class="form-select" onchange="atualizarPreviewMetatron09()">
+          <optgroup label="Clássicas & Jurídicas">
+            <option value="Cinzel">Cinzel</option>
+            <option value="Cormorant Garamond">Cormorant Garamond</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Merriweather">Merriweather</option>
+            <option value="Lora">Lora</option>
+            <option value="Libre Baskerville">Libre Baskerville</option>
+            <option value="EB Garamond">EB Garamond</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+          </optgroup>
+          <optgroup label="Modernas & Limpas">
+            <option value="Inter">Inter</option>
+            <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Open Sans">Open Sans</option>
+            <option value="Lato">Lato</option>
+            <option value="DM Sans">DM Sans</option>
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+          </optgroup>
+          <optgroup label="Elegantes & Editoriais">
+            <option value="Cinzel Decorative">Cinzel Decorative</option>
+            <option value="Fraunces">Fraunces</option>
+            <option value="Prata">Prata</option>
+            <option value="Raleway">Raleway</option>
+          </optgroup>
+          <optgroup label="Técnicas / Códigos">
+            <option value="JetBrains Mono">JetBrains Mono</option>
+            <option value="Fira Code">Fira Code</option>
+            <option value="Courier New">Courier New</option>
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label for="l09FonteCorpo">Fonte do Texto / Menu</label>
+        <select id="l09FonteCorpo" class="form-select" onchange="atualizarPreviewMetatron09()">
+          <optgroup label="Modernas & Limpas">
+            <option value="Inter">Inter</option>
+            <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Open Sans">Open Sans</option>
+            <option value="Lato">Lato</option>
+            <option value="DM Sans">DM Sans</option>
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+          </optgroup>
+          <optgroup label="Clássicas & Jurídicas">
+            <option value="Cinzel">Cinzel</option>
+            <option value="Cormorant Garamond">Cormorant Garamond</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Merriweather">Merriweather</option>
+            <option value="Lora">Lora</option>
+            <option value="Libre Baskerville">Libre Baskerville</option>
+            <option value="EB Garamond">EB Garamond</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+          </optgroup>
+          <optgroup label="Elegantes & Editoriais">
+            <option value="Cinzel Decorative">Cinzel Decorative</option>
+            <option value="Fraunces">Fraunces</option>
+            <option value="Prata">Prata</option>
+            <option value="Raleway">Raleway</option>
+          </optgroup>
+          <optgroup label="Técnicas / Códigos">
+            <option value="JetBrains Mono">JetBrains Mono</option>
+            <option value="Fira Code">Fira Code</option>
+            <option value="Courier New">Courier New</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">5. Cores Predominantes & Botões</div>
+    <div class="l09-grid-3">
+      <div>
+        <label for="l09CorPredominante">Cor Predominante / Destaque</label>
+        <input type="color" id="l09CorPredominante" class="l09-color-input" value="#b38b4d" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorBotaoFundo">Fundo do Botão Principal</label>
+        <input type="color" id="l09CorBotaoFundo" class="l09-color-input" value="#121418" oninput="atualizarPreviewMetatron09()">
+      </div>
+      <div>
+        <label for="l09CorBotaoTexto">Cor da Letra do Botão</label>
+        <input type="color" id="l09CorBotaoTexto" class="l09-color-input" value="#f3d28f" oninput="atualizarPreviewMetatron09()">
+      </div>
+    </div>
+
+    <div style="margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="restaurarPadraoMetatron09()">Restaurar Padrão de Cores</button>
+      <button type="button" class="btn-success cfg-btn-mini" onclick="salvarLayoutMetatron09()">Salvar Layout Metatron</button>
+    </div>
+  </div>
+
+  <div id="l09SecaoPortais" class="l09-wrap" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px;">
+      <div class="l09-grupo-titulo" style="margin: 0; border: 0; padding: 0;">Prévia ao Vivo — Portal</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="puxarMidiasDoUsuarioSelecionado09()">
+          Puxar Dados do Usuário
+        </button>
+        <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="restaurarPadraoPortal09()">
+          Restaurar Padrão Limpo
+        </button>
+      </div>
+    </div>
+
+    <div class="l09-grid-2">
+      <div>
+        <label for="l09SeletorPerfilPortal">Perfil / Sócio / Associado</label>
+        <select id="l09SeletorPerfilPortal" class="form-select" onchange="aoMudarPerfilPortal09(this.value)"></select>
+      </div>
+      <div>
+        <label for="l09SeletorPortal">Portal</label>
+        <select id="l09SeletorPortal" class="form-select" onchange="carregarLayoutPortalSelecionado09()">
+          <option value="Portal 01">Portal 01</option>
+          <option value="Portal 02">Portal 02</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo" style="margin-top: 6px;">Modelos Salvos deste Portal (Até 3)</div>
+    <div id="l09ModelosPortalGrid" class="l09-presets-grid"></div>
+
+    <div id="l09PreviewPortalBox" class="l09-preview-portal-box">
+      <div id="l09PreviewPortal" class="l09-preview-portal-header">
+        <img id="l09PrevLogoPortal" src="" alt="Logo Portal" style="width: 68px; max-width: 100%; height: auto; display: none; margin: 0 auto 10px;">
+        <div id="l09PrevNomePortal" style="font-family: 'Cinzel', Georgia, serif; font-size: 19px; letter-spacing: 2px; color: #2b2b2b;">NOME DO PERFIL</div>
+        <div id="l09PrevFrasePortal" style="font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #5f6773; margin-top: 6px;">ADVOCACIA & CONSULTORIA</div>
+      </div>
+      <div id="l09PrevPortalBody" class="l09-preview-portal-body">
+        <div id="l09PrevPortalCard" class="l09-preview-portal-card">
+          <div>
+            <div id="l09PrevPortalSecaoTitulo" style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;">1. Qualificação Pessoal</div>
+            <div style="font-size: 0.76rem; color: #49505b; margin-top: 2px;">Prévia do cartão e botão principal do portal</div>
+          </div>
+          <button type="button" id="l09PrevPortalBtn" class="cfg-btn-mini" onclick="return false;">CONCLUIR MEU CADASTRO</button>
+        </div>
+      </div>
+      <div id="l09PrevPortalFooter" class="l09-preview-portal-footer">
+        NOME DO PERFIL • ADVOCACIA & CONSULTORIA
+      </div>
+    </div>
+
+    <input type="hidden" id="l09PortalDocId">
+
+    <div class="l09-grupo-titulo">1. Identidade & Cabeçalho do Portal</div>
+    <div class="l09-grid-2">
+      <div>
+        <label for="l09PortalPerfilInput">Nome do Perfil / Sócio / Associado</label>
+        <input type="text" id="l09PortalPerfilInput" placeholder="Ex: OAS">
+      </div>
+      <div class="l09-logo-field-row">
+        <div>
+          <label for="l09PortalLogoId">Logo do Portal (Link ou ID do Google Drive)</label>
+          <input type="text" id="l09PortalLogoId" oninput="atualizarPreviewPortal09()" placeholder="Deixe em branco ou cole o link/ID da logo">
+        </div>
+        <div class="l09-logo-size-box">
+          <label for="l09PortalTamanhoLogo">Tamanho (px)</label>
+          <input type="number" id="l09PortalTamanhoLogo" min="20" max="420" step="2" value="68" oninput="atualizarPreviewPortal09()">
+        </div>
+      </div>
+    </div>
+
+    <div class="l09-grid-3">
+      <div>
+        <label for="l09PortalNomeTexto">Nome Exibido no Cabeçalho</label>
+        <input type="text" id="l09PortalNomeTexto" oninput="atualizarPreviewPortal09()" placeholder="Ex: OAS">
+      </div>
+      <div>
+        <label for="l09PortalDestaqueTrecho">Trecho em Destaque no Nome</label>
+        <input type="text" id="l09PortalDestaqueTrecho" oninput="atualizarPreviewPortal09()" placeholder="Ex: A.">
+      </div>
+      <div>
+        <label for="l09PortalFonteNome">Fonte do Nome / Títulos</label>
+        <select id="l09PortalFonteNome" class="form-select" onchange="atualizarPreviewPortal09()">
+          <optgroup label="Clássicas & Jurídicas">
+            <option value="Cinzel">Cinzel</option>
+            <option value="Cormorant Garamond">Cormorant Garamond</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Merriweather">Merriweather</option>
+            <option value="Lora">Lora</option>
+            <option value="Libre Baskerville">Libre Baskerville</option>
+            <option value="EB Garamond">EB Garamond</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+          </optgroup>
+          <optgroup label="Modernas & Limpas">
+            <option value="Inter">Inter</option>
+            <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Open Sans">Open Sans</option>
+            <option value="Lato">Lato</option>
+            <option value="DM Sans">DM Sans</option>
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+          </optgroup>
+          <optgroup label="Elegantes & Editoriais">
+            <option value="Cinzel Decorative">Cinzel Decorative</option>
+            <option value="Fraunces">Fraunces</option>
+            <option value="Prata">Prata</option>
+            <option value="Raleway">Raleway</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="l09-grid-2">
+      <div>
+        <label for="l09PortalFrase">Frase / Subtítulo</label>
+        <input type="text" id="l09PortalFrase" oninput="atualizarPreviewPortal09()" placeholder="Advocacia & Consultoria">
+      </div>
+      <div>
+        <label for="l09PortalFundoCabecalho">Cor de Fundo do Cabeçalho</label>
+        <input type="color" id="l09PortalFundoCabecalho" class="l09-color-input" value="#111317" oninput="aoMudarFundoCabecalhoPortal09()">
+      </div>
+    </div>
+
+    <div class="l09-grid-2" style="margin-top: 12px;">
+      <div>
+        <label for="l09PortalCorNome">Cor da Letra do Nome / Título</label>
+        <input type="color" id="l09PortalCorNome" class="l09-color-input" value="#2b2b2b" oninput="atualizarPreviewPortal09()">
+      </div>
+      <div>
+        <label for="l09PortalCorFrase">Cor da Letra da Frase / Subtítulo</label>
+        <input type="color" id="l09PortalCorFrase" class="l09-color-input" value="#5f6773" oninput="atualizarPreviewPortal09()">
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">2. Cores Predominantes, Botões & Fundo</div>
+    <div class="l09-grid-4">
+      <div>
+        <label for="l09PortalCorPrincipal">Cor Principal</label>
+        <input type="color" id="l09PortalCorPrincipal" class="l09-color-input" value="#121418" oninput="atualizarPreviewPortal09()">
+      </div>
+      <div>
+        <label for="l09PortalCorTextoPrincipal">Cor do Texto Principal</label>
+        <input type="color" id="l09PortalCorTextoPrincipal" class="l09-color-input" value="#121418" oninput="atualizarPreviewPortal09()">
+      </div>
+      <div>
+        <label for="l09PortalCorDestaque">Cor de Destaque / Borda</label>
+        <input type="color" id="l09PortalCorDestaque" class="l09-color-input" value="#b38b4d" oninput="atualizarPreviewPortal09()">
+      </div>
+      <div>
+        <label for="l09PortalCorTextoBotao">Cor do Texto do Botão</label>
+        <input type="color" id="l09PortalCorTextoBotao" class="l09-color-input" value="#d4af6a" oninput="atualizarPreviewPortal09()">
+      </div>
+    </div>
+
+    <div class="l09-grid-3">
+      <div>
+        <label for="l09PortalCorFundo">Cor de Fundo Externa</label>
+        <input type="color" id="l09PortalCorFundo" class="l09-color-input" value="#cfd4dd" oninput="atualizarPreviewPortal09()">
+      </div>
+      <div>
+        <label for="l09PortalCorContainer">Cor do Container</label>
+        <input type="color" id="l09PortalCorContainer" class="l09-color-input" value="#e4e7ed" oninput="atualizarPreviewPortal09()">
+      </div>
+      <div>
+        <label for="l09PortalCorRodape">Cor do Rodapé</label>
+        <input type="color" id="l09PortalCorRodape" class="l09-color-input" value="#d8dce4" oninput="atualizarPreviewPortal09()">
+      </div>
+    </div>
+
+    <div class="l09-grupo-titulo">3. Status, Segurança & Contato</div>
+    <div class="l09-grid-3">
+      <div>
+        <label for="l09PortalStatus">Status do Portal</label>
+        <select id="l09PortalStatus" class="form-select">
+          <option value="ATIVAR">ATIVAR</option>
+          <option value="DESATIVAR">DESATIVAR</option>
+        </select>
+      </div>
+      <div>
+        <label for="l09PortalTentativas">Tentativas Máximas de Login</label>
+        <input type="number" id="l09PortalTentativas" min="1" max="10" value="3">
+      </div>
+      <div>
+        <label for="l09PortalBloqueioHoras">Bloqueio Temporário (Horas)</label>
+        <input type="number" id="l09PortalBloqueioHoras" min="1" max="168" value="24">
+      </div>
+    </div>
+
+    <div class="l09-grid-3">
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalWhatsapp">WhatsApp (com DDD)</label>
+          <button type="button" id="btnMidiaWhatsapp" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('whatsapp')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalWhatsapp" placeholder="5511922332370">
+      </div>
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalInstagram">Instagram</label>
+          <button type="button" id="btnMidiaInstagram" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('instagram')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalInstagram" placeholder="https://www.instagram.com/advalisson">
+      </div>
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalEmail">E-mail de Contato</label>
+          <button type="button" id="btnMidiaEmail" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('email')">Ativado</button>
+        </div>
+        <input type="email" id="l09PortalEmail" placeholder="dralissonaoliveira@gmail.com">
+      </div>
+    </div>
+
+    <div class="l09-grid-2">
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalFacebook">Facebook</label>
+          <button type="button" id="btnMidiaFacebook" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('facebook')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalFacebook" placeholder="https://www.facebook.com/seu_perfil">
+      </div>
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalLinkedin">LinkedIn</label>
+          <button type="button" id="btnMidiaLinkedin" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('linkedin')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalLinkedin" placeholder="https://www.linkedin.com/in/seu_perfil">
+      </div>
+    </div>
+
+    <div class="l09-grid-2" style="margin-top: 12px;">
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalYoutube">YouTube</label>
+          <button type="button" id="btnMidiaYoutube" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('youtube')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalYoutube" placeholder="https://www.youtube.com/@seu_canal">
+      </div>
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalX">X (Twitter)</label>
+          <button type="button" id="btnMidiaX" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('x')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalX" placeholder="https://x.com/seu_perfil ou @perfil">
+      </div>
+    </div>
+
+    <div class="l09-grid-2" style="margin-top: 12px;">
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalTiktok">TikTok</label>
+          <button type="button" id="btnMidiaTiktok" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('tiktok')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalTiktok" placeholder="https://www.tiktok.com/@seu_perfil">
+      </div>
+      <div>
+        <div class="l09-midia-header">
+          <label for="l09PortalSite">Site</label>
+          <button type="button" id="btnMidiaSite" class="l09-midia-toggle ativo" onclick="alternarMidiaPortal09('site')">Ativado</button>
+        </div>
+        <input type="text" id="l09PortalSite" placeholder="https://seusite.com.br">
+      </div>
+    </div>
+
+    <div style="margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="restaurarPadraoPortal09()">Restaurar Padrão Limpo</button>
+      <button type="button" class="btn-success cfg-btn-mini" onclick="salvarLayoutPortal09()">Salvar Layout do Portal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const L09_CACHE_KEY_METATRON_ = 'metatron_layout_metatron_cache';
+  const L09_CACHE_KEY_LOGO_MENU_ = 'metatron_logo_menu_px';
+  const L09_CACHE_KEY_LOGO_LOGIN_ = 'metatron_logo_acesso_restrito_px';
+  const L09_PRESETS_PORTAIS_KEY_ = 'metatron_portais_modelos_3_v1';
+
+  const L09_PADRAO_METATRON_ = {
+    _id: 'metatron_layout',
+    perfil: 'Metatron',
+    portal: 'Metatron',
+    status: 'ATIVAR',
+    logoMenuId: '',
+    logoLoginId: '',
+    logoId: '',
+    tamanhoLogoMenu: 220,
+    tamanhoLogoLogin: 260,
+    nomeTexto: 'METATRON',
+    fraseTexto: 'PAINEL DO ADVOGADO • VISÃO GERAL',
+    corLetraTitulo: '#1f2937',
+    corLetraSubtitulo: '#6b7280',
+    corFundo: '#f4f1ea',
+    corFundoCard: '#ffffff',
+    corBorda: '#d5d9e2',
+    fundoCabecalho: '#ffffff',
+    corTextoMenu: '#1f2937',
+    corAtivoFundo: '#fcf7ec',
+    corAtivoTexto: '#8a6428',
+    corLetraPrincipal: '#1f2937',
+    corLetraSecundaria: '#6b7280',
+    nomeFonte: 'Cinzel',
+    fonteCorpo: 'Inter',
+    corDestaque: '#b38b4d',
+    corPrincipal: '#121418',
+    corBotaoTexto: '#f3d28f'
+  };
+
+  const L09_PADRAO_PORTAL_NOVO_ = {
+    status: 'ATIVAR',
+    tentativasMax: 3,
+    bloqueioHoras: 24,
+    logoId: '',
+    tamanhoLogo: 68,
+    nomeTexto: '',
+    nomeDestaqueTrecho: '',
+    nomeFonte: 'Cinzel',
+    fraseTexto: 'Advocacia & Consultoria',
+    corNome: '',
+    corFrase: '',
+    fundoCabecalho: '#111317',
+    corPrincipal: '#121418',
+    corTextoPrincipal: '#121418',
+    corTextoBotao: '#d4af6a',
+    corDestaque: '#b38b4d',
+    corFundo: '#cfd4dd',
+    corContainer: '#e4e7ed',
+    corRodape: '#d8dce4',
+    whatsapp: '',
+    instagram: '',
+    facebook: '',
+    linkedin: '',
+    youtube: '',
+    x: '',
+    tiktok: '',
+    site: '',
+    emailContato: '',
+    midiasAtivas: {
+      whatsapp: true,
+      instagram: true,
+      email: true,
+      facebook: true,
+      linkedin: true,
+      youtube: true,
+      x: true,
+      tiktok: true,
+      site: true
+    }
+  };
+
+  const L09_FONTES_GOOGLE_ = [
+    'Cinzel',
+    'Cormorant Garamond',
+    'Playfair Display',
+    'Merriweather',
+    'Lora',
+    'Libre Baskerville',
+    'EB Garamond',
+    'Plus Jakarta Sans',
+    'Poppins',
+    'Montserrat',
+    'Roboto',
+    'Open Sans',
+    'Lato',
+    'DM Sans',
+    'Cinzel Decorative',
+    'Fraunces',
+    'Prata',
+    'Raleway',
+    'JetBrains Mono',
+    'Fira Code'
+  ];
+
+  const L09_FONTES_CARREGADAS_ = { Inter: true };
+
+  const L09_MAPA_MIDIAS_ = {
+    whatsapp: { btnId: 'btnMidiaWhatsapp', inputId: 'l09PortalWhatsapp' },
+    instagram: { btnId: 'btnMidiaInstagram', inputId: 'l09PortalInstagram' },
+    email: { btnId: 'btnMidiaEmail', inputId: 'l09PortalEmail' },
+    facebook: { btnId: 'btnMidiaFacebook', inputId: 'l09PortalFacebook' },
+    linkedin: { btnId: 'btnMidiaLinkedin', inputId: 'l09PortalLinkedin' },
+    youtube: { btnId: 'btnMidiaYoutube', inputId: 'l09PortalYoutube' },
+    x: { btnId: 'btnMidiaX', inputId: 'l09PortalX' },
+    tiktok: { btnId: 'btnMidiaTiktok', inputId: 'l09PortalTiktok' },
+    site: { btnId: 'btnMidiaSite', inputId: 'l09PortalSite' }
+  };
+
+  let l09SubAbaAtiva = 'metatron';
+  let l09LayoutsCache = [];
+  let l09Carregado = false;
+  let l09MidiasEstado = Object.assign({}, L09_PADRAO_PORTAL_NOVO_.midiasAtivas);
+
+  function ehHexCorValido09_(cor) {
+    return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(String(cor || '').trim());
+  }
+
+  function ehFundoClaro09_(hex) {
+    if (!ehHexCorValido09_(hex)) return false;
+    let c = String(hex).trim().replace('#', '');
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    const r = parseInt(c.substr(0, 2), 16);
+    const g = parseInt(c.substr(2, 2), 16);
+    const b = parseInt(c.substr(4, 2), 16);
+    return ((r * 299 + g * 587 + b * 114) / 1000) > 165;
+  }
+
+  function corNomePadraoPorFundo09_(fundoCab) {
+    return ehFundoClaro09_(fundoCab) ? '#2b2b2b' : '#e0e4e8';
+  }
+
+  function corFrasePadraoPorFundo09_(fundoCab) {
+    return ehFundoClaro09_(fundoCab) ? '#5f6773' : '#b8bec8';
+  }
+
+  function aoMudarFundoCabecalhoPortal09() {
+    const fundoCab = document.getElementById('l09PortalFundoCabecalho').value || '#111317';
+    const inpNome = document.getElementById('l09PortalCorNome');
+    const inpFrase = document.getElementById('l09PortalCorFrase');
+    const claro = ehFundoClaro09_(fundoCab);
+
+    if (inpNome) {
+      const atualNome = String(inpNome.value || '').trim().toLowerCase();
+      if (claro && (atualNome === '#e0e4e8' || atualNome === '')) {
+        inpNome.value = '#2b2b2b';
+      } else if (!claro && (atualNome === '#2b2b2b' || atualNome === '')) {
+        inpNome.value = '#e0e4e8';
+      }
+    }
+
+    if (inpFrase) {
+      const atualFrase = String(inpFrase.value || '').trim().toLowerCase();
+      if (claro && (atualFrase === '#b8bec8' || atualFrase === '')) {
+        inpFrase.value = '#5f6773';
+      } else if (!claro && (atualFrase === '#5f6773' || atualFrase === '')) {
+        inpFrase.value = '#b8bec8';
+      }
+    }
+
+    atualizarPreviewPortal09();
+  }
+
+  function normalizarTamanhoLogo09_(valor, fallback) {
+    if (valor === '' || valor === null || valor === undefined) return fallback;
+    const num = parseInt(valor, 10);
+    if (!isNaN(num) && num >= 20 && num <= 420) return num;
+    return fallback;
+  }
+
+  function lerTamanhoSalvoIndependente09_(chavePx, fallback) {
+    try {
+      const raw = localStorage.getItem(chavePx);
+      if (raw !== null && raw !== '') {
+        return normalizarTamanhoLogo09_(raw, fallback);
+      }
+    } catch (e) {}
+    return fallback;
+  }
+
+  function salvarTamanhoIndependente09_(chavePx, valorPx) {
+    try {
+      localStorage.setItem(chavePx, String(valorPx));
+    } catch (e) {}
+  }
+
+  function lerCacheLocalMetatron09_() {
+    try {
+      const raw = localStorage.getItem(L09_CACHE_KEY_METATRON_);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const base = (parsed && typeof parsed === 'object') ? parsed : {};
+      return Object.assign({}, base, {
+        tamanhoLogoMenu: lerTamanhoSalvoIndependente09_(
+          L09_CACHE_KEY_LOGO_MENU_,
+          normalizarTamanhoLogo09_(base.tamanhoLogoMenu, L09_PADRAO_METATRON_.tamanhoLogoMenu)
+        ),
+        tamanhoLogoLogin: lerTamanhoSalvoIndependente09_(
+          L09_CACHE_KEY_LOGO_LOGIN_,
+          normalizarTamanhoLogo09_(base.tamanhoLogoLogin, L09_PADRAO_METATRON_.tamanhoLogoLogin)
+        )
+      });
+    } catch (e) {
+      return {
+        tamanhoLogoMenu: lerTamanhoSalvoIndependente09_(L09_CACHE_KEY_LOGO_MENU_, L09_PADRAO_METATRON_.tamanhoLogoMenu),
+        tamanhoLogoLogin: lerTamanhoSalvoIndependente09_(L09_CACHE_KEY_LOGO_LOGIN_, L09_PADRAO_METATRON_.tamanhoLogoLogin)
+      };
+    }
+  }
+
+  function salvarCacheLocalMetatron09_(cfg) {
+    try {
+      if (!cfg || typeof cfg !== 'object') return;
+      const anterior = lerCacheLocalMetatron09_() || {};
+      const tamMenu = normalizarTamanhoLogo09_(
+        cfg.tamanhoLogoMenu !== undefined ? cfg.tamanhoLogoMenu : anterior.tamanhoLogoMenu,
+        L09_PADRAO_METATRON_.tamanhoLogoMenu
+      );
+      const tamLogin = normalizarTamanhoLogo09_(
+        cfg.tamanhoLogoLogin !== undefined ? cfg.tamanhoLogoLogin : anterior.tamanhoLogoLogin,
+        L09_PADRAO_METATRON_.tamanhoLogoLogin
+      );
+      salvarTamanhoIndependente09_(L09_CACHE_KEY_LOGO_MENU_, tamMenu);
+      salvarTamanhoIndependente09_(L09_CACHE_KEY_LOGO_LOGIN_, tamLogin);
+
+      const mesclado = Object.assign({}, anterior, cfg, {
+        tamanhoLogoMenu: tamMenu,
+        tamanhoLogoLogin: tamLogin
+      });
+      localStorage.setItem(L09_CACHE_KEY_METATRON_, JSON.stringify(mesclado));
+    } catch (e) {}
+  }
+
+  function obterChaveEscopoPortal09_() {
+    const perfil = String(
+      document.getElementById('l09SeletorPerfilPortal').value ||
+      document.getElementById('l09PortalPerfilInput').value ||
+      'PERFIL'
+    ).trim().toLowerCase();
+    const portal = String(
+      document.getElementById('l09SeletorPortal').value || 'Portal 01'
+    ).trim().toLowerCase();
+    return perfil + '::' + portal;
+  }
+
+  function lerModelosPortais09_() {
+    try {
+      const raw = localStorage.getItem(L09_PRESETS_PORTAIS_KEY_);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function salvarModelosPortais09_(mapa) {
+    try {
+      localStorage.setItem(L09_PRESETS_PORTAIS_KEY_, JSON.stringify(mapa || {}));
+    } catch (e) {}
+  }
+
+  function coletarSnapshotCamposPortal09_() {
+    const portal = document.getElementById('l09SeletorPortal').value || 'Portal 01';
+    const tamLogoPortal = normalizarTamanhoLogo09_(
+      document.getElementById('l09PortalTamanhoLogo').value,
+      L09_PADRAO_PORTAL_NOVO_.tamanhoLogo
+    );
+    return {
+      _id: document.getElementById('l09PortalDocId').value || '',
+      perfil: (document.getElementById('l09PortalPerfilInput').value || document.getElementById('l09SeletorPerfilPortal').value || '').trim(),
+      portal: portal,
+      status: document.getElementById('l09PortalStatus').value || 'ATIVAR',
+      tentativasMax: parseInt(document.getElementById('l09PortalTentativas').value || '3', 10) || 3,
+      bloqueioHoras: parseFloat(document.getElementById('l09PortalBloqueioHoras').value || '24') || 24,
+      logoId: document.getElementById('l09PortalLogoId').value || '',
+      tamanhoLogo: tamLogoPortal,
+      fraseTexto: document.getElementById('l09PortalFrase').value || '',
+      nomeTexto: document.getElementById('l09PortalNomeTexto').value || '',
+      nomeDestaqueTrecho: document.getElementById('l09PortalDestaqueTrecho').value || '',
+      nomeFonte: document.getElementById('l09PortalFonteNome').value || 'Cinzel',
+      corNome: document.getElementById('l09PortalCorNome').value,
+      nomeCorBase: document.getElementById('l09PortalCorNome').value,
+      corFrase: document.getElementById('l09PortalCorFrase').value,
+      corSubtitulo: document.getElementById('l09PortalCorFrase').value,
+      fundoCabecalho: document.getElementById('l09PortalFundoCabecalho').value,
+      corPrincipal: document.getElementById('l09PortalCorPrincipal').value,
+      corTextoPrincipal: document.getElementById('l09PortalCorTextoPrincipal').value,
+      corDestaque: document.getElementById('l09PortalCorDestaque').value,
+      corTextoBotao: document.getElementById('l09PortalCorTextoBotao').value,
+      corFundo: document.getElementById('l09PortalCorFundo').value,
+      corContainer: document.getElementById('l09PortalCorContainer').value,
+      corRodape: document.getElementById('l09PortalCorRodape').value,
+      whatsapp: (document.getElementById('l09PortalWhatsapp').value || '').trim(),
+      instagram: (document.getElementById('l09PortalInstagram').value || '').trim(),
+      emailContato: (document.getElementById('l09PortalEmail').value || '').trim(),
+      facebook: (document.getElementById('l09PortalFacebook').value || '').trim(),
+      linkedin: (document.getElementById('l09PortalLinkedin').value || '').trim(),
+      youtube: (document.getElementById('l09PortalYoutube').value || '').trim(),
+      x: (document.getElementById('l09PortalX').value || '').trim(),
+      tiktok: (document.getElementById('l09PortalTiktok').value || '').trim(),
+      site: (document.getElementById('l09PortalSite').value || '').trim(),
+      midiasAtivas: Object.assign({}, l09MidiasEstado)
+    };
+  }
+
+  function renderizarModelosPortal09_() {
+    const grid = document.getElementById('l09ModelosPortalGrid');
+    if (!grid) return;
+
+    const escopo = obterChaveEscopoPortal09_();
+    const mapa = lerModelosPortais09_();
+    const slots = Array.isArray(mapa[escopo]) ? mapa[escopo] : [null, null, null];
+
+    let html = '';
+    for (let i = 0; i < 3; i++) {
+      const slot = slots[i] || null;
+      const ocupado = Boolean(slot && slot.dados);
+      const rotuloSlot = 'Modelo ' + (i + 1);
+      const detalhe = ocupado
+        ? 'Salvo em ' + escaparTexto(slot.salvoEm || '') + ' • Cor título: ' + escaparTexto(slot.dados.corNome || '')
+        : 'Vazio — clique em Salvar para guardar o layout atual';
+
+      html += '<div class="l09-preset-card' + (ocupado ? ' ocupado' : '') + '">' +
+        '<div>' +
+          '<div class="l09-preset-title">' + rotuloSlot + (ocupado ? ' ✓' : '') + '</div>' +
+          '<div class="l09-preset-sub">' + detalhe + '</div>' +
+        '</div>' +
+        '<div class="l09-preset-actions">' +
+          '<button type="button" class="cfg-btn-mini cfg-btn-add" onclick="salvarModeloSlotPortal09(' + i + ')">Salvar Modelo</button>' +
+          (ocupado
+            ? '<button type="button" class="cfg-btn-mini cfg-btn-gerar-link" onclick="carregarModeloSlotPortal09(' + i + ')">Carregar Modelo</button>' +
+              '<button type="button" class="cfg-btn-mini cfg-btn-remove" onclick="limparModeloSlotPortal09(' + i + ')">Limpar</button>'
+            : '') +
+        '</div>' +
+      '</div>';
+    }
+
+    grid.innerHTML = html;
+  }
+
+  function salvarModeloSlotPortal09(indice) {
+    const escopo = obterChaveEscopoPortal09_();
+    const mapa = lerModelosPortais09_();
+    const slots = Array.isArray(mapa[escopo]) ? mapa[escopo].slice(0, 3) : [null, null, null];
+    while (slots.length < 3) slots.push(null);
+
+    const agora = new Date();
+    const horaFmt = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    slots[indice] = {
+      salvoEm: horaFmt,
+      dados: coletarSnapshotCamposPortal09_()
+    };
+
+    mapa[escopo] = slots;
+    salvarModelosPortais09_(mapa);
+    renderizarModelosPortal09_();
+    mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Modelo ' + (indice + 1) + ' salvo para este portal!');
+  }
+
+  function carregarModeloSlotPortal09(indice) {
+    const escopo = obterChaveEscopoPortal09_();
+    const mapa = lerModelosPortais09_();
+    const slots = Array.isArray(mapa[escopo]) ? mapa[escopo] : [];
+    const slot = slots[indice];
+    if (!slot || !slot.dados) return;
+
+    const perfilAtualSel = document.getElementById('l09SeletorPerfilPortal').value || slot.dados.perfil || '';
+    const portalAtualSel = document.getElementById('l09SeletorPortal').value || slot.dados.portal || 'Portal 01';
+    const docIdAtual = document.getElementById('l09PortalDocId').value || slot.dados._id || '';
+
+    preencherCamposPortal09_(Object.assign({}, slot.dados, {
+      _id: docIdAtual,
+      perfil: perfilAtualSel,
+      portal: portalAtualSel
+    }), perfilAtualSel, portalAtualSel, true);
+
+    atualizarPreviewPortal09();
+    mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Modelo ' + (indice + 1) + ' carregado na tela! Clique em Salvar Layout do Portal para aplicar no Firestore.');
+  }
+
+  function limparModeloSlotPortal09(indice) {
+    const escopo = obterChaveEscopoPortal09_();
+    const mapa = lerModelosPortais09_();
+    const slots = Array.isArray(mapa[escopo]) ? mapa[escopo].slice(0, 3) : [null, null, null];
+    while (slots.length < 3) slots.push(null);
+    slots[indice] = null;
+
+    mapa[escopo] = slots;
+    salvarModelosPortais09_(mapa);
+    renderizarModelosPortal09_();
+    mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Modelo ' + (indice + 1) + ' removido.');
+  }
+
+  function aplicarEstadoVisualMidia09_(chave, ativo) {
+    const meta = L09_MAPA_MIDIAS_[chave];
+    if (!meta) return;
+    l09MidiasEstado[chave] = Boolean(ativo);
+    const btn = document.getElementById(meta.btnId);
+    const inp = document.getElementById(meta.inputId);
+    if (btn) {
+      btn.innerText = l09MidiasEstado[chave] ? 'Ativado' : 'Desativado';
+      btn.classList.toggle('ativo', l09MidiasEstado[chave]);
+      btn.classList.toggle('desativado', !l09MidiasEstado[chave]);
+    }
+    if (inp) {
+      inp.classList.toggle('l09-midia-input-off', !l09MidiasEstado[chave]);
+    }
+  }
+
+  function alternarMidiaPortal09(chave) {
+    aplicarEstadoVisualMidia09_(chave, !l09MidiasEstado[chave]);
+  }
+
+  function buscarUsuarioCorrespondente09_(nomePerfil) {
+    if (typeof cfgUsuariosCache === 'undefined' || !Array.isArray(cfgUsuariosCache)) return null;
+    const alvo = String(nomePerfil || '').trim().toLowerCase();
+    if (!alvo) return null;
+    return cfgUsuariosCache.find(function(u) {
+      const ident = String(u.identidade || '').trim().toLowerCase();
+      const nome = String(u.nomeCompleto || '').trim().toLowerCase();
+      return ident === alvo || nome === alvo;
+    }) || null;
+  }
+
+  function puxarMidiasDoUsuarioSelecionado09() {
+    const perfil = (document.getElementById('l09PortalPerfilInput').value || document.getElementById('l09SeletorPerfilPortal').value || '').trim();
+    const usuario = buscarUsuarioCorrespondente09_(perfil);
+
+    if (!usuario && typeof emailUsuarioLogado !== 'undefined') {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Buscando dados do usuário no Firestore...');
+      metatronChamarBackend("pcListarUsuarios", { emailSolicitante: emailUsuarioLogado })
+        .withSuccessHandler(function(res) {
+          if (res && res.sucesso && Array.isArray(res.usuarios)) {
+            if (typeof cfgUsuariosCache !== 'undefined') cfgUsuariosCache = res.usuarios;
+            const achado = buscarUsuarioCorrespondente09_(perfil);
+            if (achado) {
+              forcarPreencherMidiasDoUsuario09_(achado);
+              mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Mídias sociais carregadas do cadastro do usuário!');
+            } else {
+              mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Usuário correspondente não encontrado na aba Usuários.');
+            }
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao buscar usuário: ' + ((err && err.message) || 'Falha de comunicação'));
+        });
+      return;
+    }
+
+    if (!usuario) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Abra a aba Usuários & Permissões ou verifique o nome do perfil.');
+      return;
+    }
+
+    forcarPreencherMidiasDoUsuario09_(usuario);
+    mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Mídias sociais atualizadas a partir do cadastro do usuário!');
+  }
+
+  function forcarPreencherMidiasDoUsuario09_(usuario) {
+    const redes = (usuario.midiasSociais && typeof usuario.midiasSociais === 'object') ? usuario.midiasSociais : {};
+    const telLimpo = String(usuario.telefone || '').replace(/\D/g, '');
+    const waUsuario = telLimpo ? (telLimpo.indexOf('55') === 0 ? telLimpo : '55' + telLimpo) : '';
+
+    if (waUsuario) document.getElementById('l09PortalWhatsapp').value = waUsuario;
+    const igVal = String(usuario.instagram || redes.instagram || '').trim();
+    const emVal = String(usuario.emailContato || usuario.emailProfissional || redes.email || usuario.emailLogin || '').trim();
+    const fbVal = String(usuario.facebook || redes.facebook || '').trim();
+    const liVal = String(usuario.linkedin || redes.linkedin || '').trim();
+    const ytVal = String(usuario.youtube || redes.youtube || '').trim();
+    const xVal = String(usuario.x || usuario.twitter || redes.x || redes.twitter || '').trim();
+    const ttVal = String(usuario.tiktok || redes.tiktok || '').trim();
+    const siteVal = String(usuario.site || usuario.siteUrl || usuario.website || redes.site || redes.siteUrl || redes.website || '').trim();
+
+    if (igVal) document.getElementById('l09PortalInstagram').value = igVal;
+    if (emVal) document.getElementById('l09PortalEmail').value = emVal;
+    if (fbVal) document.getElementById('l09PortalFacebook').value = fbVal;
+    if (liVal) document.getElementById('l09PortalLinkedin').value = liVal;
+    if (ytVal) document.getElementById('l09PortalYoutube').value = ytVal;
+    if (xVal) document.getElementById('l09PortalX').value = xVal;
+    if (ttVal) document.getElementById('l09PortalTiktok').value = ttVal;
+    if (siteVal) document.getElementById('l09PortalSite').value = siteVal;
+  }
+
+  function montarLayout09NoContainer_() {
+    const alvo = document.getElementById('cfgSecaoLayout');
+    const root = document.getElementById('l09Root');
+    if (alvo && root && root.parentElement !== alvo) {
+      alvo.appendChild(root);
+    }
+  }
+
+  function carregarFonteGoogle09_(nomeFonte) {
+    const fonte = String(nomeFonte || '').trim();
+    if (!fonte || L09_FONTES_GOOGLE_.indexOf(fonte) === -1) return;
+    if (L09_FONTES_CARREGADAS_[fonte]) return;
+
+    L09_FONTES_CARREGADAS_[fonte] = true;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' +
+      encodeURIComponent(fonte) + ':wght@400;500;600;700&display=swap';
+    document.head.appendChild(link);
+  }
+
+  function montarCssFonte09_(nomeFonte) {
+    const f = String(nomeFonte || 'Inter').trim();
+    if (f === 'Georgia' || f === 'Times New Roman') {
+      return "'" + f + "', Georgia, serif";
+    }
+    if (f === 'Courier New') {
+      return "'Courier New', monospace";
+    }
+    return "'" + f + "', 'Inter', sans-serif";
+  }
+
+  function extrairIdImagem09_(raw) {
+    const txt = String(raw || '').trim();
+    if (!txt) return '';
+    const m1 = txt.match(/\/d\/([a-zA-Z0-9_-]+)/) || txt.match(/[?&]id=([a-zA-Z0-9_-]+)/) || txt.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+    const candidato = (m1 && m1[1]) ? m1[1] : txt;
+    return /^[a-zA-Z0-9_-]{15,80}$/.test(candidato) ? candidato : '';
+  }
+
+  function layout09Resetar() {
+    montarLayout09NoContainer_();
+    const root = document.getElementById('l09Root');
+    const alvo = document.getElementById('cfgSecaoLayout');
+    if (root) root.style.display = 'none';
+    if (alvo) alvo.style.display = 'none';
+    l09SubAbaAtiva = 'metatron';
+    l09Carregado = false;
+    selecionarSubLayout09('metatron', false);
+  }
+
+  function layout09Abrir() {
+    montarLayout09NoContainer_();
+    const root = document.getElementById('l09Root');
+    const alvo = document.getElementById('cfgSecaoLayout');
+    if (alvo) alvo.style.display = 'block';
+    if (root) root.style.display = 'block';
+    selecionarSubLayout09(l09SubAbaAtiva || 'metatron', false);
+    if (!l09Carregado) {
+      layout09Recarregar();
+    } else {
+      atualizarPreviewMetatron09();
+      atualizarPreviewPortal09();
+    }
+  }
+
+  function selecionarSubLayout09(sub, dispararCarga) {
+    l09SubAbaAtiva = sub === 'portais' ? 'portais' : 'metatron';
+    const isPortais = l09SubAbaAtiva === 'portais';
+
+    document.getElementById('btnSubLayoutMetatron').classList.toggle('active', !isPortais);
+    document.getElementById('btnSubLayoutPortais').classList.toggle('active', isPortais);
+    document.getElementById('l09SecaoMetatron').style.display = isPortais ? 'none' : 'flex';
+    document.getElementById('l09SecaoPortais').style.display = isPortais ? 'flex' : 'none';
+
+    if (isPortais) {
+      renderizarModelosPortal09_();
+      atualizarPreviewPortal09();
+    } else {
+      atualizarPreviewMetatron09();
+    }
+
+    if (dispararCarga) {
+      layout09Recarregar();
+    }
+  }
+
+  function layout09Recarregar() {
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando layouts e links de portais do Cloud Firestore...');
+    metatronChamarBackend("pcListarLayouts", { emailSolicitante: emailUsuarioLogado })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar layouts.');
+          return;
+        }
+        l09LayoutsCache = res.layouts || [];
+        l09Carregado = true;
+
+        const metatronCfg = l09LayoutsCache.find(function(item) {
+          const p = String(item.portal || '').trim().toLowerCase();
+          const perfil = String(item.perfil || '').trim().toLowerCase();
+          return p === 'metatron' || perfil === 'metatron';
+        });
+        const cacheLocal = lerCacheLocalMetatron09_() || {};
+        const combinado = Object.assign({}, L09_PADRAO_METATRON_, cacheLocal, metatronCfg || {}, {
+          corLetraTitulo: (metatronCfg && (metatronCfg.corLetraTitulo || metatronCfg.corTitulo)) || cacheLocal.corLetraTitulo || L09_PADRAO_METATRON_.corLetraTitulo,
+          corLetraSubtitulo: (metatronCfg && (metatronCfg.corLetraSubtitulo || metatronCfg.corSubtitulo)) || cacheLocal.corLetraSubtitulo || L09_PADRAO_METATRON_.corLetraSubtitulo,
+          tamanhoLogoMenu: lerTamanhoSalvoIndependente09_(
+            L09_CACHE_KEY_LOGO_MENU_,
+            normalizarTamanhoLogo09_(
+              (metatronCfg && metatronCfg.tamanhoLogoMenu !== undefined) ? metatronCfg.tamanhoLogoMenu : cacheLocal.tamanhoLogoMenu,
+              L09_PADRAO_METATRON_.tamanhoLogoMenu
+            )
+          ),
+          tamanhoLogoLogin: lerTamanhoSalvoIndependente09_(
+            L09_CACHE_KEY_LOGO_LOGIN_,
+            normalizarTamanhoLogo09_(
+              (metatronCfg && metatronCfg.tamanhoLogoLogin !== undefined) ? metatronCfg.tamanhoLogoLogin : cacheLocal.tamanhoLogoLogin,
+              L09_PADRAO_METATRON_.tamanhoLogoLogin
+            )
+          )
+        });
+
+        preencherCamposMetatron09_(combinado);
+        atualizarPreviewMetatron09();
+        aplicarTemaMetatronNaTela09_(combinado);
+
+        popularPerfisPortais09_(function() {
+          carregarLayoutPortalSelecionado09();
+          document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
+        });
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao carregar layouts: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function layout09Salvar() {
+    if (l09SubAbaAtiva === 'portais') {
+      salvarLayoutPortal09();
+    } else {
+      salvarLayoutMetatron09();
+    }
+  }
+
+  function preencherCamposMetatron09_(cfg) {
+    const cacheLocal = lerCacheLocalMetatron09_() || {};
+    const tamMenuVal = lerTamanhoSalvoIndependente09_(
+      L09_CACHE_KEY_LOGO_MENU_,
+      (cfg && cfg.tamanhoLogoMenu !== undefined) ? cfg.tamanhoLogoMenu : cacheLocal.tamanhoLogoMenu
+    );
+    const tamLoginVal = lerTamanhoSalvoIndependente09_(
+      L09_CACHE_KEY_LOGO_LOGIN_,
+      (cfg && cfg.tamanhoLogoLogin !== undefined) ? cfg.tamanhoLogoLogin : cacheLocal.tamanhoLogoLogin
+    );
+
+    document.getElementById('l09LogoMenu').value = cfg.logoMenuId || cfg.logoId || '';
+    document.getElementById('l09LogoLogin').value = cfg.logoLoginId || '';
+    document.getElementById('l09TamanhoLogoMenu').value = normalizarTamanhoLogo09_(
+      tamMenuVal,
+      L09_PADRAO_METATRON_.tamanhoLogoMenu
+    );
+    document.getElementById('l09TamanhoLogoLogin').value = normalizarTamanhoLogo09_(
+      tamLoginVal,
+      L09_PADRAO_METATRON_.tamanhoLogoLogin
+    );
+    document.getElementById('l09TituloSistema').value = cfg.nomeTexto || L09_PADRAO_METATRON_.nomeTexto;
+    document.getElementById('l09SubtituloSistema').value = cfg.fraseTexto || L09_PADRAO_METATRON_.fraseTexto;
+    document.getElementById('l09CorLetraTitulo').value = (cfg && (cfg.corLetraTitulo || cfg.corTitulo)) || cacheLocal.corLetraTitulo || L09_PADRAO_METATRON_.corLetraTitulo;
+    document.getElementById('l09CorLetraSubtitulo').value = (cfg && (cfg.corLetraSubtitulo || cfg.corSubtitulo)) || cacheLocal.corLetraSubtitulo || L09_PADRAO_METATRON_.corLetraSubtitulo;
+    document.getElementById('l09CorFundoPagina').value = cfg.corFundo || L09_PADRAO_METATRON_.corFundo;
+    document.getElementById('l09CorFundoCard').value = cfg.corFundoCard || L09_PADRAO_METATRON_.corFundoCard;
+    document.getElementById('l09CorBorda').value = cfg.corBorda || L09_PADRAO_METATRON_.corBorda;
+    document.getElementById('l09CorFundoMenu').value = cfg.fundoCabecalho || L09_PADRAO_METATRON_.fundoCabecalho;
+    document.getElementById('l09CorTextoMenu').value = cfg.corTextoMenu || L09_PADRAO_METATRON_.corTextoMenu;
+    document.getElementById('l09CorAtivoFundo').value = cfg.corAtivoFundo || L09_PADRAO_METATRON_.corAtivoFundo;
+    document.getElementById('l09CorAtivoTexto').value = cfg.corAtivoTexto || L09_PADRAO_METATRON_.corAtivoTexto;
+    document.getElementById('l09CorLetraPrincipal').value = cfg.corLetraPrincipal || L09_PADRAO_METATRON_.corLetraPrincipal;
+    document.getElementById('l09CorLetraSecundaria').value = cfg.corLetraSecundaria || L09_PADRAO_METATRON_.corLetraSecundaria;
+    document.getElementById('l09FonteTitulo').value = cfg.nomeFonte || L09_PADRAO_METATRON_.nomeFonte;
+    document.getElementById('l09FonteCorpo').value = cfg.fonteCorpo || L09_PADRAO_METATRON_.fonteCorpo;
+    document.getElementById('l09CorPredominante').value = cfg.corDestaque || L09_PADRAO_METATRON_.corDestaque;
+    document.getElementById('l09CorBotaoFundo').value = cfg.corPrincipal || L09_PADRAO_METATRON_.corPrincipal;
+    document.getElementById('l09CorBotaoTexto').value = cfg.corBotaoTexto || L09_PADRAO_METATRON_.corBotaoTexto;
+  }
+
+  function restaurarPadraoMetatron09() {
+    const tamMenuAtual = normalizarTamanhoLogo09_(
+      document.getElementById('l09TamanhoLogoMenu').value,
+      L09_PADRAO_METATRON_.tamanhoLogoMenu
+    );
+    const tamLoginAtual = normalizarTamanhoLogo09_(
+      document.getElementById('l09TamanhoLogoLogin').value,
+      L09_PADRAO_METATRON_.tamanhoLogoLogin
+    );
+    const padraoAtual = Object.assign({}, L09_PADRAO_METATRON_, {
+      logoMenuId: document.getElementById('l09LogoMenu').value || '',
+      logoLoginId: document.getElementById('l09LogoLogin').value || '',
+      logoId: extrairIdImagem09_(document.getElementById('l09LogoMenu').value) || extrairIdImagem09_(document.getElementById('l09LogoLogin').value),
+      tamanhoLogoMenu: tamMenuAtual,
+      tamanhoLogoLogin: tamLoginAtual
+    });
+    preencherCamposMetatron09_(padraoAtual);
+    atualizarPreviewMetatron09();
+    aplicarTemaMetatronNaTela09_(padraoAtual);
+    mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Padrão de cores restaurado na tela! Clique em Salvar Layout Metatron para gravar no Firestore.');
+  }
+
+  function obterValoresMetatron09_() {
+    const tamMenu = normalizarTamanhoLogo09_(
+      document.getElementById('l09TamanhoLogoMenu').value,
+      L09_PADRAO_METATRON_.tamanhoLogoMenu
+    );
+    const tamLogin = normalizarTamanhoLogo09_(
+      document.getElementById('l09TamanhoLogoLogin').value,
+      L09_PADRAO_METATRON_.tamanhoLogoLogin
+    );
+
+    return {
+      _id: 'metatron_layout',
+      perfil: 'Metatron',
+      portal: 'Metatron',
+      status: 'ATIVAR',
+      logoMenuId: (document.getElementById('l09LogoMenu').value || '').trim(),
+      logoLoginId: (document.getElementById('l09LogoLogin').value || '').trim(),
+      logoId: extrairIdImagem09_(document.getElementById('l09LogoMenu').value) || extrairIdImagem09_(document.getElementById('l09LogoLogin').value),
+      tamanhoLogoMenu: tamMenu,
+      tamanhoLogoLogin: tamLogin,
+      nomeTexto: (document.getElementById('l09TituloSistema').value || L09_PADRAO_METATRON_.nomeTexto).trim(),
+      fraseTexto: (document.getElementById('l09SubtituloSistema').value || L09_PADRAO_METATRON_.fraseTexto).trim(),
+      corLetraTitulo: document.getElementById('l09CorLetraTitulo').value,
+      corLetraSubtitulo: document.getElementById('l09CorLetraSubtitulo').value,
+      corFundo: document.getElementById('l09CorFundoPagina').value,
+      corFundoCard: document.getElementById('l09CorFundoCard').value,
+      corBorda: document.getElementById('l09CorBorda').value,
+      fundoCabecalho: document.getElementById('l09CorFundoMenu').value,
+      corTextoMenu: document.getElementById('l09CorTextoMenu').value,
+      corAtivoFundo: document.getElementById('l09CorAtivoFundo').value,
+      corAtivoTexto: document.getElementById('l09CorAtivoTexto').value,
+      corLetraPrincipal: document.getElementById('l09CorLetraPrincipal').value,
+      corLetraSecundaria: document.getElementById('l09CorLetraSecundaria').value,
+      nomeFonte: document.getElementById('l09FonteTitulo').value,
+      fonteCorpo: document.getElementById('l09FonteCorpo').value,
+      corDestaque: document.getElementById('l09CorPredominante').value,
+      corPrincipal: document.getElementById('l09CorBotaoFundo').value,
+      corBotaoTexto: document.getElementById('l09CorBotaoTexto').value
+    };
+  }
+
+  function aplicarTitulosNoPainel09_(titulo, subtitulo, corTitulo, corSubtitulo) {
+    const tituloFinal = String(titulo || L09_PADRAO_METATRON_.nomeTexto).trim();
+    const subFinal = String(subtitulo || L09_PADRAO_METATRON_.fraseTexto).trim();
+
+    const marcadosTitulo = document.querySelectorAll('[data-layout-titulo], .inicio-brand-title');
+    marcadosTitulo.forEach(function(el) {
+      if (el.hasAttribute('data-layout-titulo')) el.innerText = tituloFinal;
+      if (corTitulo) el.style.color = corTitulo;
+    });
+
+    const marcadosSub = document.querySelectorAll('[data-layout-subtitulo], .inicio-brand-subtitle');
+    marcadosSub.forEach(function(el) {
+      if (el.hasAttribute('data-layout-subtitulo')) el.innerText = subFinal;
+      if (corSubtitulo) el.style.color = corSubtitulo;
+    });
+
+    if (!document.querySelectorAll('[data-layout-titulo]').length) {
+      const mainH1 = document.querySelector('.main-content h1, .main-content .brand-title');
+      if (mainH1) {
+        mainH1.innerText = tituloFinal;
+        if (corTitulo) mainH1.style.color = corTitulo;
+      }
+    }
+
+    if (!document.querySelectorAll('[data-layout-subtitulo]').length) {
+      const mainSub = document.querySelector('.main-content .brand-subtitle, .main-content .page-subtitle');
+      if (mainSub) {
+        mainSub.innerText = subFinal;
+        if (corSubtitulo) mainSub.style.color = corSubtitulo;
+      }
+    }
+  }
+
+  function aplicarTemaMetatronNaTela09_(cfg) {
+    salvarCacheLocalMetatron09_(cfg);
+    carregarFonteGoogle09_(cfg.nomeFonte);
+    carregarFonteGoogle09_(cfg.fonteCorpo);
+
+    const root = document.documentElement;
+    if (cfg.corFundo) root.style.setProperty('--bg-main', cfg.corFundo);
+    if (cfg.corFundoCard) root.style.setProperty('--bg-card', cfg.corFundoCard);
+    if (cfg.corBorda) root.style.setProperty('--border', cfg.corBorda);
+    if (cfg.fundoCabecalho) root.style.setProperty('--bg-sidebar', cfg.fundoCabecalho);
+    if (cfg.corLetraPrincipal) root.style.setProperty('--text-main', cfg.corLetraPrincipal);
+    if (cfg.corLetraSecundaria) root.style.setProperty('--text-muted', cfg.corLetraSecundaria);
+    if (cfg.corDestaque) root.style.setProperty('--primary', cfg.corDestaque);
+
+    if (cfg.fonteCorpo) {
+      document.body.style.fontFamily = montarCssFonte09_(cfg.fonteCorpo);
+    }
+
+    aplicarTitulosNoPainel09_(
+      cfg.nomeTexto,
+      cfg.fraseTexto,
+      cfg.corLetraTitulo || cfg.corLetraPrincipal,
+      cfg.corLetraSubtitulo || cfg.corLetraSecundaria
+    );
+
+    const tamMenu = lerTamanhoSalvoIndependente09_(
+      L09_CACHE_KEY_LOGO_MENU_,
+      normalizarTamanhoLogo09_(cfg.tamanhoLogoMenu, L09_PADRAO_METATRON_.tamanhoLogoMenu)
+    );
+    const imgSidebar = document.querySelector('.sidebar-header img');
+    if (imgSidebar) {
+      imgSidebar.style.width = tamMenu + 'px';
+      imgSidebar.style.maxWidth = '100%';
+      imgSidebar.style.height = 'auto';
+      imgSidebar.style.display = 'block';
+      imgSidebar.style.margin = '0 auto';
+      const logoMenuId = extrairIdImagem09_(cfg.logoMenuId || cfg.logoId);
+      if (logoMenuId) {
+        imgSidebar.src = 'https://lh3.googleusercontent.com/d/' + logoMenuId;
+      }
+    }
+
+    const tamLogin = lerTamanhoSalvoIndependente09_(
+      L09_CACHE_KEY_LOGO_LOGIN_,
+      normalizarTamanhoLogo09_(cfg.tamanhoLogoLogin, L09_PADRAO_METATRON_.tamanhoLogoLogin)
+    );
+    const imgLogin = document.querySelector('.login-logo');
+    if (imgLogin) {
+      imgLogin.style.width = tamLogin + 'px';
+      imgLogin.style.maxWidth = '100%';
+      imgLogin.style.height = 'auto';
+      imgLogin.style.display = 'block';
+      imgLogin.style.margin = '0 auto 30px auto';
+      const logoLoginId = extrairIdImagem09_(cfg.logoLoginId);
+      if (logoLoginId) {
+        imgLogin.src = 'https://lh3.googleusercontent.com/d/' + logoLoginId;
+      }
+    }
+  }
+
+  function atualizarPreviewMetatron09() {
+    const d = obterValoresMetatron09_();
+    carregarFonteGoogle09_(d.nomeFonte);
+    carregarFonteGoogle09_(d.fonteCorpo);
+
+    const sidebar = document.getElementById('l09PrevSidebar');
+    const main = document.getElementById('l09PrevMain');
+    const card = document.getElementById('l09PrevCard');
+    const tituloEl = document.getElementById('l09PrevTitulo');
+    const subEl = document.getElementById('l09PrevSubtitulo');
+    const ativoEl = document.getElementById('l09PrevItemAtivo');
+    const txtMain = document.getElementById('l09PrevTextoMain');
+    const txtMuted = document.getElementById('l09PrevTextoMuted');
+    const btnPrim = document.getElementById('l09PrevBtnPrimario');
+    const imgLogo = document.getElementById('l09PrevLogoMenu');
+
+    sidebar.style.backgroundColor = d.fundoCabecalho;
+    sidebar.style.color = d.corTextoMenu;
+    sidebar.style.fontFamily = montarCssFonte09_(d.fonteCorpo);
+
+    tituloEl.innerText = d.nomeTexto || L09_PADRAO_METATRON_.nomeTexto;
+    tituloEl.style.fontFamily = montarCssFonte09_(d.nomeFonte);
+    tituloEl.style.color = d.corLetraTitulo || d.corTextoMenu;
+    subEl.innerText = d.fraseTexto || L09_PADRAO_METATRON_.fraseTexto;
+    subEl.style.color = d.corLetraSubtitulo || d.corTextoMenu;
+
+    ativoEl.style.backgroundColor = d.corAtivoFundo;
+    ativoEl.style.color = d.corAtivoTexto;
+    ativoEl.style.borderLeft = '3px solid ' + d.corDestaque;
+
+    main.style.backgroundColor = d.corFundo;
+    main.style.fontFamily = montarCssFonte09_(d.fonteCorpo);
+
+    card.style.backgroundColor = d.corFundoCard;
+    card.style.borderColor = d.corBorda;
+    txtMain.style.color = d.corLetraPrincipal;
+    txtMain.style.fontFamily = montarCssFonte09_(d.nomeFonte);
+    txtMuted.style.color = d.corLetraSecundaria;
+
+    btnPrim.style.backgroundColor = d.corPrincipal;
+    btnPrim.style.color = d.corBotaoTexto;
+    btnPrim.style.border = '1px solid ' + d.corDestaque;
+    btnPrim.style.fontFamily = montarCssFonte09_(d.fonteCorpo);
+
+    const logoId = extrairIdImagem09_(d.logoMenuId);
+    imgLogo.style.width = d.tamanhoLogoMenu + 'px';
+    imgLogo.style.maxWidth = '100%';
+    imgLogo.style.height = 'auto';
+    if (logoId) {
+      imgLogo.src = 'https://lh3.googleusercontent.com/d/' + logoId;
+      imgLogo.style.display = 'block';
+    } else {
+      imgLogo.style.display = 'none';
+    }
+  }
+
+  function salvarLayoutMetatron09() {
+    const dados = obterValoresMetatron09_();
+    salvarCacheLocalMetatron09_(dados);
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando Layout Metatron no Firestore...');
+    metatronChamarBackend("pcSalvarLayout", {
+      emailSolicitante: emailUsuarioLogado,
+      dados: dados
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar Layout Metatron.');
+          return;
+        }
+        aplicarTemaMetatronNaTela09_(dados);
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Layout Metatron salvo e aplicado com sucesso!');
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar Layout Metatron: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function aplicarPerfisComLinksNoSelect09_(linksPortaisMap) {
+    const sel = document.getElementById('l09SeletorPerfilPortal');
+    if (!sel) return;
+    const atual = sel.value;
+    const vistos = {};
+    const perfis = [];
+
+    const mapa = (linksPortaisMap && typeof linksPortaisMap === 'object') ? linksPortaisMap : {};
+    Object.keys(mapa).forEach(function(chavePerfil) {
+      const nomePerfil = String(chavePerfil || '').trim();
+      const item = mapa[chavePerfil];
+      if (!nomePerfil || !item || typeof item !== 'object') return;
+      const p1 = String(item.portal01 || item.urlPortal01 || '').trim();
+      const p2 = String(item.portal02 || item.urlPortal02 || '').trim();
+      if ((p1 || p2) && !vistos[nomePerfil.toLowerCase()]) {
+        vistos[nomePerfil.toLowerCase()] = true;
+        perfis.push(nomePerfil);
+      }
+    });
+
+    if (!perfis.length) {
+      perfis.push('OAS');
+      vistos['oas'] = true;
+    }
+
+    sel.innerHTML = perfis.map(function(p) {
+      return '<option value="' + escaparTexto(p) + '">' + escaparTexto(p) + '</option>';
+    }).join('');
+
+    if (atual && vistos[atual.toLowerCase()]) {
+      sel.value = atual;
+    } else if (perfis.length > 0) {
+      sel.value = perfis[0];
+    }
+  }
+
+  function popularPerfisPortais09_(callback) {
+    if (typeof cfgLinksPortaisCache !== 'undefined' && cfgLinksPortaisCache && Object.keys(cfgLinksPortaisCache).length > 0) {
+      aplicarPerfisComLinksNoSelect09_(cfgLinksPortaisCache);
+      if (typeof callback === 'function') callback();
+      return;
+    }
+
+    metatronChamarBackend("obterEnderecamentosParaPainel", {})
+      .withSuccessHandler(function(res) {
+        const linksMap = (res && res.sucesso && res.dados && res.dados.linksPortais)
+          ? res.dados.linksPortais
+          : {};
+        if (typeof cfgLinksPortaisCache !== 'undefined') {
+          cfgLinksPortaisCache = Object.assign({}, linksMap);
+        }
+        aplicarPerfisComLinksNoSelect09_(linksMap);
+        if (typeof callback === 'function') callback();
+      })
+      .withFailureHandler(function() {
+        aplicarPerfisComLinksNoSelect09_({});
+        if (typeof callback === 'function') callback();
+      });
+  }
+
+  function aoMudarPerfilPortal09(novoPerfil) {
+    document.getElementById('l09PortalPerfilInput').value = novoPerfil || '';
+    carregarLayoutPortalSelecionado09();
+  }
+
+  function preencherCamposPortal09_(cfg, perfilFallback, portalFallback, ehModeloLimpo) {
+    const perfil = perfilFallback || (cfg && cfg.perfil) || 'OAS';
+    const portal = portalFallback || (cfg && cfg.portal) || 'Portal 01';
+    const baseLimpa = Object.assign({}, L09_PADRAO_PORTAL_NOVO_, {
+      perfil: perfil,
+      nomeTexto: perfil,
+      fraseTexto: portal === 'Portal 02' ? 'Portal do Cliente' : 'Advocacia & Consultoria'
+    });
+    const d = ehModeloLimpo
+      ? Object.assign({}, baseLimpa, cfg || {})
+      : Object.assign({}, baseLimpa, cfg || {}, {
+          logoId: (cfg && cfg.logoId) ? cfg.logoId : ''
+        });
+
+    const fundoCab = d.fundoCabecalho || '#111317';
+    const corNomeBruta = d.corNome || d.nomeCorBase || d.corTitulo || d.corLetraTitulo || '';
+    const corFraseBruta = d.corFrase || d.corSubtitulo || d.corLetraSubtitulo || '';
+    const corNomeFinal = ehHexCorValido09_(corNomeBruta) ? corNomeBruta : corNomePadraoPorFundo09_(fundoCab);
+    const corFraseFinal = ehHexCorValido09_(corFraseBruta) ? corFraseBruta : corFrasePadraoPorFundo09_(fundoCab);
+
+    document.getElementById('l09PortalDocId').value = d._id || '';
+    document.getElementById('l09PortalPerfilInput').value = perfil;
+    document.getElementById('l09PortalStatus').value = d.status || 'ATIVAR';
+    document.getElementById('l09PortalTentativas').value = d.tentativasMax || 3;
+    document.getElementById('l09PortalBloqueioHoras').value = d.bloqueioHoras || 24;
+    document.getElementById('l09PortalLogoId').value = d.logoId || '';
+    document.getElementById('l09PortalTamanhoLogo').value = normalizarTamanhoLogo09_(
+      d.tamanhoLogo,
+      L09_PADRAO_PORTAL_NOVO_.tamanhoLogo
+    );
+    document.getElementById('l09PortalFrase').value = d.fraseTexto !== undefined ? d.fraseTexto : baseLimpa.fraseTexto;
+    document.getElementById('l09PortalNomeTexto').value = d.nomeTexto !== undefined ? d.nomeTexto : perfil;
+    document.getElementById('l09PortalDestaqueTrecho').value = d.nomeDestaqueTrecho || '';
+    document.getElementById('l09PortalFonteNome').value = d.nomeFonte || 'Cinzel';
+    document.getElementById('l09PortalFundoCabecalho').value = fundoCab;
+    document.getElementById('l09PortalCorNome').value = corNomeFinal;
+    document.getElementById('l09PortalCorFrase').value = corFraseFinal;
+    document.getElementById('l09PortalCorPrincipal').value = d.corPrincipal || '#121418';
+    document.getElementById('l09PortalCorTextoPrincipal').value = d.corTextoPrincipal || d.corPrincipal || '#121418';
+    document.getElementById('l09PortalCorDestaque').value = d.corDestaque || '#b38b4d';
+    document.getElementById('l09PortalCorTextoBotao').value = d.corTextoBotao || '#d4af6a';
+    document.getElementById('l09PortalCorFundo').value = d.corFundo || '#cfd4dd';
+    document.getElementById('l09PortalCorContainer').value = d.corContainer || '#e4e7ed';
+    document.getElementById('l09PortalCorRodape').value = d.corRodape || '#d8dce4';
+    document.getElementById('l09PortalWhatsapp').value = d.whatsapp || '';
+    document.getElementById('l09PortalInstagram').value = d.instagram || '';
+    document.getElementById('l09PortalFacebook').value = d.facebook || '';
+    document.getElementById('l09PortalLinkedin').value = d.linkedin || '';
+    document.getElementById('l09PortalYoutube').value = d.youtube || '';
+    document.getElementById('l09PortalX').value = d.x || d.twitter || '';
+    document.getElementById('l09PortalTiktok').value = d.tiktok || '';
+    document.getElementById('l09PortalSite').value = d.site || d.siteUrl || d.website || '';
+    document.getElementById('l09PortalEmail').value = d.emailContato || '';
+
+    const midiasSalvas = (d.midiasAtivas && typeof d.midiasAtivas === 'object') ? d.midiasAtivas : {};
+    aplicarEstadoVisualMidia09_('whatsapp', midiasSalvas.whatsapp !== undefined ? midiasSalvas.whatsapp : true);
+    aplicarEstadoVisualMidia09_('instagram', midiasSalvas.instagram !== undefined ? midiasSalvas.instagram : true);
+    aplicarEstadoVisualMidia09_('email', midiasSalvas.email !== undefined ? midiasSalvas.email : true);
+    aplicarEstadoVisualMidia09_('facebook', midiasSalvas.facebook !== undefined ? midiasSalvas.facebook : true);
+    aplicarEstadoVisualMidia09_('linkedin', midiasSalvas.linkedin !== undefined ? midiasSalvas.linkedin : true);
+    aplicarEstadoVisualMidia09_('youtube', midiasSalvas.youtube !== undefined ? midiasSalvas.youtube : true);
+    aplicarEstadoVisualMidia09_('x', midiasSalvas.x !== undefined ? midiasSalvas.x : (midiasSalvas.twitter !== undefined ? midiasSalvas.twitter : true));
+    aplicarEstadoVisualMidia09_('tiktok', midiasSalvas.tiktok !== undefined ? midiasSalvas.tiktok : true);
+    aplicarEstadoVisualMidia09_('site', midiasSalvas.site !== undefined ? midiasSalvas.site : true);
+  }
+
+  function restaurarPadraoPortal09() {
+    const perfilAtualSel = document.getElementById('l09PortalPerfilInput').value || document.getElementById('l09SeletorPerfilPortal').value || 'OAS';
+    const portalAtualSel = document.getElementById('l09SeletorPortal').value || 'Portal 01';
+    const docIdAtual = document.getElementById('l09PortalDocId').value || '';
+
+    preencherCamposPortal09_(Object.assign({}, L09_PADRAO_PORTAL_NOVO_, {
+      _id: docIdAtual,
+      perfil: perfilAtualSel,
+      portal: portalAtualSel,
+      nomeTexto: perfilAtualSel,
+      fraseTexto: portalAtualSel === 'Portal 02' ? 'Portal do Cliente' : 'Advocacia & Consultoria'
+    }), perfilAtualSel, portalAtualSel, true);
+
+    atualizarPreviewPortal09();
+    mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Padrão limpo aplicado (logo em branco). Clique em Salvar Layout do Portal para gravar no Firestore.');
+  }
+
+  function carregarLayoutPortalSelecionado09() {
+    const perfil = String(document.getElementById('l09SeletorPerfilPortal').value || '').trim();
+    const portal = String(document.getElementById('l09SeletorPortal').value || 'Portal 01').trim();
+
+    const encontrado = l09LayoutsCache.find(function(item) {
+      return String(item.perfil || '').trim().toLowerCase() === perfil.toLowerCase() &&
+        String(item.portal || '').trim().toLowerCase() === portal.toLowerCase();
+    });
+
+    preencherCamposPortal09_(encontrado || {}, perfil, portal, false);
+    renderizarModelosPortal09_();
+    atualizarPreviewPortal09();
+  }
+
+  function atualizarPreviewPortal09() {
+    const fonteNome = document.getElementById('l09PortalFonteNome').value || 'Cinzel';
+    carregarFonteGoogle09_(fonteNome);
+
+    const hdr = document.getElementById('l09PreviewPortal');
+    const bodyPrev = document.getElementById('l09PrevPortalBody');
+    const cardPrev = document.getElementById('l09PrevPortalCard');
+    const secTit = document.getElementById('l09PrevPortalSecaoTitulo');
+    const btnPrev = document.getElementById('l09PrevPortalBtn');
+    const footerPrev = document.getElementById('l09PrevPortalFooter');
+    const img = document.getElementById('l09PrevLogoPortal');
+    const nomeEl = document.getElementById('l09PrevNomePortal');
+    const fraseEl = document.getElementById('l09PrevFrasePortal');
+
+    const fundoCab = document.getElementById('l09PortalFundoCabecalho').value || '#111317';
+    const corNome = document.getElementById('l09PortalCorNome').value || corNomePadraoPorFundo09_(fundoCab);
+    const corFrase = document.getElementById('l09PortalCorFrase').value || corFrasePadraoPorFundo09_(fundoCab);
+    const corPrinc = document.getElementById('l09PortalCorPrincipal').value || '#121418';
+    const corTxtPrinc = document.getElementById('l09PortalCorTextoPrincipal').value || corPrinc;
+    const corDest = document.getElementById('l09PortalCorDestaque').value || '#b38b4d';
+    const corBtnTxt = document.getElementById('l09PortalCorTextoBotao').value || '#d4af6a';
+    const corContainer = document.getElementById('l09PortalCorContainer').value || '#e4e7ed';
+    const corRodape = document.getElementById('l09PortalCorRodape').value || '#d8dce4';
+    const tamLogoPortal = normalizarTamanhoLogo09_(
+      document.getElementById('l09PortalTamanhoLogo').value,
+      L09_PADRAO_PORTAL_NOVO_.tamanhoLogo
+    );
+
+    hdr.style.backgroundColor = fundoCab;
+    hdr.style.borderBottomColor = corDest;
+    bodyPrev.style.backgroundColor = corContainer;
+    cardPrev.style.borderTopColor = corDest;
+    secTit.style.color = corTxtPrinc;
+    secTit.style.fontFamily = montarCssFonte09_(fonteNome);
+
+    btnPrev.style.backgroundColor = corPrinc;
+    btnPrev.style.color = corBtnTxt;
+    btnPrev.style.border = '1.5px solid ' + corDest;
+
+    footerPrev.style.backgroundColor = corRodape;
+
+    const logoId = extrairIdImagem09_(document.getElementById('l09PortalLogoId').value);
+    img.style.width = tamLogoPortal + 'px';
+    img.style.maxWidth = '100%';
+    img.style.height = 'auto';
+    if (logoId) {
+      img.src = 'https://lh3.googleusercontent.com/d/' + logoId;
+      img.style.display = 'block';
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+    }
+
+    const nomeTxt = (document.getElementById('l09PortalNomeTexto').value || document.getElementById('l09PortalPerfilInput').value || 'NOME DO PERFIL').trim();
+    const trecho = document.getElementById('l09PortalDestaqueTrecho').value;
+    nomeEl.style.fontFamily = montarCssFonte09_(fonteNome);
+    nomeEl.style.color = corNome;
+
+    if (trecho && nomeTxt.indexOf(trecho) !== -1) {
+      const partes = nomeTxt.split(trecho);
+      nomeEl.innerHTML = escaparTexto(partes[0]) +
+        '<span style="color:' + corDest + '; font-weight:700;">' + escaparTexto(trecho) + '</span>' +
+        escaparTexto(partes.slice(1).join(trecho));
+    } else {
+      nomeEl.innerText = nomeTxt;
+    }
+
+    const fraseTxt = document.getElementById('l09PortalFrase').value;
+    fraseEl.innerText = fraseTxt || '';
+    fraseEl.style.display = fraseTxt ? 'block' : 'none';
+    fraseEl.style.color = corFrase;
+    footerPrev.innerText = nomeTxt + (fraseTxt ? ' • ' + fraseTxt : '');
+  }
+
+  function salvarLayoutPortal09() {
+    const snapshot = coletarSnapshotCamposPortal09_();
+    const dados = Object.assign({}, snapshot, {
+      whatsapp: l09MidiasEstado.whatsapp ? snapshot.whatsapp : '',
+      instagram: l09MidiasEstado.instagram ? snapshot.instagram : '',
+      emailContato: l09MidiasEstado.email ? snapshot.emailContato : '',
+      facebook: l09MidiasEstado.facebook ? snapshot.facebook : '',
+      linkedin: l09MidiasEstado.linkedin ? snapshot.linkedin : '',
+      youtube: l09MidiasEstado.youtube ? snapshot.youtube : '',
+      x: l09MidiasEstado.x ? snapshot.x : '',
+      tiktok: l09MidiasEstado.tiktok ? snapshot.tiktok : '',
+      site: l09MidiasEstado.site ? snapshot.site : '',
+      midiasAtivas: Object.assign({}, l09MidiasEstado)
+    });
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando Layout do Portal no Firestore...');
+    metatronChamarBackend("pcSalvarLayout", {
+      emailSolicitante: emailUsuarioLogado,
+      dados: dados
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar layout do portal.');
+          return;
+        }
+        document.getElementById('l09PortalDocId').value = (res.layout && res.layout._id) || '';
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Layout do Portal salvo com sucesso no Firestore!');
+        layout09Recarregar();
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar layout do portal: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+</script>

@@ -1,0 +1,1210 @@
+<!-- ==============================================================
+     TELA 2: BREVE RELATO INTELIGENTE (04_P_Relato.html)
+     ============================================================== -->
+<style>
+  .relato-topo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .relato-btn-reiniciar {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 8px 14px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .relato-status-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .relato-timer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--bg-card, #ffffff);
+    color: var(--text-main, #1f2937);
+    border: 1px solid color-mix(in srgb, var(--primary, #b38b4d) 45%, var(--border, #d5d9e2));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary, #b38b4d) 14%, transparent);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .relato-audio-box {
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: var(--bg-card, #ffffff);
+    border: 1.5px solid color-mix(in srgb, var(--primary, #b38b4d) 42%, var(--border, #d5d9e2));
+  }
+
+  .relato-audio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .relato-audio-titulo {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--primary, #8a6428);
+  }
+
+  .relato-audio-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: end;
+  }
+
+  .relato-audio-busca-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .relato-audio-busca-row input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .relato-audio-lista {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .relato-audio-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--primary, #b38b4d) 7%, var(--bg-card, #ffffff));
+    border: 1px solid var(--border, #d5d9e2);
+    font-size: 0.84rem;
+    color: var(--text-main, #1f2937);
+  }
+
+  .relato-audio-item.processando {
+    border-color: var(--primary, #b38b4d);
+    background: color-mix(in srgb, var(--primary, #b38b4d) 16%, var(--bg-card, #ffffff));
+    font-weight: 700;
+  }
+
+  .relato-audio-item.concluido {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #14532d;
+  }
+
+  .relato-audio-item.erro {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+
+  .relato-progresso-box {
+    display: none;
+    margin-top: 12px;
+  }
+
+  .relato-progresso-trilha {
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--border, #d5d9e2) 65%, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+  }
+
+  .relato-progresso-barra {
+    width: 0%;
+    height: 100%;
+    background: var(--primary, #b38b4d);
+    transition: width 0.25s ease;
+  }
+
+  .relato-progresso-texto {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-main, #1f2937);
+  }
+
+  .relato-area-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #d5d9e2);
+  }
+
+  .relato-area-box label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted, #6b7280);
+  }
+
+  .relato-area-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border, #cbd5e1);
+    background: var(--bg-card, #ffffff);
+    color: var(--text-main, #1f2937);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .relato-area-select:focus {
+    outline: none;
+    border-color: var(--primary, #b38b4d);
+  }
+
+  .relato-acoes-rodape {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed color-mix(in srgb, var(--primary, #b38b4d) 35%, var(--border, #d5d9e2));
+  }
+
+  .relato-btn-ornado {
+    position: relative;
+    overflow: hidden;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 2px 6px rgba(15, 23, 42, 0.08);
+    transition:
+      background-color 0.22s ease,
+      color 0.22s ease,
+      border-color 0.22s ease,
+      transform 0.2s ease,
+      box-shadow 0.22s ease !important;
+  }
+
+  .relato-btn-ornado::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    border: 1px solid color-mix(in srgb, var(--primary, #b38b4d) 35%, transparent);
+    pointer-events: none;
+    opacity: 0.65;
+    transition: opacity 0.22s ease, border-color 0.22s ease;
+  }
+
+  .relato-btn-ornado:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 6px 14px color-mix(in srgb, var(--primary, #b38b4d) 22%, rgba(15, 23, 42, 0.14));
+  }
+
+  .relato-btn-ornado:hover:not(:disabled)::before {
+    opacity: 1;
+    border-color: var(--primary, #b38b4d);
+  }
+
+  .relato-btn-ornado:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+
+  .relato-btn-revisar {
+    background-color: color-mix(in srgb, #60a5fa 34%, var(--bg-card, #ffffff)) !important;
+    color: var(--text-main, #0f2942) !important;
+    border: 1.5px solid color-mix(in srgb, #3b82f6 65%, var(--primary, #b38b4d)) !important;
+  }
+
+  .relato-btn-revisar:hover:not(:disabled) {
+    background-color: color-mix(in srgb, #3b82f6 78%, var(--primary, #b38b4d)) !important;
+    color: #ffffff !important;
+    border-color: var(--primary, #b38b4d) !important;
+  }
+
+  .relato-btn-salvar {
+    background-color: color-mix(in srgb, #22c55e 30%, var(--bg-card, #ffffff)) !important;
+    color: var(--text-main, #052e16) !important;
+    border: 1.5px solid color-mix(in srgb, #16a34a 65%, var(--primary, #b38b4d)) !important;
+  }
+
+  .relato-btn-salvar:hover:not(:disabled) {
+    background-color: color-mix(in srgb, #16a34a 80%, var(--primary, #b38b4d)) !important;
+    color: #ffffff !important;
+    border-color: var(--primary, #b38b4d) !important;
+  }
+
+  .relato-btn-excluir {
+    background-color: color-mix(in srgb, #ef4444 24%, var(--bg-card, #ffffff)) !important;
+    color: var(--text-main, #7f1d1d) !important;
+    border: 1.5px solid color-mix(in srgb, #ef4444 62%, var(--primary, #b38b4d)) !important;
+  }
+
+  .relato-btn-excluir:hover:not(:disabled) {
+    background-color: color-mix(in srgb, #dc2626 82%, var(--primary, #b38b4d)) !important;
+    color: #ffffff !important;
+    border-color: var(--primary, #b38b4d) !important;
+  }
+
+  .relato-rascunho-banner {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary, #b38b4d) 10%, var(--bg-card, #ffffff));
+    border: 1px solid color-mix(in srgb, var(--primary, #b38b4d) 45%, var(--border, #d5d9e2));
+    font-size: 0.88rem;
+    color: var(--text-main, #0f2942);
+  }
+
+  .relato-rascunho-banner a {
+    color: var(--primary, #1d4ed8);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    .relato-audio-grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div id="view-relato" class="view-section">
+  <div class="relato-topo-header">
+    <h2 class="cinzel" style="margin: 0;">Breve Relato Inteligente</h2>
+    <button type="button" class="btn-modal-cancel relato-btn-ornado relato-btn-reiniciar" id="btnReiniciarBreveRelato" onclick="reiniciarTelaBreveRelato()">
+      ↺ Reiniciar Breve Relato
+    </button>
+  </div>
+
+  <div class="relato-audio-box">
+    <div class="relato-audio-header">
+      <div class="relato-audio-titulo">Transcrição de Áudios do WhatsApp (.opus / Pasta do Drive)</div>
+      <button type="button" class="btn-modal-cancel relato-btn-ornado" id="btnAtualizarSubpastasAudio" style="width: auto; margin: 0; padding: 7px 14px; font-size: 0.8rem;" onclick="carregarSubpastasAudioRelato(true)">
+        ↻ Atualizar / Buscar Pastas
+      </button>
+    </div>
+
+    <div class="relato-audio-grid-2">
+      <div>
+        <label for="buscaSubpastaAudioInput">Pesquisar Subpasta por Nome ou CPF</label>
+        <div class="relato-audio-busca-row">
+          <input type="text" id="buscaSubpastaAudioInput" placeholder="Digite o nome do cliente ou CPF..." oninput="filtrarSubpastasAudioLocal_()">
+          <button type="button" class="btn-modal-cancel relato-btn-ornado" style="width: auto; margin: 0; padding: 9px 12px; font-size: 0.8rem;" onclick="carregarSubpastasAudioRelato(true)">
+            Buscar
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label for="selectSubpastaAudio">Selecionar Subpasta do Cliente</label>
+        <select id="selectSubpastaAudio" class="relato-area-select" onchange="aoSelecionarSubpastaAudioRelato()">
+          <option value="">Clique em Atualizar / Buscar Pastas...</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="listaAudiosSubpasta" class="relato-audio-lista"></div>
+
+    <div id="boxProgressoAudio" class="relato-progresso-box">
+      <div class="relato-progresso-trilha">
+        <div id="barraProgressoAudio" class="relato-progresso-barra"></div>
+      </div>
+      <div id="textoProgressoAudio" class="relato-progresso-texto">Aguardando fila de transcrição... 0%</div>
+    </div>
+
+    <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn-primary relato-btn-ornado" id="btnIniciarFilaAudio" style="width: auto; margin: 0; padding: 9px 16px; font-size: 0.84rem;" onclick="iniciarFilaTranscricaoAudios()" disabled>
+        ▶ Transcrever Áudios na Ordem
+      </button>
+      <button type="button" class="btn-modal-cancel relato-btn-ornado relato-btn-excluir" id="btnCancelarFilaAudio" style="width: auto; margin: 0; padding: 9px 14px; font-size: 0.84rem; display: none;" onclick="cancelarTranscricaoAudios()">
+        ✕ Cancelar Transcrição
+      </button>
+    </div>
+  </div>
+
+  <label for="transcricaoInput">Transcrição Bruta da Reunião (Fathom / Áudios / Atendimento)</label>
+  <textarea id="transcricaoInput" rows="8" placeholder="Cole aqui a transcrição completa da reunião ou transcreva os áudios da pasta acima..."></textarea>
+
+  <button type="button" class="btn-primary relato-btn-ornado" id="btnGerarRelato" onclick="processarRelatoIA()">
+    ✦ Gerar Breve Relato com IA
+  </button>
+
+  <div class="relato-status-linha">
+    <div id="statusRelato" class="status" style="margin-top: 0; flex: 1;"></div>
+    <span id="timerRelato" class="relato-timer-badge" style="display: none;">⏱ 00.0s</span>
+  </div>
+
+  <div id="areaResultadoRelato" style="display: none; margin-top: 22px;">
+    <label for="nomeClienteRelato">Nome do Cliente</label>
+    <input type="text" id="nomeClienteRelato" placeholder="Nome completo do cliente">
+
+    <label for="cpfClienteRelato" style="margin-top: 12px;">CPF do Cliente</label>
+    <input type="text" id="cpfClienteRelato" placeholder="000.000.000-00">
+
+    <label for="relatoEstruturado" style="margin-top: 12px;">Relato Estruturado</label>
+    <textarea id="relatoEstruturado" rows="16"></textarea>
+
+    <label for="anotacoesAdvogadoRelato" style="margin-top: 12px;">Anotações do Advogado</label>
+    <textarea id="anotacoesAdvogadoRelato" rows="4" placeholder="• Anotação 01: ...
+- Anotação 02: ..."></textarea>
+
+    <div class="relato-area-box">
+      <label for="areaJuridicaRelato">Área Jurídica Sugerida / Selecionada</label>
+      <select id="areaJuridicaRelato" class="relato-area-select" onchange="sincronizarAreaNoTextoRelato_()"></select>
+    </div>
+
+    <div id="avisoRascunhoDocs" class="relato-rascunho-banner" style="display: none;"></div>
+
+    <div class="relato-acoes-rodape">
+      <button type="button" class="btn-modal-cancel relato-btn-ornado relato-btn-revisar" id="btnRevisarRelatoDocs" onclick="revisarBreveRelatoNoDocs()">
+        ❖ Revisar no Google Docs
+      </button>
+      <button type="button" class="btn-success relato-btn-ornado relato-btn-salvar" id="btnSalvarRelatoDrive" onclick="confirmarSalvarRelatoNoDrive()">
+        ✦ Salvar no Google Drive
+      </button>
+      <button type="button" class="btn-modal-cancel relato-btn-ornado relato-btn-excluir" id="btnExcluirRelatoTela" onclick="confirmarDescartarRelatoTela()">
+        ✕ Excluir / Limpar Relato
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const AREAS_PADRAO_RELATO_ = [
+    'Trabalhista',
+    'Cível',
+    'Criminal',
+    'Previdenciário',
+    'Família e Sucessões',
+    'Consumidor',
+    'Empresarial',
+    'Tributário',
+    'Em Triagem',
+    'Outros'
+  ];
+
+  let ultimoResultadoRelatoIA_ = null;
+  let docIdRascunhoRelato_ = '';
+  let urlRascunhoRelato_ = '';
+  let intervaloTimerRelato_ = null;
+  let inicioTimerRelato_ = 0;
+
+  let subpastasAudioCache_ = [];
+  let audiosSubpastaAtual_ = [];
+  let statusFilaAudio_ = {};
+  let transcricaoAudioEmAndamento_ = false;
+  let execucaoAudioToken_ = 0;
+
+  function obterContextoUsuarioRelato_() {
+    if (typeof obterContextoUsuarioCodex_ === 'function') {
+      return obterContextoUsuarioCodex_();
+    }
+    return {
+      email: (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : ''
+    };
+  }
+
+  function alternarBotaoCancelarAudio_(visivel) {
+    const btnCancelar = document.getElementById('btnCancelarFilaAudio');
+    if (btnCancelar) {
+      btnCancelar.style.display = visivel ? 'inline-block' : 'none';
+      btnCancelar.disabled = !visivel;
+    }
+  }
+
+  function cancelarTranscricaoAudios() {
+    if (!transcricaoAudioEmAndamento_) return;
+
+    execucaoAudioToken_++;
+    transcricaoAudioEmAndamento_ = false;
+    pararTimerRelato_('Cancelado');
+
+    const btnFila = document.getElementById('btnIniciarFilaAudio');
+    const btnAtualizar = document.getElementById('btnAtualizarSubpastasAudio');
+    const btnGerar = document.getElementById('btnGerarRelato');
+    const boxProg = document.getElementById('boxProgressoAudio');
+    const textoProg = document.getElementById('textoProgressoAudio');
+
+    if (btnFila) btnFila.disabled = audiosSubpastaAtual_.length === 0;
+    if (btnAtualizar) btnAtualizar.disabled = false;
+    if (btnGerar) btnGerar.disabled = false;
+    alternarBotaoCancelarAudio_(false);
+
+    Object.keys(statusFilaAudio_).forEach(function(idAud) {
+      if (statusFilaAudio_[idAud] === 'processando') {
+        statusFilaAudio_[idAud] = 'aguardando';
+      }
+    });
+
+    renderizarListaAudiosSubpasta_();
+
+    if (boxProg && boxProg.style.display !== 'none' && textoProg) {
+      textoProg.textContent = textoProg.textContent + ' — Cancelado pelo usuário';
+    }
+
+    mostrarStatus('statusRelato', 'ok', 'Transcrição de áudio cancelada. Respostas anteriores pendentes serão ignoradas.');
+  }
+
+  function reiniciarTelaBreveRelato() {
+    if (transcricaoAudioEmAndamento_) {
+      cancelarTranscricaoAudios();
+    }
+
+    if (docIdRascunhoRelato_) {
+      try {
+        metatronChamarBackend("descartarRascunhoRelatoTemporario", { docIdRascunho: docIdRascunhoRelato_ });
+      } catch (eDesc) {}
+    }
+
+    if (intervaloTimerRelato_) {
+      clearInterval(intervaloTimerRelato_);
+      intervaloTimerRelato_ = null;
+    }
+    inicioTimerRelato_ = 0;
+
+    subpastasAudioCache_ = [];
+    audiosSubpastaAtual_ = [];
+    statusFilaAudio_ = {};
+    ultimoResultadoRelatoIA_ = null;
+    docIdRascunhoRelato_ = '';
+    urlRascunhoRelato_ = '';
+
+    const buscaInput = document.getElementById('buscaSubpastaAudioInput');
+    const selSubpasta = document.getElementById('selectSubpastaAudio');
+    const listaAudios = document.getElementById('listaAudiosSubpasta');
+    const boxProgAudio = document.getElementById('boxProgressoAudio');
+    const barraProgAudio = document.getElementById('barraProgressoAudio');
+    const textoProgAudio = document.getElementById('textoProgressoAudio');
+    const btnFilaAudio = document.getElementById('btnIniciarFilaAudio');
+    const btnAtualizarAudio = document.getElementById('btnAtualizarSubpastasAudio');
+    const btnGerar = document.getElementById('btnGerarRelato');
+
+    if (buscaInput) buscaInput.value = '';
+    if (selSubpasta) selSubpasta.innerHTML = '<option value="">Clique em Atualizar / Buscar Pastas...</option>';
+    if (listaAudios) listaAudios.innerHTML = '';
+    if (boxProgAudio) boxProgAudio.style.display = 'none';
+    if (barraProgAudio) barraProgAudio.style.width = '0%';
+    if (textoProgAudio) textoProgAudio.textContent = 'Aguardando fila de transcrição... 0%';
+    if (btnFilaAudio) btnFilaAudio.disabled = true;
+    if (btnAtualizarAudio) btnAtualizarAudio.disabled = false;
+    if (btnGerar) btnGerar.disabled = false;
+    alternarBotaoCancelarAudio_(false);
+
+    const transcricaoEl = document.getElementById('transcricaoInput');
+    if (transcricaoEl) transcricaoEl.value = '';
+
+    const nomeEl = document.getElementById('nomeClienteRelato');
+    const cpfEl = document.getElementById('cpfClienteRelato');
+    const relatoEl = document.getElementById('relatoEstruturado');
+    const anotEl = document.getElementById('anotacoesAdvogadoRelato');
+    const areaRes = document.getElementById('areaResultadoRelato');
+    const timerEl = document.getElementById('timerRelato');
+    const statusEl = document.getElementById('statusRelato');
+
+    if (nomeEl) nomeEl.value = '';
+    if (cpfEl) cpfEl.value = '';
+    if (relatoEl) relatoEl.value = '';
+    if (anotEl) anotEl.value = '';
+    if (areaRes) areaRes.style.display = 'none';
+    if (timerEl) timerEl.style.display = 'none';
+    if (statusEl) {
+      statusEl.style.display = 'none';
+      statusEl.innerHTML = '';
+    }
+
+    atualizarAvisoRascunhoDocs_();
+  }
+
+  function normalizarBuscaRelato_(txt) {
+    return String(txt || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function digitosRelato_(txt) {
+    return String(txt || '').replace(/\D/g, '');
+  }
+
+  function renderizarListaAudiosSubpasta_() {
+    const cont = document.getElementById('listaAudiosSubpasta');
+    const btnFila = document.getElementById('btnIniciarFilaAudio');
+    if (!cont) return;
+
+    if (!audiosSubpastaAtual_.length) {
+      cont.innerHTML = '';
+      if (btnFila) btnFila.disabled = true;
+      return;
+    }
+
+    cont.innerHTML = audiosSubpastaAtual_.map(function(aud, idx) {
+      const st = statusFilaAudio_[aud.id] || 'aguardando';
+      let classe = 'relato-audio-item';
+      let rotuloStatus = 'Na fila';
+
+      if (st === 'processando') {
+        classe += ' processando';
+        rotuloStatus = 'Transcrevendo...';
+      } else if (st === 'concluido') {
+        classe += ' concluido';
+        rotuloStatus = '✓ Transcrito';
+      } else if (st === 'erro') {
+        classe += ' erro';
+        rotuloStatus = '✕ Falhou';
+      }
+
+      return '<div class="' + classe + '">' +
+        '<span>' + (idx + 1) + '. ' + escaparTexto(aud.nome) + '</span>' +
+        '<span>' + rotuloStatus + '</span>' +
+      '</div>';
+    }).join('');
+
+    if (btnFila) {
+      btnFila.disabled = transcricaoAudioEmAndamento_;
+    }
+  }
+
+  function filtrarSubpastasAudioLocal_() {
+    const termo = normalizarBuscaRelato_(document.getElementById('buscaSubpastaAudioInput').value);
+    const digitos = digitosRelato_(document.getElementById('buscaSubpastaAudioInput').value);
+    const sel = document.getElementById('selectSubpastaAudio');
+    if (!sel) return;
+
+    const valorAnterior = sel.value;
+    const filtradas = subpastasAudioCache_.filter(function(sub) {
+      if (!termo) return true;
+      const nomeNorm = normalizarBuscaRelato_(sub.nome);
+      const cpfPasta = digitosRelato_(sub.nome);
+      const bateNome = nomeNorm.indexOf(termo) !== -1;
+      const bateCpf = digitos.length >= 3 && cpfPasta.indexOf(digitos) !== -1;
+      return bateNome || bateCpf;
+    });
+
+    if (!filtradas.length) {
+      sel.innerHTML = '<option value="">Nenhuma subpasta encontrada para o filtro</option>';
+      audiosSubpastaAtual_ = [];
+      statusFilaAudio_ = {};
+      renderizarListaAudiosSubpasta_();
+      return;
+    }
+
+    sel.innerHTML = '<option value="">Selecione uma subpasta (' + filtradas.length + ')</option>' +
+      filtradas.map(function(sub) {
+        const qtd = Number(sub.qtdAudios || 0);
+        const sufixo = qtd === 1 ? '1 áudio' : (qtd + ' áudios');
+        return '<option value="' + escaparAtributo(sub.id) + '">' + escaparTexto(sub.nome + ' (' + sufixo + ')') + '</option>';
+      }).join('');
+
+    if (valorAnterior && filtradas.some(function(s) { return s.id === valorAnterior; })) {
+      sel.value = valorAnterior;
+    }
+  }
+
+  function carregarSubpastasAudioRelato(exibirMensagem) {
+    if (transcricaoAudioEmAndamento_) return;
+
+    const termoFiltro = (document.getElementById('buscaSubpastaAudioInput').value || '').trim();
+    const btn = document.getElementById('btnAtualizarSubpastasAudio');
+    if (btn) btn.disabled = true;
+
+    if (exibirMensagem !== false) {
+      mostrarStatus('statusRelato', 'loading', 'Buscando subpastas na pasta de transcrição de áudio...');
+    }
+
+    metatronChamarBackend("listarSubpastasTranscricaoAudio", {
+      filtroTexto: termoFiltro,
+      usuarioContexto: obterContextoUsuarioRelato_()
+    })
+      .withSuccessHandler(function(res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusRelato', 'err', (res && res.erro) ? res.erro : 'Não foi possível listar as subpastas de áudio.');
+          return;
+        }
+
+        subpastasAudioCache_ = Array.isArray(res.subpastas) ? res.subpastas : [];
+        filtrarSubpastasAudioLocal_();
+
+        if (exibirMensagem !== false) {
+          mostrarStatus(
+            'statusRelato',
+            'ok',
+            'Encontradas <strong>' + subpastasAudioCache_.length + '</strong> subpasta(s) em <strong>' + escaparTexto(res.pastaRaizNome || 'Transcrição de Áudio') + '</strong>.'
+          );
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) btn.disabled = false;
+        mostrarStatus('statusRelato', 'err', 'Erro ao buscar subpastas de áudio: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function aoSelecionarSubpastaAudioRelato() {
+    if (transcricaoAudioEmAndamento_) return;
+
+    const subpastaId = (document.getElementById('selectSubpastaAudio').value || '').trim();
+    audiosSubpastaAtual_ = [];
+    statusFilaAudio_ = {};
+    renderizarListaAudiosSubpasta_();
+
+    const boxProg = document.getElementById('boxProgressoAudio');
+    if (boxProg) boxProg.style.display = 'none';
+
+    if (!subpastaId) return;
+
+    mostrarStatus('statusRelato', 'loading', 'Carregando áudios da subpasta selecionada na ordem...');
+
+    metatronChamarBackend("listarAudiosSubpastaTranscricao", {
+      subpastaId: subpastaId,
+      usuarioContexto: obterContextoUsuarioRelato_()
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusRelato', 'err', (res && res.erro) ? res.erro : 'Não foi possível listar os áudios.');
+          return;
+        }
+
+        audiosSubpastaAtual_ = Array.isArray(res.audios) ? res.audios : [];
+        statusFilaAudio_ = {};
+        renderizarListaAudiosSubpasta_();
+
+        if (!audiosSubpastaAtual_.length) {
+          mostrarStatus('statusRelato', 'err', 'Nenhum arquivo de áudio encontrado na subpasta <strong>' + escaparTexto(res.subpastaNome || '') + '</strong>.');
+          return;
+        }
+
+        mostrarStatus(
+          'statusRelato',
+          'ok',
+          '<strong>' + audiosSubpastaAtual_.length + '</strong> áudio(s) carregado(s) na ordem em <strong>' + escaparTexto(res.subpastaNome || '') + '</strong>. Clique em <strong>Transcrever Áudios na Ordem</strong>.'
+        );
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusRelato', 'err', 'Erro ao listar áudios da subpasta: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function anexarTranscricaoNoCampoBrutoRelato_(nomeAudio, textoTranscrito) {
+    const campoBruto = document.getElementById('transcricaoInput');
+    if (!campoBruto) return;
+
+    const cabecalhoAudio = '[' + String(nomeAudio || 'Áudio') + ']';
+    const corpo = String(textoTranscrito || '').trim();
+    const bloco = cabecalhoAudio + '\n' + corpo;
+
+    const atual = String(campoBruto.value || '');
+    campoBruto.value = atual.trim() ? (atual.replace(/\s+$/, '') + '\n\n' + bloco) : bloco;
+  }
+
+  function atualizarProgressoAudioRelato_(atual, total, nomeAudio) {
+    const box = document.getElementById('boxProgressoAudio');
+    const barra = document.getElementById('barraProgressoAudio');
+    const texto = document.getElementById('textoProgressoAudio');
+    if (!box || !barra || !texto) return;
+
+    box.style.display = 'block';
+    const pct = total > 0 ? Math.round((atual / total) * 100) : 0;
+    barra.style.width = pct + '%';
+    texto.textContent = nomeAudio
+      ? ('Processando ' + atual + ' de ' + total + ' (' + nomeAudio + ') — ' + pct + '%')
+      : ('Concluído: ' + atual + ' de ' + total + ' — ' + pct + '%');
+  }
+
+  function iniciarFilaTranscricaoAudios() {
+    if (transcricaoAudioEmAndamento_) return;
+
+    const subpastaId = (document.getElementById('selectSubpastaAudio').value || '').trim();
+    if (!subpastaId || !audiosSubpastaAtual_.length) {
+      mostrarStatus('statusRelato', 'err', 'Selecione uma subpasta com áudios antes de iniciar a transcrição.');
+      return;
+    }
+
+    const tokenAtual = ++execucaoAudioToken_;
+    transcricaoAudioEmAndamento_ = true;
+    statusFilaAudio_ = {};
+    renderizarListaAudiosSubpasta_();
+
+    const btnFila = document.getElementById('btnIniciarFilaAudio');
+    const btnAtualizar = document.getElementById('btnAtualizarSubpastasAudio');
+    const btnGerar = document.getElementById('btnGerarRelato');
+    if (btnFila) btnFila.disabled = true;
+    if (btnAtualizar) btnAtualizar.disabled = true;
+    if (btnGerar) btnGerar.disabled = true;
+    alternarBotaoCancelarAudio_(true);
+
+    const total = audiosSubpastaAtual_.length;
+    let indice = 0;
+    let transcritosOk = 0;
+
+    iniciarTimerRelato_('Áudio');
+    atualizarProgressoAudioRelato_(0, total, '');
+
+    function processarProximoAudio_() {
+      if (tokenAtual !== execucaoAudioToken_ || !transcricaoAudioEmAndamento_) {
+        return;
+      }
+
+      if (indice >= total) {
+        transcricaoAudioEmAndamento_ = false;
+        alternarBotaoCancelarAudio_(false);
+        pararTimerRelato_('Áudios prontos');
+        if (btnFila) btnFila.disabled = false;
+        if (btnAtualizar) btnAtualizar.disabled = false;
+        if (btnGerar) btnGerar.disabled = false;
+        renderizarListaAudiosSubpasta_();
+        atualizarProgressoAudioRelato_(total, total, '');
+        mostrarStatus(
+          'statusRelato',
+          'ok',
+          'Transcrição concluída (' + transcritosOk + ' de ' + total + ' áudio(s)). Revise o texto bruto e clique em <strong>Gerar Breve Relato com IA</strong>.'
+        );
+        return;
+      }
+
+      const audioAtual = audiosSubpastaAtual_[indice];
+      statusFilaAudio_[audioAtual.id] = 'processando';
+      renderizarListaAudiosSubpasta_();
+      atualizarProgressoAudioRelato_(indice + 1, total, audioAtual.nome);
+      mostrarStatus('statusRelato', 'loading', 'Transcrevendo áudio ' + (indice + 1) + ' de ' + total + ': <strong>' + escaparTexto(audioAtual.nome) + '</strong>...');
+
+      metatronChamarBackend("transcreverAudioUnicoParaRelato", {
+        payload: {
+          subpastaId: subpastaId,
+          fileId: audioAtual.id,
+          nomeArquivo: audioAtual.nome,
+          mimeType: audioAtual.mimeType,
+          atorContexto: obterContextoUsuarioRelato_()
+        }
+      })
+        .withSuccessHandler(function(res) {
+          if (tokenAtual !== execucaoAudioToken_ || !transcricaoAudioEmAndamento_) {
+            return;
+          }
+          if (res && res.sucesso && res.transcricao) {
+            statusFilaAudio_[audioAtual.id] = 'concluido';
+            anexarTranscricaoNoCampoBrutoRelato_(audioAtual.nome, res.transcricao);
+            transcritosOk++;
+          } else {
+            statusFilaAudio_[audioAtual.id] = 'erro';
+            mostrarStatus('statusRelato', 'err', 'Falha no áudio <strong>' + escaparTexto(audioAtual.nome) + '</strong>: ' + escaparTexto((res && res.erro) || 'erro desconhecido'));
+          }
+          indice++;
+          renderizarListaAudiosSubpasta_();
+          processarProximoAudio_();
+        })
+        .withFailureHandler(function(err) {
+          if (tokenAtual !== execucaoAudioToken_ || !transcricaoAudioEmAndamento_) {
+            return;
+          }
+          statusFilaAudio_[audioAtual.id] = 'erro';
+          mostrarStatus('statusRelato', 'err', 'Erro ao transcrever <strong>' + escaparTexto(audioAtual.nome) + '</strong>: ' + escaparTexto((err && err.message) || 'Falha de comunicação'));
+          indice++;
+          renderizarListaAudiosSubpasta_();
+          processarProximoAudio_();
+        });
+    }
+
+    processarProximoAudio_();
+  }
+
+  function formatarDuracaoDoisSegUmMilesimo_(ms) {
+    const totalMs = Math.max(0, Number(ms) || 0);
+    const segundos = Math.floor(totalMs / 1000);
+    const digitoMilesimo = Math.floor((totalMs % 1000) / 100);
+    const segStr = segundos < 100
+      ? String(segundos).padStart(2, '0')
+      : String(segundos);
+    return segStr + '.' + String(digitoMilesimo) + 's';
+  }
+
+  function iniciarTimerRelato_(rotulo) {
+    pararTimerRelato_();
+    const badge = document.getElementById('timerRelato');
+    if (!badge) return;
+
+    inicioTimerRelato_ = (typeof performance !== 'undefined' && performance.now)
+      ? performance.now()
+      : Date.now();
+
+    badge.style.display = 'inline-flex';
+    badge.textContent = '⏱ ' + (rotulo ? rotulo + ': ' : '') + '00.0s';
+
+    intervaloTimerRelato_ = setInterval(function() {
+      const agora = (typeof performance !== 'undefined' && performance.now)
+        ? performance.now()
+        : Date.now();
+      badge.textContent = '⏱ ' + (rotulo ? rotulo + ': ' : '') + formatarDuracaoDoisSegUmMilesimo_(agora - inicioTimerRelato_);
+    }, 80);
+  }
+
+  function pararTimerRelato_(rotuloFinal) {
+    if (intervaloTimerRelato_) {
+      clearInterval(intervaloTimerRelato_);
+      intervaloTimerRelato_ = null;
+    }
+    const badge = document.getElementById('timerRelato');
+    if (!badge || !inicioTimerRelato_) return;
+
+    const fim = (typeof performance !== 'undefined' && performance.now)
+      ? performance.now()
+      : Date.now();
+    const decorrido = formatarDuracaoDoisSegUmMilesimo_(fim - inicioTimerRelato_);
+    badge.style.display = 'inline-flex';
+    badge.textContent = '⏱ ' + (rotuloFinal ? rotuloFinal + ': ' : '') + decorrido;
+  }
+
+  function obterListaAreasRelato_() {
+    const lista = [];
+    const vistos = {};
+
+    function adicionarArea_(nome) {
+      const limpo = String(nome || '').trim();
+      if (!limpo) return;
+      const chave = limpo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (!vistos[chave]) {
+        vistos[chave] = true;
+        lista.push(limpo);
+      }
+    }
+
+    if (typeof dadosResumoCache !== 'undefined' && dadosResumoCache) {
+      if (Array.isArray(dadosResumoCache.sugestoesAreas)) {
+        dadosResumoCache.sugestoesAreas.forEach(adicionarArea_);
+      }
+      if (Array.isArray(dadosResumoCache.areas)) {
+        dadosResumoCache.areas.forEach(function(item) {
+          if (item && item.area) adicionarArea_(item.area);
+        });
+      }
+    }
+
+    AREAS_PADRAO_RELATO_.forEach(adicionarArea_);
+    return lista;
+  }
+
+  function popularSelectAreasRelato_(areaSelecionada) {
+    const sel = document.getElementById('areaJuridicaRelato');
+    if (!sel) return;
+
+    const areas = obterListaAreasRelato_();
+    const escolhida = String(areaSelecionada || '').trim();
+
+    if (escolhida) {
+      const chaveEscolhida = escolhida.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const jaExiste = areas.some(function(a) {
+        return a.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === chaveEscolhida;
+      });
+      if (!jaExiste) {
+        areas.unshift(escolhida);
+      }
+    }
+
+    sel.innerHTML = areas.map(function(area) {
+      return '<option value="' + escaparTexto(area) + '">' + escaparTexto(area) + '</option>';
+    }).join('');
+
+    if (escolhida) {
+      const matchOption = Array.prototype.find.call(sel.options, function(opt) {
+        return opt.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') ===
+          escolhida.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      });
+      sel.value = matchOption ? matchOption.value : escolhida;
+    } else if (sel.options.length > 0) {
+      sel.selectedIndex = 0;
+    }
+  }
+
+  function sincronizarAreaNoTextoRelato_() {
+    const sel = document.getElementById('areaJuridicaRelato');
+    const txtArea = document.getElementById('relatoEstruturado');
+    if (!sel || !txtArea) return;
+
+    const areaAtual = String(sel.value || '').trim();
+    if (!areaAtual) return;
+
+    if (/^Área:\s*.*$/m.test(txtArea.value)) {
+      txtArea.value = txtArea.value.replace(/^Área:\s*.*$/m, 'Área: ' + areaAtual);
+    }
+  }
+
+  function resumirQuantidadeAnotacoesRelato_(textoAnotacoes) {
+    const limpo = String(textoAnotacoes || '').trim();
+    const simples = limpo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (!limpo || simples === 'nao identificado' || simples === 'nao identificada' || simples === 'nao informado') {
+      return 'não identificado';
+    }
+
+    const linhas = limpo
+      .split(/\r?\n/)
+      .map(function(l) { return l.trim(); })
+      .filter(Boolean);
+
+    const qtd = linhas.length > 0 ? linhas.length : 1;
+    return qtd === 1 ? '1 anotação' : (qtd + ' anotações');
+  }
+
+  function atualizarAvisoRascunhoDocs_() {
+    const box = document.getElementById('avisoRascunhoDocs');
+    if (!box) return;
+
+    if (!docIdRascunhoRelato_) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+
+    const linkHtml = urlRascunhoRelato_
+      ? ' (<a href="' + escaparTexto(urlRascunhoRelato_) + '" target="_blank" rel="noopener noreferrer">Abrir rascunho no Google Docs</a>)'
+      : '';
+
+    box.style.display = 'block';
+    box.innerHTML =
+      'Rascunho em revisão no Google Docs' + linkHtml +
+      '. Após concluir seus ajustes lá, clique em <strong>Salvar no Google Drive</strong> para gravar o arquivo <strong>.docx</strong> na pasta do cliente.';
+  }
+
+  function montarPayloadRelato_() {
+    const nomeCliente = (document.getElementById('nomeClienteRelato').value || '').trim();
+    const cpfCliente = (document.getElementById('cpfClienteRelato').value || '').trim();
+    const areaSelecionada = (document.getElementById('areaJuridicaRelato').value || 'Outros').trim();
+    const relatoTexto = document.getElementById('relatoEstruturado').value || '';
+    const anotacoesTexto = (document.getElementById('anotacoesAdvogadoRelato').value || '').trim() || 'não identificado';
+
+    const baseDados = ultimoResultadoRelatoIA_ && typeof ultimoResultadoRelatoIA_ === 'object'
+      ? Object.assign({}, ultimoResultadoRelatoIA_)
+      : {};
+
+    return Object.assign({}, baseDados, {
+      nomeCliente: nomeCliente,
+      cpfCliente: cpfCliente,
+      areaRecomendada: areaSelecionada,
+      relatoFormatado: relatoTexto,
+      dosFatos: baseDados.dosFatos || relatoTexto,
+      anotacoes: anotacoesTexto,
+      docIdRascunho: docIdRascunhoRelato_ || '',
+      atorContexto: obterContextoUsuarioRelato_()
+    });
+  }
+
+  function processarRelatoIA() {
+    const transcricao = document.getElementById('transcricaoInput').value;
+    const btn = document.getElementById('btnGerarRelato');
+
+    if (!transcricao || !transcricao.trim()) {
+      mostrarStatus('statusRelato', 'err', 'Cole a transcrição da reunião antes de gerar o Breve Relato.');
+      return;
+    }
+
+    docIdRascunhoRelato_ = '';
+    urlRascunhoRelato_ = '';
+    atualizarAvisoRascunhoDocs_();
+
+    if (btn) btn.disabled = true;
+    iniciarTimerRelato_('IA');
+    mostrarStatus('statusRelato', 'loading', 'Analisando transcrição e estruturando o Breve Relato com IA...');
+
+    metatronChamarBackend("gerarBreveRelatoIA", {
+      transcricaoBruta: transcricao,
+      usuarioContexto: obterContextoUsuarioRelato_()
+    })
+      .withSuccessHandler(function(resp) {
+        pararTimerRelato_('Concluído');
+        if (btn) btn.disabled = false;
+        const res = (resp && resp.relato) ? resp.relato : resp;
+        if (!res || (resp && resp.sucesso === false)) {
+          mostrarStatus('statusRelato', 'err', (resp && resp.erro) || 'Não foi possível gerar o Breve Relato.');
+          return;
+        }
+
+        ultimoResultadoRelatoIA_ = res;
+
+        document.getElementById('nomeClienteRelato').value = res.nomeCliente || '';
+        document.getElementById('cpfClienteRelato').value = res.cpfCliente || '';
+        document.getElementById('relatoEstruturado').value = res.relatoFormatado || res.dosFatos || '';
+        document.getElementById('anotacoesAdvogadoRelato').value = res.anotacoes || 'não identificado';
+
+        popularSelectAreasRelato_(res.areaRecomendada || 'Outros');
+        sincronizarAreaNoTextoRelato_();
+
+        document.getElementById('areaResultadoRelato').style.display = 'block';
+        mostrarStatus('statusRelato', 'ok', 'Breve Relato gerado com sucesso. Confira os dados, as anotações e a área antes de salvar.');
+      })
+      .withFailureHandler(function(err) {
+        pararTimerRelato_('Erro');
+        if (btn) btn.disabled = false;
+        mostrarStatus('statusRelato', 'err', 'Erro ao gerar Breve Relato: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function revisarBreveRelatoNoDocs() {
+    const payload = montarPayloadRelato_();
+    if (!payload.nomeCliente) {
+      mostrarStatus('statusRelato', 'err', 'Informe o Nome do Cliente antes de abrir no Google Docs.');
+      return;
+    }
+
+    const btnRevisar = document.getElementById('btnRevisarRelatoDocs');
+    if (btnRevisar) btnRevisar.disabled = true;
+    iniciarTimerRelato_('Docs');
+    mostrarStatus('statusRelato', 'loading', 'Preparando rascunho no Google Docs para revisão...');
+
+    metatronChamarBackend("prepararRascunhoBreveRelatoDocs", { dadosRecebidos: payload })
+      .withSuccessHandler(function(res) {
+        pararTimerRelato_('Concluído');
+        if (btnRevisar) btnRevisar.disabled = false;
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusRelato', 'err', (res && res.erro) ? res.erro : 'Não foi possível preparar o rascunho no Google Docs.');
+          return;
+        }
+
+        docIdRascunhoRelato_ = res.docIdRascunho || '';
+        urlRascunhoRelato_ = res.urlDocumento || '';
+        atualizarAvisoRascunhoDocs_();
+
+        if (urlRascunhoRelato_) {
+          window.open(urlRascunhoRelato_, '_blank', 'noopener,noreferrer');
+        }
+
+        mostrarStatus(
+          'statusRelato',
+          'ok',
+          'Rascunho aberto no Google Docs. Edite o que precisar e depois clique em <strong>Salvar no Google Drive</strong>.'
+        );
+      })
+      .withFailureHandler(function(err) {
+        pararTimerRelato_('Erro');
+        if (btnRevisar) btnRevisar.disabled = false;
+        mostrarStatus('statusRelato', 'err', 'Erro ao abrir no Google Docs: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function confirmarSalvarRelatoNoDrive() {
+    const payload = montarPayloadRelato_();
+    if (!payload.nomeCliente) {
+      mostrarStatus('statusRelato', 'err', 'Informe o Nome do Cliente antes de salvar no Google Drive.');
+      return;
+    }
+
+    const resumoAnotacoes = resumirQuantidadeAnotacoesRelato_(payload.anotacoes);
+
+    abrirModalConfirmacao({
+      titulo: 'Salvar Breve Relato no Google Drive',
+      mensagem: 'Deseja confirmar o salvamento deste Breve Relato (.docx) no Google Drive?',
+      resumoHtml:
+        '<strong>Cliente:</strong> ' + escaparTexto(payload.nomeCliente) + '<br>' +
+        '<strong>CPF:</strong> ' + escaparTexto(payload.cpfCliente || 'não identificado') + '<br>' +
+        '<strong>Área Jurídica:</strong> ' + escaparTexto(payload.areaRecomendada) + '<br>' +
+        '<strong>Anotações:</strong> ' + escaparTexto(resumoAnotacoes),
+      textoConfirmar: 'Sim, Salvar no Drive',
+      perigo: false,
+      aoConfirmar: function() {
+        const btnSalvar = document.getElementById('btnSalvarRelatoDrive');
+        if (btnSalvar) btnSalvar.disabled = true;
+        iniciarTimerRelato_('Drive');
+
+        metatronChamarBackend("salvarNoGoogleDrive", { dadosRecebidos: payload })
+          .withSuccessHandler(function(res) {
+            pararTimerRelato_('Salvo');
+            fecharModalConfirmacao();
+            if (btnSalvar) btnSalvar.disabled = false;
+
+            if (!res || !res.sucesso) {
+              mostrarStatus('statusRelato', 'err', (res && res.erro) ? res.erro : 'Não foi possível salvar no Google Drive.');
+              return;
+            }
+
+            docIdRascunhoRelato_ = '';
+            urlRascunhoRelato_ = '';
+            atualizarAvisoRascunhoDocs_();
+
+            if (typeof carregarResumoGerencial === 'function') {
+              carregarResumoGerencial();
+            }
+
+            const nomeArqDetalhe = res.nomeArquivo
+              ? ' (<strong>' + escaparTexto(res.nomeArquivo) + '</strong>)'
+              : '';
+
+            mostrarStatus(
+              'statusRelato',
+              'ok',
+              'Breve Relato' + nomeArqDetalhe + ' salvo em <strong>' + escaparTexto(res.categoriaAtribuida || payload.areaRecomendada) + '</strong> na pasta <strong>' + escaparTexto(res.nomePasta || '') + '</strong>.'
+            );
+          })
+          .withFailureHandler(function(err) {
+            pararTimerRelato_('Erro');
+            fecharModalConfirmacao();
+            if (btnSalvar) btnSalvar.disabled = false;
+            mostrarStatus('statusRelato', 'err', 'Erro ao salvar no Drive: ' + ((err && err.message) || 'Falha de comunicação'));
+          });
+      }
+    });
+  }
+
+  function confirmarDescartarRelatoTela() {
+    const nomeCliente = (document.getElementById('nomeClienteRelato').value || '').trim();
+
+    abrirModalConfirmacao({
+      titulo: 'Excluir / Limpar Breve Relato',
+      mensagem: 'Tem certeza que deseja excluir/limpar este Breve Relato da tela? Essa ação apaga o rascunho exibido aqui.',
+      resumoHtml: nomeCliente ? '<strong>Cliente:</strong> ' + escaparTexto(nomeCliente) : '',
+      textoConfirmar: 'Sim, Excluir',
+      perigo: true,
+      aoConfirmar: function() {
+        const rascunhoAntigo = docIdRascunhoRelato_;
+        if (rascunhoAntigo) {
+          try {
+            metatronChamarBackend("descartarRascunhoRelatoTemporario", { docIdRascunho: rascunhoAntigo });
+          } catch (eDesc) {}
+        }
+
+        ultimoResultadoRelatoIA_ = null;
+        docIdRascunhoRelato_ = '';
+        urlRascunhoRelato_ = '';
+        atualizarAvisoRascunhoDocs_();
+
+        document.getElementById('nomeClienteRelato').value = '';
+        document.getElementById('cpfClienteRelato').value = '';
+        document.getElementById('relatoEstruturado').value = '';
+        document.getElementById('anotacoesAdvogadoRelato').value = '';
+        document.getElementById('areaResultadoRelato').style.display = 'none';
+        fecharModalConfirmacao();
+        mostrarStatus('statusRelato', 'ok', 'Breve Relato removido da tela.');
+      }
+    });
+  }
+</script>

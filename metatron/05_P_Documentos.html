@@ -1,0 +1,704 @@
+<!-- ==============================================================
+     TELA 3: DOCUMENTOS & CONTRATOS AUTOMATIZADOS (05_P_Documentos.html)
+     ============================================================== -->
+<div id="view-contratos" class="view-section">
+  <header class="page-header">
+    <h1 class="cinzel">Documentos & Contratos Automatizados</h1>
+    <p>Geração em rascunho para revisão do advogado e disparo automático por e-mail ao cliente.</p>
+  </header>
+
+  <div class="grid" id="gridContratosLayout">
+    <!-- Coluna 1: Partes & Modelo -->
+    <div class="card">
+      <h2 class="card-title">1. Seleção de Documento & Partes</h2>
+
+      <label for="selectContratoTimbrado" style="margin-top:0;">Layout / Papel Timbrado:</label>
+      <select id="selectContratoTimbrado" class="form-select" onchange="atualizarListaDocumentosPorTimbrado()">
+        <option value="">Carregando timbrados...</option>
+      </select>
+
+      <label for="selectContratoTipo">Documento ou Contrato:</label>
+      <select id="selectContratoTipo" class="form-select" onchange="atualizarCamposPorDocumento()">
+        <option value="">— Selecione o documento ou contrato —</option>
+      </select>
+
+      <label for="selectContratoAdvogado">Advogado Responsável (Qualificação no Texto):</label>
+      <select id="selectContratoAdvogado" class="form-select" onchange="atualizarPreviewAdvogado()"></select>
+
+      <div class="advogado-preview-box" id="previewAdvogadoBox">
+        Carregando dados profissionais...
+      </div>
+
+      <label for="buscaClienteContrato">Filtrar Cliente (Nome ou CPF):</label>
+      <input type="text" id="buscaClienteContrato" placeholder="Digite para filtrar a lista abaixo..." oninput="filtrarSelectClientesContrato()">
+
+      <label for="selectContratoCliente">Cliente:</label>
+      <select id="selectContratoCliente" class="form-select">
+        <option value="">— Selecione o cliente —</option>
+      </select>
+
+      <!-- Ação direta exibida quando o documento NÃO precisa da Parte 2 (Procuração e Declarações) -->
+      <div id="blocoAcaoDiretaDeclaracao" style="display: none;">
+        <div class="info-declaracao-box">
+          Este documento utiliza automaticamente os dados cadastrais do cliente e do advogado selecionado. Gere o documento abaixo para revisar antes de enviar por e-mail.
+        </div>
+        <button id="btnGerarDeclaracaoDireta" class="btn-primary" onclick="gerarContrato()">
+          GERAR DOCUMENTO
+        </button>
+        <div id="statusDeclaracaoDireta" class="status"></div>
+      </div>
+    </div>
+
+    <!-- Coluna 2: Objeto & Condições Financeiras (Exibida apenas em Contratos) -->
+    <div class="card" id="cardObjetoCondicoes">
+      <h2 class="card-title">2. Objeto & Condições Financeiras</h2>
+
+      <div id="campoContratoAcao">
+        <label for="contratoNomeAcao" style="margin-top:0;">Nome da Ação ou Serviço Contratado:</label>
+        <input type="text" id="contratoNomeAcao" placeholder="Ex: RECLAMAÇÃO TRABALHISTA / AÇÃO DE INDENIZAÇÃO...">
+      </div>
+
+      <div id="campoContratoOutraParte">
+        <label for="contratoOutraParte">Parte Contrária:</label>
+        <input type="text" id="contratoOutraParte" placeholder="Ex: EMPRESA X LTDA">
+      </div>
+
+      <div id="blocoFinanceiroContrato">
+        <div class="row-equal">
+          <div>
+            <label for="contratoTipoHonorarios">Modalidade de Honorários:</label>
+            <select id="contratoTipoHonorarios" class="form-select" onchange="alternarTipoHonorarios()">
+              <option value="FIXO">Valor Fixo (R$)</option>
+              <option value="PORCENTAGEM">Porcentagem / Êxito (%)</option>
+            </select>
+          </div>
+          <div>
+            <label for="contratoValor" id="labelContratoValor">Valor Total (R$):</label>
+            <input type="text" id="contratoValor" inputmode="decimal" placeholder="Ex: R$ 2.500,00" oninput="formatarCampoHonorarios_(this)">
+          </div>
+        </div>
+
+        <div class="row-equal">
+          <div>
+            <label for="contratoCondicao">Condição de Pagamento:</label>
+            <select id="contratoCondicao" class="form-select" onchange="alternarCondicaoPagamento()">
+              <option value="À VISTA">À Vista</option>
+              <option value="PARCELADO">Parcelado</option>
+              <option value="QUOTA LITIS">No Êxito (Quota Litis)</option>
+            </select>
+          </div>
+          <div id="divContratoParcelas" style="display: none;">
+            <label for="contratoParcelas">Quantidade de Parcelas:</label>
+            <input type="number" id="contratoParcelas" min="2" max="60" placeholder="Ex: 5">
+          </div>
+        </div>
+
+        <div id="divContratoMetodo">
+          <label for="contratoMetodo">Método de Pagamento:</label>
+          <select id="contratoMetodo" class="form-select">
+            <option value="PIX">PIX</option>
+            <option value="Transferência Bancária">Transferência Bancária</option>
+            <option value="Boleto Bancário">Boleto Bancário</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+            <option value="Dinheiro / Espécie">Dinheiro / Espécie</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnGerarContrato" class="btn-primary" onclick="gerarContrato()">
+        GERAR DOCUMENTO
+      </button>
+      <div id="statusContrato" class="status"></div>
+    </div>
+  </div>
+
+  <!-- PAINEL DE REVISÃO E DISPARO POR E-MAIL -->
+  <div class="card" id="painelRevisaoEnvioDoc" style="display: none; margin-top: 24px; border-top: 4px solid var(--primary);">
+    <h2 class="card-title">3. Conferência do Advogado & Envio ao Cliente</h2>
+    <div id="resumoRascunhoGerado" class="advogado-preview-box" style="margin-top: 0; margin-bottom: 18px;"></div>
+
+    <div class="row-equal">
+      <button type="button" id="btnAbrirRascunhoDocs" class="btn-primary" style="margin-top: 0;" onclick="abrirRascunhoParaEdicao()">
+        📄 Revisar / Editar Documento
+      </button>
+      <button type="button" id="btnDispararEmailCliente" class="btn-success" style="margin-top: 0;" onclick="confirmarEnvioDocumentoEmail()">
+        ✉️ Enviar para o E-mail do Cliente
+      </button>
+    </div>
+
+    <div style="text-align: right; margin-top: 12px;">
+      <button type="button" id="btnDescartarRascunho" class="btn-close-drill" onclick="descartarRascunhoAtual()">
+        🗑️ Descartar Rascunho sem Enviar
+      </button>
+    </div>
+
+    <div id="statusEnvioEmailDoc" class="status"></div>
+  </div>
+</div>
+
+<!-- ==============================================================
+     SCRIPTS DA TELA DE DOCUMENTOS & CONTRATOS
+     ============================================================== -->
+<script>
+  let rascunhoAtivo = null;
+  let timerGeracaoDocInterval = null;
+
+  function formatarCampoHonorarios_(input) {
+    if (!input) return;
+    const tipo = document.getElementById('contratoTipoHonorarios').value;
+
+    if (tipo === 'PORCENTAGEM') {
+      let limpo = String(input.value || '').replace(/[^0-9.,]/g, '');
+      const sepIdx = limpo.search(/[.,]/);
+      if (sepIdx !== -1) {
+        const sep = limpo.charAt(sepIdx);
+        const parteInt = limpo.slice(0, sepIdx).replace(/[.,]/g, '');
+        const parteDec = limpo.slice(sepIdx + 1).replace(/[.,]/g, '').slice(0, 2);
+        limpo = (parteInt || '0') + sep + parteDec;
+      }
+      const numVal = parseFloat(limpo.replace(',', '.'));
+      if (!isNaN(numVal) && numVal > 100) {
+        limpo = '100';
+      }
+      input.value = limpo;
+    } else {
+      const digitos = String(input.value || '').replace(/\D/g, '');
+      if (!digitos) {
+        input.value = '';
+        return;
+      }
+      const centavos = parseInt(digitos, 10) / 100;
+      input.value = 'R$ ' + centavos.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+  }
+
+  function iniciarTimerGeracaoDoc(statusId, inicioMs) {
+    pararTimerGeracaoDoc();
+    function renderizar() {
+      const decorrido = ((Date.now() - inicioMs) / 1000).toFixed(1);
+      mostrarStatus(statusId, 'loading', `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;">
+          <span>⏳ Gerando documento e substituindo tags...</span>
+          <span style="font-family:monospace;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(18,61,50,0.1);color:var(--primary);">${decorrido}s</span>
+        </div>
+      `);
+    }
+    renderizar();
+    timerGeracaoDocInterval = setInterval(renderizar, 100);
+  }
+
+  function pararTimerGeracaoDoc() {
+    if (timerGeracaoDocInterval) {
+      clearInterval(timerGeracaoDocInterval);
+      timerGeracaoDocInterval = null;
+    }
+  }
+
+  function carregarDadosAbaContratos() {
+    filtrarSelectClientesContrato();
+
+    if (dadosContratosCache || carregandoContratosAgora) {
+      return;
+    }
+
+    carregandoContratosAgora = true;
+    document.getElementById('previewAdvogadoBox').innerText = 'Carregando dados profissionais...';
+
+    metatronChamarBackend("obterDadosIniciaisContratos", { emailLogado: emailUsuarioLogado })
+      .withSuccessHandler(function(res) {
+        carregandoContratosAgora = false;
+        if (!res || !res.sucesso) {
+          document.getElementById('previewAdvogadoBox').innerText = (res && res.erro) ? res.erro : 'Erro ao carregar dados.';
+          return;
+        }
+
+        dadosContratosCache = res;
+
+        const selTimb = document.getElementById('selectContratoTimbrado');
+        selTimb.innerHTML = '';
+        (res.perfisTimbrado || []).forEach(function(p) {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          if (p === res.timbradoSelecionadoPadrao) {
+            opt.selected = true;
+          }
+          selTimb.appendChild(opt);
+        });
+
+        const selAdv = document.getElementById('selectContratoAdvogado');
+        selAdv.innerHTML = '';
+        (res.advogados || []).forEach(function(adv) {
+          const opt = document.createElement('option');
+          opt.value = adv.id;
+          opt.textContent = `${adv.nomeCurto} (OAB ${adv.oabFormatada || '—'})`;
+          if (adv.id === res.advogadoSelecionadoPadrao) {
+            opt.selected = true;
+          }
+          selAdv.appendChild(opt);
+        });
+
+        atualizarListaDocumentosPorTimbrado();
+        atualizarPreviewAdvogado();
+      })
+      .withFailureHandler(function(err) {
+        carregandoContratosAgora = false;
+        document.getElementById('previewAdvogadoBox').innerText = 'Falha ao carregar documentos: ' + ((err && err.message) || 'Falha de comunicação');
+      });
+  }
+
+  function atualizarListaDocumentosPorTimbrado() {
+    if (!dadosContratosCache || !dadosContratosCache.documentos) return;
+
+    const timbradoSel = document.getElementById('selectContratoTimbrado').value;
+    const selTipo = document.getElementById('selectContratoTipo');
+
+    let codigoPadraoAnterior = '';
+    if (selTipo.value) {
+      const objAnt = dadosContratosCache.documentos.find(d => d.chaveUnica === selTipo.value);
+      if (objAnt) codigoPadraoAnterior = objAnt.codigoPadrao;
+    }
+
+    selTipo.innerHTML = '';
+
+    const optPlaceholder = document.createElement('option');
+    optPlaceholder.value = '';
+    optPlaceholder.textContent = '— Selecione o documento ou contrato —';
+    optPlaceholder.disabled = true;
+    if (!codigoPadraoAnterior) {
+      optPlaceholder.selected = true;
+    }
+    selTipo.appendChild(optPlaceholder);
+
+    let docsFiltrados = dadosContratosCache.documentos.filter(function(d) {
+      return d.timbrado.toUpperCase() === String(timbradoSel || '').toUpperCase();
+    });
+
+    if (docsFiltrados.length === 0) {
+      docsFiltrados = dadosContratosCache.documentos.filter(function(d) {
+        return d.timbrado.toUpperCase() === 'OAS';
+      });
+    }
+
+    const contratos = docsFiltrados.filter(d => d.categoria === 'CONTRATO');
+    const declaracoes = docsFiltrados.filter(d => d.categoria !== 'CONTRATO');
+
+    if (contratos.length > 0) {
+      const grpContratos = document.createElement('optgroup');
+      grpContratos.label = 'Contratos de Honorários';
+      contratos.forEach(function(d) {
+        const opt = document.createElement('option');
+        opt.value = d.chaveUnica;
+        opt.textContent = d.nomeExibicao;
+        if (codigoPadraoAnterior && d.codigoPadrao === codigoPadraoAnterior) {
+          opt.selected = true;
+        }
+        grpContratos.appendChild(opt);
+      });
+      selTipo.appendChild(grpContratos);
+    }
+
+    if (declaracoes.length > 0) {
+      const grpDecl = document.createElement('optgroup');
+      grpDecl.label = 'Procurações & Declarações';
+      declaracoes.forEach(function(d) {
+        const opt = document.createElement('option');
+        opt.value = d.chaveUnica;
+        opt.textContent = d.nomeExibicao;
+        if (codigoPadraoAnterior && d.codigoPadrao === codigoPadraoAnterior) {
+          opt.selected = true;
+        }
+        grpDecl.appendChild(opt);
+      });
+      selTipo.appendChild(grpDecl);
+    }
+
+    atualizarCamposPorDocumento();
+  }
+
+  function atualizarCamposPorDocumento() {
+    if (!dadosContratosCache || !dadosContratosCache.documentos) return;
+
+    const chaveSel = document.getElementById('selectContratoTipo').value;
+    const docObj = dadosContratosCache.documentos.find(d => d.chaveUnica === chaveSel);
+
+    const cardParte2 = document.getElementById('cardObjetoCondicoes');
+    const blocoDireto = document.getElementById('blocoAcaoDiretaDeclaracao');
+    const gridLayout = document.getElementById('gridContratosLayout');
+
+    const campoAcao = document.getElementById('campoContratoAcao');
+    const campoOutraParte = document.getElementById('campoContratoOutraParte');
+    const blocoFinanceiro = document.getElementById('blocoFinanceiroContrato');
+
+    document.getElementById('statusContrato').style.display = 'none';
+    document.getElementById('statusDeclaracaoDireta').style.display = 'none';
+
+    if (!docObj) {
+      cardParte2.style.display = 'block';
+      blocoDireto.style.display = 'none';
+      gridLayout.style.gridTemplateColumns = '';
+      return;
+    }
+
+    const reqs = docObj.requisitos || { precisaAcao: false, precisaOutraParte: false, precisaFinanceiro: false };
+    const precisaParte2 = reqs.precisaAcao || reqs.precisaOutraParte || reqs.precisaFinanceiro;
+
+    if (!precisaParte2) {
+      cardParte2.style.display = 'none';
+      blocoDireto.style.display = 'block';
+      gridLayout.style.gridTemplateColumns = '1fr';
+    } else {
+      cardParte2.style.display = 'block';
+      blocoDireto.style.display = 'none';
+      gridLayout.style.gridTemplateColumns = '';
+
+      campoAcao.style.display = reqs.precisaAcao ? 'block' : 'none';
+      campoOutraParte.style.display = reqs.precisaOutraParte ? 'block' : 'none';
+      blocoFinanceiro.style.display = reqs.precisaFinanceiro ? 'block' : 'none';
+    }
+  }
+
+  function atualizarPreviewAdvogado() {
+    const box = document.getElementById('previewAdvogadoBox');
+    if (!dadosContratosCache || !dadosContratosCache.advogados) return;
+
+    const idSel = document.getElementById('selectContratoAdvogado').value;
+    const adv = dadosContratosCache.advogados.find(a => a.id === idSel);
+
+    if (!adv) {
+      box.innerText = 'Selecione um advogado com dados profissionais cadastrados no sistema.';
+      return;
+    }
+
+    box.innerHTML = `
+      <strong>Profissional:</strong> ${escaparTexto(adv.nomeCompletoCaixaAlta)}<br>
+      <strong>OAB:</strong> ${escaparTexto(adv.oabFormatada || 'Não preenchida')}  | 
+      <strong>Tel:</strong> ${escaparTexto(adv.telefoneFormatado || 'Não preenchido')}<br>
+      <strong>E-mail:</strong> ${escaparTexto(adv.emailMinusculo || 'Não preenchido')}<br>
+      <strong>Endereço:</strong> ${escaparTexto(adv.endereco || 'Não preenchido')}<br>
+      <strong>Chave PIX:</strong> ${escaparTexto(adv.pix || 'Não preenchida')}
+    `;
+  }
+
+  function filtrarSelectClientesContrato() {
+    const sel = document.getElementById('selectContratoCliente');
+    const valorAtual = sel.value;
+    const termo = (document.getElementById('buscaClienteContrato').value || '').trim().toLowerCase();
+    const termoNum = termo.replace(/\D/g, '');
+
+    sel.innerHTML = '';
+
+    const optInicial = document.createElement('option');
+    optInicial.value = '';
+    if (!dadosResumoCache || !dadosResumoCache.clientes) {
+      optInicial.textContent = 'Carregando base de clientes...';
+      sel.appendChild(optInicial);
+      return;
+    }
+
+    optInicial.textContent = '— Selecione o cliente —';
+    optInicial.disabled = true;
+    if (!valorAtual) {
+      optInicial.selected = true;
+    }
+    sel.appendChild(optInicial);
+
+    const baseClientes = dadosResumoCache.clientes.filter(c => c.origem === 'BASE');
+    const filtrados = !termo ? baseClientes : baseClientes.filter(function(c) {
+      return c.nome.toLowerCase().includes(termo) ||
+        c.cpf.includes(termo) ||
+        (termoNum.length > 0 && (c.cpfLimpo || '').includes(termoNum));
+    });
+
+    if (filtrados.length === 0) {
+      const optVazio = document.createElement('option');
+      optVazio.value = '';
+      optVazio.textContent = 'Nenhum cliente cadastrado encontrado';
+      optVazio.disabled = true;
+      sel.appendChild(optVazio);
+      return;
+    }
+
+    filtrados.forEach(function(c) {
+      const opt = document.createElement('option');
+      opt.value = c.cpfLimpo;
+      opt.textContent = `${c.nome} — ${c.cpf}`;
+      if (valorAtual && c.cpfLimpo === valorAtual) {
+        opt.selected = true;
+      }
+      sel.appendChild(opt);
+    });
+  }
+
+  function alternarTipoHonorarios() {
+    const tipo = document.getElementById('contratoTipoHonorarios').value;
+    const label = document.getElementById('labelContratoValor');
+    const input = document.getElementById('contratoValor');
+    const condSel = document.getElementById('contratoCondicao');
+
+    input.value = '';
+
+    if (tipo === 'PORCENTAGEM') {
+      label.innerText = 'Percentual de Êxito (%):';
+      input.placeholder = 'Ex: 30 (máx. 100%)';
+      condSel.value = 'QUOTA LITIS';
+    } else {
+      label.innerText = 'Valor Total (R$):';
+      input.placeholder = 'Ex: R$ 2.500,00';
+      if (condSel.value === 'QUOTA LITIS') condSel.value = 'À VISTA';
+    }
+    alternarCondicaoPagamento();
+  }
+
+  function alternarCondicaoPagamento() {
+    const cond = document.getElementById('contratoCondicao').value;
+    const divParc = document.getElementById('divContratoParcelas');
+    const divMet = document.getElementById('divContratoMetodo');
+
+    if (cond === 'PARCELADO') {
+      divParc.style.display = 'block';
+      divMet.style.display = 'block';
+    } else if (cond === 'QUOTA LITIS') {
+      divParc.style.display = 'none';
+      divMet.style.display = 'none';
+    } else {
+      divParc.style.display = 'none';
+      divMet.style.display = 'block';
+    }
+  }
+
+  function gerarContrato() {
+    const chaveSel = document.getElementById('selectContratoTipo').value;
+    const docObj = (dadosContratosCache && dadosContratosCache.documentos)
+      ? dadosContratosCache.documentos.find(d => d.chaveUnica === chaveSel)
+      : null;
+    const reqs = (docObj && docObj.requisitos)
+      ? docObj.requisitos
+      : { precisaAcao: false, precisaOutraParte: false, precisaFinanceiro: false };
+    const isModoDireto = !reqs.precisaAcao && !reqs.precisaOutraParte && !reqs.precisaFinanceiro;
+
+    const statusId = isModoDireto ? 'statusDeclaracaoDireta' : 'statusContrato';
+    const btn = isModoDireto
+      ? document.getElementById('btnGerarDeclaracaoDireta')
+      : document.getElementById('btnGerarContrato');
+
+    const tipoHon = reqs.precisaFinanceiro ? document.getElementById('contratoTipoHonorarios').value : 'FIXO';
+    let valorHon = reqs.precisaFinanceiro ? document.getElementById('contratoValor').value.trim() : '';
+
+    if (reqs.precisaFinanceiro && tipoHon === 'PORCENTAGEM') {
+      const pctNum = parseFloat(valorHon.replace(',', '.'));
+      if (isNaN(pctNum) || pctNum <= 0 || pctNum > 100) {
+        mostrarStatus(statusId, 'err', '<div style="text-align:center;width:100%;">Informe um percentual de êxito entre 0,01% e 100%.</div>');
+        return;
+      }
+      valorHon = String(pctNum);
+    }
+
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    const payload = {
+      chaveDocumento: chaveSel,
+      perfilTimbrado: document.getElementById('selectContratoTimbrado').value,
+      advogadoId: document.getElementById('selectContratoAdvogado').value,
+      cpfCliente: document.getElementById('selectContratoCliente').value,
+      nomeAcao: reqs.precisaAcao ? document.getElementById('contratoNomeAcao').value : '',
+      outraParte: reqs.precisaOutraParte ? document.getElementById('contratoOutraParte').value : '',
+      tipoHonorarios: tipoHon,
+      valorHonorarios: valorHon,
+      condicaoPagamento: reqs.precisaFinanceiro ? document.getElementById('contratoCondicao').value : '',
+      quantidadeParcelas: reqs.precisaFinanceiro ? document.getElementById('contratoParcelas').value : '',
+      metodoPagamento: reqs.precisaFinanceiro ? document.getElementById('contratoMetodo').value : '',
+      emailSolicitante: emailCtx
+    };
+
+    if (!payload.chaveDocumento) {
+      mostrarStatus(statusId, 'err', '<div style="text-align:center;width:100%;">Selecione um documento ou contrato na lista.</div>');
+      return;
+    }
+    if (!payload.cpfCliente) {
+      mostrarStatus(statusId, 'err', '<div style="text-align:center;width:100%;">Selecione um cliente na lista.</div>');
+      return;
+    }
+    if (reqs.precisaAcao && !payload.nomeAcao.trim()) {
+      mostrarStatus(statusId, 'err', '<div style="text-align:center;width:100%;">Preencha o Nome da Ação ou Serviço Contratado.</div>');
+      return;
+    }
+    if (reqs.precisaFinanceiro && !payload.valorHonorarios.trim()) {
+      mostrarStatus(statusId, 'err', '<div style="text-align:center;width:100%;">Informe o valor ou percentual dos honorários.</div>');
+      return;
+    }
+
+    if (rascunhoAtivo && rascunhoAtivo.docId) {
+      metatronChamarBackend("descartarRascunhoTemporario", { docId: rascunhoAtivo.docId });
+      rascunhoAtivo = null;
+    }
+
+    const inicioMs = Date.now();
+    btn.disabled = true;
+    iniciarTimerGeracaoDoc(statusId, inicioMs);
+
+    metatronChamarBackend("gerarContratoAutomatizado", { payload: payload })
+      .withSuccessHandler(function(res) {
+        pararTimerGeracaoDoc();
+        btn.disabled = false;
+        const tempoFinal = ((Date.now() - inicioMs) / 1000).toFixed(1);
+
+        if (!res || !res.sucesso) {
+          mostrarStatus(statusId, 'err', `<div style="text-align:center;width:100%;">${escaparTexto((res && res.erro) ? res.erro : 'Não foi possível gerar o documento.')}</div>`);
+          return;
+        }
+
+        rascunhoAtivo = res;
+        mostrarStatus(statusId, 'ok', `
+          <div style="text-align:center;width:100%;">
+            Documento gerado em <strong>${tempoFinal}s</strong>! Revise no painel abaixo antes de enviar ao cliente.
+          </div>
+        `);
+        exibirPainelRevisao(res);
+      })
+      .withFailureHandler(function(err) {
+        pararTimerGeracaoDoc();
+        btn.disabled = false;
+        const tempoFalha = ((Date.now() - inicioMs) / 1000).toFixed(1);
+        mostrarStatus(statusId, 'err', `<div style="text-align:center;width:100%;">Erro após ${tempoFalha}s: ${escaparTexto((err && err.message) || 'Falha de comunicação')}</div>`);
+      });
+  }
+
+  function exibirPainelRevisao(dadosRascunho) {
+    const painel = document.getElementById('painelRevisaoEnvioDoc');
+    const resumo = document.getElementById('resumoRascunhoGerado');
+    const statusEnvio = document.getElementById('statusEnvioEmailDoc');
+    const btnEnviar = document.getElementById('btnDispararEmailCliente');
+    const btnEditar = document.getElementById('btnAbrirRascunhoDocs');
+    const btnDescartar = document.getElementById('btnDescartarRascunho');
+
+    statusEnvio.style.display = 'none';
+    btnEnviar.disabled = false;
+    btnEditar.disabled = false;
+    btnDescartar.disabled = false;
+
+    const infoDestinoPortal = dadosRascunho.possuiCadastroPortal01
+      ? '<span class="badge-status badge-ok">Cadastrado — Receberá Link do Portal 02 + Login e Senha</span>'
+      : '<span class="badge-status badge-pend">Sem Cadastro Inicial — Receberá Orientação + Link do Portal 01</span>';
+
+    const emailExibicao = dadosRascunho.emailCliente
+      ? escaparTexto(dadosRascunho.emailCliente)
+      : '<strong style="color: var(--error);">Sem e-mail cadastrado no cadastro do cliente!</strong>';
+
+    resumo.innerHTML = `
+      <strong>Documento Gerado:</strong> ${escaparTexto(dadosRascunho.nomeArquivo)}<br>
+      <strong>Papel Timbrado / Portal:</strong> ${escaparTexto(dadosRascunho.perfilTimbrado)}<br>
+      <strong>E-mail do Cliente:</strong> ${emailExibicao}<br>
+      <strong>Regra Automática do E-mail:</strong> ${infoDestinoPortal}<br>
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Dica: Se clicar em "Revisar / Editar Documento" e alterar o texto no Google Docs, aguarde o salvamento automático no topo da aba antes de clicar em "Enviar para o E-mail do Cliente".
+      </span>
+    `;
+
+    painel.style.display = 'block';
+    painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function abrirRascunhoParaEdicao() {
+    if (!rascunhoAtivo || !rascunhoAtivo.urlDoc) return;
+    window.open(rascunhoAtivo.urlDoc, '_blank', 'noopener,noreferrer');
+  }
+
+  function confirmarEnvioDocumentoEmail() {
+    if (!rascunhoAtivo || !rascunhoAtivo.docId) {
+      mostrarStatus('statusEnvioEmailDoc', 'err', 'Nenhum rascunho ativo disponível para envio.');
+      return;
+    }
+
+    if (!rascunhoAtivo.emailCliente) {
+      mostrarStatus('statusEnvioEmailDoc', 'err', 'Este cliente não possui e-mail preenchido no cadastro.');
+      return;
+    }
+
+    const portalPrevisto = rascunhoAtivo.possuiCadastroPortal01
+      ? 'Portal 02 (com CPF e Senha)'
+      : 'Portal 01 (para Cadastro Inicial)';
+
+    abrirModalConfirmacao({
+      titulo: 'Confirmar Envio por E-mail',
+      mensagem: `Deseja converter o documento revisado em PDF, enviá-lo para o e-mail de <strong>${escaparTexto(rascunhoAtivo.nomeCliente)}</strong> e excluir o rascunho temporário do Drive?`,
+      resumoHtml: `
+        <strong>Documento:</strong> ${escaparTexto(rascunhoAtivo.nomeArquivo)}.pdf<br>
+        <strong>Destinatário:</strong> ${escaparTexto(rascunhoAtivo.emailCliente)}<br>
+        <strong>Direcionamento no E-mail:</strong> ${portalPrevisto}
+      `,
+      textoConfirmar: 'Sim, Enviar E-mail',
+      perigo: false,
+      aoConfirmar: function() {
+        executarDisparoEmailRascunho();
+      }
+    });
+  }
+
+  function executarDisparoEmailRascunho() {
+    const btnEnviar = document.getElementById('btnDispararEmailCliente');
+    const btnEditar = document.getElementById('btnAbrirRascunhoDocs');
+    const btnDescartar = document.getElementById('btnDescartarRascunho');
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    btnEnviar.disabled = true;
+    btnEditar.disabled = true;
+    btnDescartar.disabled = true;
+    mostrarStatus('statusEnvioEmailDoc', 'loading', 'Convertendo em PDF, disparando e-mail ao cliente e limpando rascunho temporário...');
+
+    const payloadEnvio = Object.assign({}, rascunhoAtivo, {
+      emailSolicitante: emailCtx
+    });
+
+    metatronChamarBackend("enviarDocumentoRevisadoPorEmail", { payload: payloadEnvio })
+      .withSuccessHandler(function(res) {
+        fecharModalConfirmacao();
+        if (!res || !res.sucesso) {
+          btnEnviar.disabled = false;
+          btnEditar.disabled = false;
+          btnDescartar.disabled = false;
+          mostrarStatus('statusEnvioEmailDoc', 'err', (res && res.erro) ? res.erro : 'Falha ao enviar o e-mail.');
+          return;
+        }
+
+        const nomeDocEnviado = rascunhoAtivo ? rascunhoAtivo.nomeArquivo : 'Documento';
+        rascunhoAtivo = null;
+
+        mostrarStatus('statusEnvioEmailDoc', 'ok', `
+          <div style="text-align: center; width: 100%;">
+            <div style="font-weight: 700; font-size: 0.98rem; margin-bottom: 4px;">
+              ✅ Documento enviado com sucesso para ${escaparTexto(res.emailDestino)}!
+            </div>
+            <div style="font-size: 0.85rem;">
+              Arquivo <strong>${escaparTexto(nomeDocEnviado)}.pdf</strong> encaminhado com instruções do <strong>${escaparTexto(res.portalEnviado)}</strong> (identidade ${escaparTexto(res.identidadeUsada)}). O rascunho temporário foi removido do Google Drive.
+            </div>
+          </div>
+        `);
+      })
+      .withFailureHandler(function(err) {
+        fecharModalConfirmacao();
+        btnEnviar.disabled = false;
+        btnEditar.disabled = false;
+        btnDescartar.disabled = false;
+        mostrarStatus('statusEnvioEmailDoc', 'err', 'Erro de comunicação com o servidor: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function descartarRascunhoAtual() {
+    if (!rascunhoAtivo || !rascunhoAtivo.docId) {
+      document.getElementById('painelRevisaoEnvioDoc').style.display = 'none';
+      return;
+    }
+
+    const idParaApagar = rascunhoAtivo.docId;
+    rascunhoAtivo = null;
+    document.getElementById('painelRevisaoEnvioDoc').style.display = 'none';
+    document.getElementById('statusContrato').style.display = 'none';
+    document.getElementById('statusDeclaracaoDireta').style.display = 'none';
+
+    metatronChamarBackend("descartarRascunhoTemporario", { docId: idParaApagar });
+  }
+</script>

@@ -1,0 +1,2727 @@
+<!-- ==============================================================
+     TELA 5: CONFIGURAÇÕES — ENDEREÇAMENTO, MODELOS, USUÁRIOS, E-MAILS & CODEX
+     (Layout & Identidade isolado no módulo 09_P_Layout.html)
+     ============================================================== -->
+<style>
+  .cfg-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cfg-card {
+    background: #ffffff;
+    border: 1px solid #d5d9e2;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+    color: #1f2937;
+  }
+
+  .cfg-cat-tabs {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .cfg-cat-tab {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 20px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .cfg-cat-tab:hover {
+    border-color: #b38b4d !important;
+    background: #fdf8ef !important;
+    color: #111827 !important;
+  }
+
+  .cfg-cat-tab.active {
+    background: #121418 !important;
+    border-color: #b38b4d !important;
+    color: #f3d28f !important;
+  }
+
+  .cfg-section-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #8a6428;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e5dcc8;
+  }
+
+  .cfg-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .cfg-grid-3 {
+    display: grid;
+    grid-template-columns: 1.15fr 1.35fr 1.35fr auto auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .cfg-portal-url-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .cfg-portal-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 36px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: #121418;
+    color: #f3d28f;
+    border: 1px solid #b38b4d;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .cfg-portal-url-wrap input {
+    margin: 0 !important;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cfg-btn-gerar-link {
+    background: #121418 !important;
+    color: #f3d28f !important;
+    border: 1px solid #b38b4d !important;
+    white-space: nowrap;
+  }
+
+  .cfg-btn-gerar-link:hover:not(:disabled) {
+    background: #8a6428 !important;
+    color: #ffffff !important;
+  }
+
+  .cfg-categoria-row {
+    display: grid;
+    grid-template-columns: 220px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .cfg-modelo-header,
+  .cfg-modelo-row {
+    display: grid;
+    grid-template-columns: 60px 1.25fr 1.4fr 1fr 0.95fr 1.1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .cfg-modelo-header {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .cfg-modelo-row {
+    margin-bottom: 10px;
+  }
+
+  .cfg-modelo-seq {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    border: 1.5px solid #cbd5e1;
+    color: #111827;
+    font-family: monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    user-select: none;
+  }
+
+  .cfg-codigo-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cfg-codigo-custom-input {
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .cfg-btn-mini {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 8px !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .cfg-btn-mini:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .cfg-btn-remove {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fca5a5 !important;
+  }
+
+  .cfg-btn-add {
+    background: #f8fafc !important;
+    color: #111827 !important;
+    border: 1.5px solid #cbd5e1 !important;
+  }
+
+  .cfg-manutencao-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+  }
+
+  .cfg-manutencao-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .cfg-manutencao-status-pill.ativa {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+
+  .cfg-manutencao-status-pill.normal {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .cfg-manutencao-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cfg-btn-manut-ativar {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 18px !important;
+    border-radius: 8px !important;
+    background: #16a34a !important;
+    color: #ffffff !important;
+    border: 1.5px solid #15803d !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .cfg-btn-manut-ativar:hover:not(:disabled) {
+    background: #15803d !important;
+    transform: translateY(-1px);
+  }
+
+  .cfg-btn-manut-ativar.ativo-selecionado {
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.28);
+  }
+
+  .cfg-btn-manut-desativar {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 18px !important;
+    border-radius: 8px !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #b91c1c !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .cfg-btn-manut-desativar:hover:not(:disabled) {
+    background: #b91c1c !important;
+    transform: translateY(-1px);
+  }
+
+  .cfg-btn-manut-desativar.ativo-selecionado {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
+  }
+
+  .cfg-users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .cfg-user-card {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    text-align: left !important;
+    background: #ffffff !important;
+    border: 1.5px solid #d1d5db !important;
+    border-radius: 10px !important;
+    padding: 14px 16px !important;
+    cursor: pointer;
+    color: #111827 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    transition: all 0.2s ease;
+  }
+
+  .cfg-user-card:hover {
+    border-color: #b38b4d !important;
+    background: #fffdf8 !important;
+  }
+
+  .cfg-user-card.selected {
+    border-color: #b38b4d !important;
+    background: #fcf7ec !important;
+    box-shadow: 0 0 0 2px rgba(179, 139, 77, 0.22);
+  }
+
+  .cfg-user-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .cfg-card-badge-ativo {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .cfg-card-badge-bloqueado {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .cfg-status-select.status-ativo {
+    background-color: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 700 !important;
+  }
+
+  .cfg-status-select.status-bloqueado {
+    background-color: #fef2f2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 700 !important;
+  }
+
+  .cfg-cep-status {
+    font-size: 0.78rem;
+    margin-top: 4px;
+    min-height: 16px;
+    font-weight: 600;
+  }
+
+  .cfg-email-alerta-box {
+    background: #fcf9f2;
+    border: 1px solid #e5dcc8;
+    border-left: 4px solid #b38b4d;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 12px;
+  }
+
+  .cfg-email-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .cfg-email-checkbox-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+
+  .cfg-email-check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #1f2937;
+    cursor: pointer;
+  }
+
+  .cfg-email-check-item input[type="checkbox"] {
+    width: auto !important;
+    margin: 0;
+    accent-color: #8a6428;
+    cursor: pointer;
+  }
+
+  .codex-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0 12px;
+  }
+
+  .codex-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: #fdf8ef;
+    color: #8a6428;
+    border: 1px solid #e5d2a7;
+  }
+
+  .codex-motor-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .codex-motor-item.disponivel {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    color: #14532d;
+  }
+
+  .codex-motor-item.descontinuado {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    color: #7f1d1d;
+  }
+
+  .codex-motor-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .codex-motor-left input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .codex-tag-status {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .codex-tag-status.ok {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+  }
+
+  .codex-tag-status.err {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+  }
+
+  .codex-prioridade-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    margin-bottom: 8px;
+  }
+
+  .codex-prioridade-ordem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #121418;
+    color: #f3d28f;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .codex-teste-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 980px) {
+    .cfg-grid-2,
+    .cfg-categoria-row,
+    .cfg-grid-3,
+    .cfg-modelo-header,
+    .cfg-modelo-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div id="view-configuracoes" class="view-section">
+  <div class="cfg-wrap">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 class="cinzel" style="margin: 0; font-size: 1.8rem; color: #8a6428;">Configurações</h2>
+        <p style="margin: 4px 0 0; color: #4b5563; font-size: 0.9rem;">
+          Selecione uma opção abaixo para abrir e carregar apenas o que você deseja gerenciar
+        </p>
+      </div>
+      <div id="cfgAcoesContexto" style="display: none; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btnRecarregarCfg" class="btn-modal-cancel cfg-btn-mini" onclick="recarregarCategoriaConfiguracoes()">Recarregar</button>
+        <button type="button" id="btnSalvarCfgTopo" class="btn-success cfg-btn-mini" onclick="salvarOpcaoAtivaConfiguracoes()">Salvar</button>
+      </div>
+    </div>
+
+    <div class="cfg-cat-tabs">
+      <button type="button" id="btnCatEnderecamento" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('enderecamento')">
+        Endereçamento de Pastas
+      </button>
+      <button type="button" id="btnCatModelos" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('modelos')">
+        Modelos de Documentos
+      </button>
+      <button type="button" id="btnCatUsuarios" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('usuarios')">
+        Usuários & Permissões
+      </button>
+      <button type="button" id="btnCatEmails" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('emails')">
+        E-mails
+      </button>
+      <button type="button" id="btnCatCodex" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('codex')">
+        Codex
+      </button>
+      <button type="button" id="btnCatLayout" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('layout')">
+        Layout & Identidade
+      </button>
+    </div>
+
+    <div id="statusConfiguracoesEnderecamento" class="status"></div>
+
+    <!-- OPÇÃO 1: ENDEREÇAMENTO DE PASTAS -->
+    <div id="cfgSecaoEnderecamento" class="cfg-card" style="display: none;">
+      <h3 class="cfg-section-title">Endereçamento de Pastas</h3>
+
+      <div class="cfg-grid-2">
+        <div>
+          <label for="cfgPastaRascunhos">Pasta Temporária de Rascunhos (Link ou ID do Drive)</label>
+          <input type="text" id="cfgPastaRascunhos" placeholder="Cole aqui o link ou ID da pasta de rascunhos">
+        </div>
+        <div>
+          <label for="cfgPastaOutros">Pasta Padrão / Outros (Link ou ID do Drive)</label>
+          <input type="text" id="cfgPastaOutros" placeholder="Cole aqui o link ou ID da pasta Outros">
+        </div>
+      </div>
+
+      <div class="cfg-grid-2" style="margin-top: 14px;">
+        <div>
+          <label for="cfgPastaTranscricaoAudio">Pasta de Transcrição de Áudio (Link ou ID do Drive)</label>
+          <input type="text" id="cfgPastaTranscricaoAudio" placeholder="Cole aqui o link ou ID da pasta de transcrição de áudio">
+        </div>
+        <div></div>
+      </div>
+
+      <h3 class="cfg-section-title" style="margin-top: 22px;">Pastas por Categoria / Área</h3>
+      <div id="cfgListaCategorias"></div>
+      <div style="margin-top: 8px;">
+        <button type="button" class="cfg-btn-mini cfg-btn-add" onclick="adicionarLinhaCategoriaCfg('', '')">+ Adicionar Categoria / Pasta</button>
+      </div>
+
+      <h3 class="cfg-section-title" style="margin-top: 22px;">Links por Perfil</h3>
+      <div id="cfgListaPortais"></div>
+      <div style="margin-top: 8px;">
+        <button type="button" class="cfg-btn-mini cfg-btn-add" onclick="adicionarLinhaPortalCfg('', '', '')">+ Adicionar Perfil de Links</button>
+      </div>
+
+      <div id="cfgBlocoManutencaoAdmin" style="display: none; margin-top: 24px;">
+        <h3 class="cfg-section-title">Manutenção do METATRON (Exclusivo ADM)</h3>
+        <div class="cfg-manutencao-box">
+          <div>
+            <div id="cfgManutencaoBadge" class="cfg-manutencao-status-pill normal">Operação Normal</div>
+            <div style="font-size: 0.92rem; font-weight: 700; color: #111827;">
+              Manutenção do Sistema
+            </div>
+            <div style="font-size: 0.82rem; color: #4b5563; margin-top: 2px;">
+              Quando ativada, usuários abaixo de ADM veem a tela de manutenção e não conseguem acessar. Usuários ADM continuam acessando normalmente.
+            </div>
+          </div>
+          <div class="cfg-manutencao-btns">
+            <button type="button" id="btnManutencaoAtivar" class="cfg-btn-manut-ativar" onclick="alternarManutencaoMetatronCfg_(true)">
+              Ativar
+            </button>
+            <button type="button" id="btnManutencaoDesativar" class="cfg-btn-manut-desativar ativo-selecionado" onclick="alternarManutencaoMetatronCfg_(false)">
+              Desativar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px; text-align: right;">
+        <button type="button" class="btn-success cfg-btn-mini" onclick="salvarConfiguracoesEnderecamento()">Salvar Endereçamentos no Firestore</button>
+      </div>
+    </div>
+
+    <!-- OPÇÃO 2: MODELOS DE DOCUMENTOS -->
+    <div id="cfgSecaoModelos" class="cfg-card" style="display: none;">
+      <h3 class="cfg-section-title">Modelos de Documentos (Google Docs)</h3>
+      <p style="margin: 0 0 14px; color: #4b5563; font-size: 0.86rem;">
+        Numeração sequencial não editável (001, 002...). Ao salvar, os modelos agrupam por Perfil / Timbrado e renumeram automaticamente.
+      </p>
+
+      <div class="cfg-modelo-header">
+        <div>Nº</div>
+        <div>Nome do Modelo</div>
+        <div>Link ou ID do Google Docs</div>
+        <div>Perfil / Timbrado</div>
+        <div>Tipo de Documento</div>
+        <div>Código</div>
+        <div>Ação</div>
+      </div>
+
+      <div id="cfgListaModelos"></div>
+
+      <div style="margin-top: 10px;">
+        <button type="button" class="cfg-btn-mini cfg-btn-add" onclick="adicionarNovoModeloCfg()">+ Adicionar Modelo de Documento</button>
+      </div>
+
+      <div style="margin-top: 22px; text-align: right;">
+        <button type="button" class="btn-success cfg-btn-mini" onclick="salvarModelosDocumentosCfg()">Salvar Modelos no Firestore</button>
+      </div>
+    </div>
+
+    <!-- OPÇÃO 3: USUÁRIOS & PERMISSÕES (EXCLUSIVO ADMIN) -->
+    <div id="cfgSecaoUsuarios" class="cfg-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+        <div>
+          <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">Usuários & Permissões</h3>
+          <span id="cfgContadorUsuarios" style="font-size: 0.82rem; color: #4b5563;">Clique em carregar para consultar os usuários</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-primary cfg-btn-mini" onclick="novoUsuarioCfg()">+ Novo Usuário</button>
+          <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="carregarUsuariosCfg()">Carregar / Atualizar</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <input type="text" id="cfgBuscaUsuario" placeholder="Pesquisar usuário por nome ou CPF..." oninput="renderizarListaUsuariosCfg()">
+      </div>
+
+      <div id="cfgListaUsuarios" class="cfg-users-grid"></div>
+
+      <div id="cfgFormUsuarioBox" style="display: none; margin-top: 22px; padding-top: 18px; border-top: 1px solid #e5e7eb;">
+        <h4 id="cfgTituloFormUsuario" class="cinzel" style="margin: 0 0 14px; font-size: 1.08rem; color: #8a6428;">Novo Usuário</h4>
+        <input type="hidden" id="cfgUserId">
+
+        <h4 class="cfg-section-title">Dados Cadastrais e Acesso</h4>
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserNomeCompleto">Nome Completo</label>
+            <input type="text" id="cfgUserNomeCompleto" placeholder="Ex: Alisson de Araújo Oliveira">
+          </div>
+          <div>
+            <label for="cfgUserIdentidade">Identidade (Nome Curto)</label>
+            <input type="text" id="cfgUserIdentidade" placeholder="Ex: Alisson de Araújo Oliveira">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserGenero">Gênero / Tratamento</label>
+            <select id="cfgUserGenero" class="form-select">
+              <option value="MASCULINO">Masculino (Dr.)</option>
+              <option value="FEMININO">Feminino (Dra.)</option>
+              <option value="NEUTRO">Neutro / Prefere não informar</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgUserEmailLogin">E-mail</label>
+            <input type="email" id="cfgUserEmailLogin" placeholder="advogado@oas.com">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserSenha">Senha de Acesso</label>
+            <input type="password" id="cfgUserSenha" autocomplete="new-password" placeholder="••••••••">
+          </div>
+          <div>
+            <label for="cfgUserNivel">Nível de Acesso</label>
+            <select id="cfgUserNivel" class="form-select">
+              <option value="ADM">Administrador</option>
+              <option value="SOCIO">Sócio</option>
+              <option value="ASSOCIADO">Associado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserStatus">Status de Acesso</label>
+            <select id="cfgUserStatus" class="form-select cfg-status-select status-ativo" onchange="atualizarEstiloStatusUsuarioCfg_()">
+              <option value="Ativo">Ativo</option>
+              <option value="Bloqueado">Bloqueado</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgUserCpf">CPF</label>
+            <input type="text" id="cfgUserCpf" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfCfg_(this)">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserOab">Número da OAB</label>
+            <input type="text" id="cfgUserOab" placeholder="Ex: 123.456/SP">
+          </div>
+          <div>
+            <label for="cfgUserTelefone">Número de Telefone / WhatsApp</label>
+            <input type="text" id="cfgUserTelefone" placeholder="(11) 9 0000-0000">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserPix">Chave PIX</label>
+            <input type="text" id="cfgUserPix" placeholder="CPF, e-mail, telefone ou chave aleatória">
+          </div>
+          <div></div>
+        </div>
+
+        <h4 class="cfg-section-title" style="margin-top: 20px;">Endereço Cadastrado</h4>
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserCep">CEP (Busca Automática)</label>
+            <input type="text" id="cfgUserCep" maxlength="9" placeholder="00000-000" oninput="aplicarMascaraCepCfg_(this)" onblur="buscarCepUsuarioCfg_()">
+            <div id="cfgUserCepStatus" class="cfg-cep-status"></div>
+          </div>
+          <div>
+            <label for="cfgUserLogradouro">Logradouro</label>
+            <input type="text" id="cfgUserLogradouro" placeholder="Rua, Avenida...">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserNumero">Número</label>
+            <input type="text" id="cfgUserNumero" placeholder="Nº">
+          </div>
+          <div>
+            <label for="cfgUserComplemento">Complemento</label>
+            <input type="text" id="cfgUserComplemento" placeholder="Sala, Conjunto, Bloco...">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserBairro">Bairro</label>
+            <input type="text" id="cfgUserBairro" placeholder="Bairro">
+          </div>
+          <div>
+            <label for="cfgUserCidade">Cidade</label>
+            <input type="text" id="cfgUserCidade" placeholder="Cidade">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserUf">UF</label>
+            <input type="text" id="cfgUserUf" maxlength="2" placeholder="SP" style="text-transform: uppercase;">
+          </div>
+          <div></div>
+        </div>
+
+        <h4 class="cfg-section-title" style="margin-top: 20px;">Mídias Sociais e Contato</h4>
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserInstagram">Instagram</label>
+            <input type="text" id="cfgUserInstagram" placeholder="https://instagram.com/seu_perfil ou @perfil">
+          </div>
+          <div>
+            <label for="cfgUserLinkedin">LinkedIn</label>
+            <input type="text" id="cfgUserLinkedin" placeholder="https://linkedin.com/in/seu_perfil">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserFacebook">Facebook</label>
+            <input type="text" id="cfgUserFacebook" placeholder="https://facebook.com/seu_perfil">
+          </div>
+          <div>
+            <label for="cfgUserYoutube">YouTube</label>
+            <input type="text" id="cfgUserYoutube" placeholder="https://youtube.com/@seu_canal">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserX">X (Twitter)</label>
+            <input type="text" id="cfgUserX" placeholder="https://x.com/seu_perfil ou @perfil">
+          </div>
+          <div>
+            <label for="cfgUserTiktok">TikTok</label>
+            <input type="text" id="cfgUserTiktok" placeholder="https://tiktok.com/@seu_perfil">
+          </div>
+        </div>
+
+        <div class="cfg-grid-2">
+          <div>
+            <label for="cfgUserSite">Site</label>
+            <input type="text" id="cfgUserSite" placeholder="https://seusite.com.br">
+          </div>
+          <div>
+            <label for="cfgUserEmailMidia">E-mail de Contato</label>
+            <input type="email" id="cfgUserEmailMidia" placeholder="contato@escritorio.com">
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="fecharFormUsuarioCfg()">Fechar</button>
+          <button type="button" class="btn-success cfg-btn-mini" onclick="salvarUsuarioCfg()">Salvar Usuário no Firestore</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPÇÃO 4: E-MAILS (EXCLUSIVO ADMIN) -->
+    <div id="cfgSecaoEmails" class="cfg-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div>
+          <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">E-mails & Alertas</h3>
+          <span style="font-size: 0.82rem; color: #4b5563;">
+            Configure o e-mail principal do escritório, destinatários internos e lembretes do Portal 02
+          </span>
+        </div>
+        <button type="button" class="btn-modal-cancel cfg-btn-mini" onclick="carregarEmailsCfg()">Carregar / Atualizar</button>
+      </div>
+
+      <h4 class="cfg-section-title">1. E-mail Principal de Disparo</h4>
+      <div class="cfg-grid-2">
+        <div>
+          <label for="cfgEmailPrincipal">E-mail Principal do Escritório (Portal 01, Portal 02 e Metatron)</label>
+          <input type="email" id="cfgEmailPrincipal" placeholder="escritorio.oas@gmail.com">
+        </div>
+        <div>
+          <label for="cfgEmailNomeRemetente">Nome de Exibição do Escritório</label>
+          <input type="text" id="cfgEmailNomeRemetente" placeholder="Ex: OAS — Advocacia & Consultoria">
+        </div>
+      </div>
+
+      <h4 class="cfg-section-title" style="margin-top: 22px;">2. Destinatários Internos (Sócios / Advogados)</h4>
+      <div class="cfg-grid-2">
+        <div>
+          <label for="cfgEmailModoDestinatarios">Quem deve receber os avisos internos?</label>
+          <select id="cfgEmailModoDestinatarios" class="form-select" onchange="atualizarVisibilidadeDestinatariosEmailCfg_()">
+            <option value="TODOS">Todos os sócios / advogados ativos</option>
+            <option value="ALGUNS">Apenas alguns sócios / advogados</option>
+            <option value="UNICO">Apenas um sócio / advogado específico</option>
+          </select>
+        </div>
+        <div id="cfgEmailUnicoBox" style="display: none;">
+          <label for="cfgEmailSocioUnico">Sócio / Advogado Selecionado</label>
+          <select id="cfgEmailSocioUnico" class="form-select"></select>
+        </div>
+      </div>
+
+      <div id="cfgEmailAlgunsBox" style="display: none;">
+        <label>Selecione os Sócios / Advogados</label>
+        <div id="cfgEmailListaSociosCheckbox" class="cfg-email-checkbox-list"></div>
+      </div>
+
+      <h4 class="cfg-section-title" style="margin-top: 22px;">3. Alerta Automático de Pendência — Portal 02</h4>
+      <div class="cfg-email-alerta-box">
+        <div class="cfg-email-toggle-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.92rem; color: #111827;">
+              Lembrete de Documentação Pendente no Portal 02
+            </div>
+            <div style="font-size: 0.82rem; color: #4b5563; margin-top: 2px;">
+              Envia e-mail ao cliente que já concluiu o Portal 01 mas ainda não enviou os documentos no Portal 02 para dar andamento ao processo.
+            </div>
+          </div>
+          <label class="cfg-email-check-item" style="font-weight: 700; color: #8a6428;">
+            <input type="checkbox" id="cfgEmailAlertaAtivo" onchange="atualizarEstadoAlertaPortal02Cfg_()">
+            <span>Ativar alerta automático</span>
+          </label>
+        </div>
+
+        <div class="cfg-grid-2" id="cfgEmailAlertaConfigCampos">
+          <div>
+            <label for="cfgEmailIntervaloDias">Enviar lembrete a cada quantos dias?</label>
+            <input type="number" id="cfgEmailIntervaloDias" min="1" max="90" step="1" value="3" placeholder="Ex: 1, 2, 3, 10">
+          </div>
+          <div>
+            <label for="cfgEmailAssuntoAlerta">Assunto do E-mail de Cobrança / Lembrete</label>
+            <input type="text" id="cfgEmailAssuntoAlerta" placeholder="Ex: Lembrete: Envio de documentos pendentes no Portal 02">
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px; text-align: right;">
+        <button type="button" class="btn-success cfg-btn-mini" onclick="salvarEmailsCfg()">Salvar Configurações de E-mails</button>
+      </div>
+    </div>
+
+    <!-- OPÇÃO CODEX (EXCLUSIVO ADMINISTRADOR) -->
+    <div id="cfgSecaoCodex" class="cfg-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">Codex — Motores Gemini & Prioridade</h3>
+        <span id="codexTimerBadge" class="codex-timer-pill" style="display: none;">⏱ 00.0s</span>
+      </div>
+
+      <div class="cfg-grid-2" style="margin-top: 14px;">
+        <div>
+          <label for="codexApiKeyInput">Chave da API do Gemini</label>
+          <input type="password" id="codexApiKeyInput" autocomplete="new-password" placeholder="Cole aqui a chave da API do Gemini">
+          <div id="codexChaveStatusHint" style="font-size: 0.76rem; color: #4b5563; margin-top: 4px;"></div>
+        </div>
+        <div>
+          <label for="codexTetoSegundosInput">Teto de Lentidão por Motor (segundos)</label>
+          <input type="number" id="codexTetoSegundosInput" min="2" max="120" step="1" value="12">
+        </div>
+      </div>
+
+      <div class="codex-toolbar">
+        <span style="font-size: 0.84rem; color: #4b5563;">
+          <strong>Verde:</strong> disponível hoje na API  |  <strong>Vermelho:</strong> descontinuado / indisponível
+        </span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btnCodexProcurar" class="cfg-btn-mini cfg-btn-add" onclick="procurarMotoresCodex()">
+            ↻ Procurar / Atualizar Motores
+          </button>
+          <button type="button" id="btnCodexTestar" class="btn-primary cfg-btn-mini" onclick="testarMotoresCodex()">
+            ▶ Testar Motores
+          </button>
+          <button type="button" id="btnCodexEncerrarTeste" class="cfg-btn-mini cfg-btn-remove" style="display: none;" onclick="encerrarTesteMotoresCodex()">
+            ■ Encerrar Teste
+          </button>
+        </div>
+      </div>
+
+      <h4 class="cfg-section-title" style="margin-top: 14px;">Motores Encontrados (Do Mais Simples / Flash ao Mais Complexo)</h4>
+      <div id="codexListaCatalogo"></div>
+
+      <h4 class="cfg-section-title" style="margin-top: 18px;">Ordem de Prioridade Selecionada para o Breve Relato</h4>
+      <div id="codexListaPrioridade"></div>
+
+      <div id="codexResultadoTeste" class="codex-teste-box" style="display: none;"></div>
+
+      <div style="margin-top: 20px; text-align: right;">
+        <button type="button" class="btn-success cfg-btn-mini" onclick="salvarConfiguracaoCodex()">
+          Salvar Configuração Codex
+        </button>
+      </div>
+    </div>
+
+    <!-- OPÇÃO 5: ALVO DO MÓDULO 09_P_Layout.html -->
+    <div id="cfgSecaoLayout" style="display: none;"></div>
+  </div>
+</div>
+
+<script>
+  const CFG_CODIGOS_PADRAO_A001_A100_ = (function() {
+    const lista = [];
+    for (let i = 1; i <= 100; i++) {
+      const n = String(i);
+      const cod = 'A' + (n.length >= 3 ? n : ('000' + n).slice(-3));
+      lista.push(cod);
+    }
+    return lista;
+  })();
+
+  const CFG_OPCAO_OUTRO_CODIGO_ = '__OUTRO_CODIGO__';
+  const CFG_URL_BASE_PORTAIS_PADRAO_ = 'https://cadastro-clientes-de88e.web.app/';
+
+  let cfgCategoriaAtiva = '';
+  let cfgPerfisDisponiveis = ['OAS'];
+  let cfgCodigosExtrasSalvos = [];
+  let cfgUsuariosCache = [];
+  let cfgUsuarioSelecionadoId = '';
+  let cfgEmailsSociosSelecionados = [];
+  let cfgLinksPortaisCache = {};
+
+  let codexCatalogoMotores = [];
+  let codexPrioridadeSelecionada = [];
+  let codexTimerInterval = null;
+  let codexTimerInicio = 0;
+  let codexTesteEmAndamento = false;
+  let codexTesteCancelado = false;
+  let codexResultadosTesteAtuais = [];
+
+  function cfgEhAdmin_() {
+    return Boolean(usuarioEhAdmin) || String(nivelUsuarioLogado || '').toUpperCase() === 'ADM';
+  }
+
+  function cfgEhSocio_() {
+    return !cfgEhAdmin_() && String(nivelUsuarioLogado || '').toUpperCase() === 'SOCIO';
+  }
+
+  function cfgPodeAcessarCategoria_(cat) {
+    if (cfgEhAdmin_()) return true;
+    if (cfgEhSocio_()) return cat === 'layout';
+    return false;
+  }
+
+  function atualizarVisualManutencaoMetatronCfg_(ativa) {
+    const isAtiva = Boolean(ativa);
+    if (typeof manutencaoMetatronAtiva !== 'undefined') {
+      manutencaoMetatronAtiva = isAtiva;
+    }
+
+    const bloco = document.getElementById('cfgBlocoManutencaoAdmin');
+    if (bloco) {
+      bloco.style.display = cfgEhAdmin_() ? 'block' : 'none';
+    }
+
+    const badge = document.getElementById('cfgManutencaoBadge');
+    if (badge) {
+      badge.className = 'cfg-manutencao-status-pill ' + (isAtiva ? 'ativa' : 'normal');
+      badge.innerText = isAtiva ? 'Em Manutenção (Bloqueado p/ < ADM)' : 'Operação Normal';
+    }
+
+    const btnAtivar = document.getElementById('btnManutencaoAtivar');
+    const btnDesativar = document.getElementById('btnManutencaoDesativar');
+    if (btnAtivar) {
+      btnAtivar.classList.toggle('ativo-selecionado', isAtiva);
+    }
+    if (btnDesativar) {
+      btnDesativar.classList.toggle('ativo-selecionado', !isAtiva);
+    }
+  }
+
+  function alternarManutencaoMetatronCfg_(ativo) {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao nível ADM.');
+      return;
+    }
+
+    const novoEstado = Boolean(ativo);
+    const btnAtivar = document.getElementById('btnManutencaoAtivar');
+    const btnDesativar = document.getElementById('btnManutencaoDesativar');
+    if (btnAtivar) btnAtivar.disabled = true;
+    if (btnDesativar) btnDesativar.disabled = true;
+
+    mostrarStatus(
+      'statusConfiguracoesEnderecamento',
+      'loading',
+      novoEstado ? 'Ativando modo de manutenção do METATRON...' : 'Desativando modo de manutenção do METATRON...'
+    );
+
+    const ctx = typeof obterContextoUsuarioCodex_ === 'function'
+      ? obterContextoUsuarioCodex_()
+      : { email: emailUsuarioLogado, nivelAcesso: nivelUsuarioLogado, isAdmin: usuarioEhAdmin };
+
+    metatronChamarBackend("alterarManutencaoMetatron", {
+      ativo: novoEstado,
+      usuarioContexto: ctx
+    })
+      .withSuccessHandler(function(res) {
+        if (btnAtivar) btnAtivar.disabled = false;
+        if (btnDesativar) btnDesativar.disabled = false;
+
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao alterar manutenção.');
+          return;
+        }
+
+        atualizarVisualManutencaoMetatronCfg_(Boolean(res.manutencaoAtiva));
+        mostrarStatus(
+          'statusConfiguracoesEnderecamento',
+          'ok',
+          res.manutencaoAtiva
+            ? 'Manutenção ATIVADA: usuários abaixo de ADM verão a tela de manutenção ao tentar acessar.'
+            : 'Manutenção DESATIVADA: acesso liberado normalmente para todos os usuários ativos.'
+        );
+      })
+      .withFailureHandler(function(err) {
+        if (btnAtivar) btnAtivar.disabled = false;
+        if (btnDesativar) btnDesativar.disabled = false;
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao alterar manutenção: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function prepararTelaConfiguracoes() {
+    cfgCategoriaAtiva = '';
+
+    const isAdmin = cfgEhAdmin_();
+    const isSocio = cfgEhSocio_();
+    const displayAdmin = isAdmin ? 'inline-block' : 'none';
+    const displayLayout = (isAdmin || isSocio) ? 'inline-block' : 'none';
+
+    const btnEnd = document.getElementById('btnCatEnderecamento');
+    const btnMod = document.getElementById('btnCatModelos');
+    const btnUsr = document.getElementById('btnCatUsuarios');
+    const btnEmails = document.getElementById('btnCatEmails');
+    const btnCodex = document.getElementById('btnCatCodex');
+    const btnLay = document.getElementById('btnCatLayout');
+
+    if (btnEnd) btnEnd.style.display = displayAdmin;
+    if (btnMod) btnMod.style.display = displayAdmin;
+    if (btnUsr) btnUsr.style.display = displayAdmin;
+    if (btnEmails) btnEmails.style.display = displayAdmin;
+    if (btnCodex) btnCodex.style.display = displayAdmin;
+    if (btnLay) btnLay.style.display = displayLayout;
+
+    ['btnCatEnderecamento', 'btnCatModelos', 'btnCatUsuarios', 'btnCatEmails', 'btnCatCodex', 'btnCatLayout'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+
+    ['cfgSecaoEnderecamento', 'cfgSecaoModelos', 'cfgSecaoUsuarios', 'cfgSecaoEmails', 'cfgSecaoCodex', 'cfgSecaoLayout'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+
+    const acoesTopo = document.getElementById('cfgAcoesContexto');
+    if (acoesTopo) acoesTopo.style.display = 'none';
+
+    const st = document.getElementById('statusConfiguracoesEnderecamento');
+    if (st) st.style.display = 'none';
+
+    if (typeof layout09Resetar === 'function') {
+      layout09Resetar();
+    }
+  }
+
+  function formatarNumeroModelo3Digitos_(num) {
+    const n = parseInt(num, 10);
+    const val = (!isNaN(n) && n > 0) ? n : 1;
+    const s = String(val);
+    return s.length >= 3 ? s : ('000' + s).slice(-3);
+  }
+
+  function renumerarListaModelosCfg_() {
+    const rows = document.querySelectorAll('#cfgListaModelos .cfg-modelo-row');
+    rows.forEach(function(row, idx) {
+      const cod = formatarNumeroModelo3Digitos_(idx + 1);
+      const seqEl = row.querySelector('.cfg-modelo-seq');
+      if (seqEl) {
+        seqEl.setAttribute('data-seq', cod);
+        seqEl.innerText = cod;
+      }
+    });
+  }
+
+  function atualizarPerfisCadastradosCfg_(callback) {
+    metatronChamarBackend("listarModelosDocumentosFirestore", {})
+      .withSuccessHandler(function(res) {
+        if (res && res.sucesso) {
+          if (Array.isArray(res.perfisCadastrados) && res.perfisCadastrados.length) {
+            cfgPerfisDisponiveis = res.perfisCadastrados;
+          }
+          if (Array.isArray(res.codigosExtras)) {
+            cfgCodigosExtrasSalvos = res.codigosExtras;
+          }
+        }
+        if (typeof callback === 'function') callback();
+      })
+      .withFailureHandler(function() {
+        if (typeof callback === 'function') callback();
+      });
+  }
+
+  function montarSelectPerfilGenericoHtml_(classeCss) {
+    const opcoes = cfgPerfisDisponiveis.slice();
+    return '<select class="form-select ' + classeCss + '" style="margin:0;padding:10px 12px;">' +
+      opcoes.map(function(perfil) {
+        return '<option value="' + escaparTexto(perfil) + '">' + escaparTexto(perfil) + '</option>';
+      }).join('') +
+      '</select>';
+  }
+
+  function aplicarValorPerfilNaLinhaCfg_(selectEl, valorSelecionado) {
+    if (!selectEl) return;
+    const valorLimpo = String(valorSelecionado || '').trim();
+    if (!valorLimpo) {
+      if (selectEl.options.length > 0) selectEl.selectedIndex = 0;
+      return;
+    }
+    const existe = Array.prototype.some.call(selectEl.options, function(opt) {
+      return String(opt.value || '').toLowerCase() === valorLimpo.toLowerCase();
+    });
+    if (!existe) {
+      const optExtra = document.createElement('option');
+      optExtra.value = valorLimpo;
+      optExtra.text = valorLimpo;
+      selectEl.appendChild(optExtra);
+    }
+    Array.prototype.forEach.call(selectEl.options, function(opt) {
+      if (String(opt.value || '').toLowerCase() === valorLimpo.toLowerCase()) {
+        selectEl.value = opt.value;
+      }
+    });
+  }
+
+  function obterListaCompletaCodigosModelo_() {
+    const vistos = {};
+    const lista = CFG_CODIGOS_PADRAO_A001_A100_.slice();
+    lista.forEach(function(c) {
+      vistos[c.toUpperCase()] = true;
+    });
+
+    cfgCodigosExtrasSalvos.forEach(function(c) {
+      const limpo = String(c || '').trim().toUpperCase();
+      if (limpo && !vistos[limpo]) {
+        vistos[limpo] = true;
+        lista.push(limpo);
+      }
+    });
+
+    return lista;
+  }
+
+  function montarCampoCodigoModeloHtml_() {
+    const codigosLista = obterListaCompletaCodigosModelo_();
+
+    let optionsHtml = '<option value="' + CFG_OPCAO_OUTRO_CODIGO_ + '">Outro / Digitar código...</option>';
+    optionsHtml += codigosLista.map(function(cod) {
+      return '<option value="' + escaparTexto(cod) + '">' + escaparTexto(cod) + '</option>';
+    }).join('');
+
+    return '<div class="cfg-codigo-box">' +
+      '<select class="form-select cfg-mod-codigo-select" style="margin:0;padding:10px 12px;" onchange="aoMudarCodigoModeloCfg_(this)">' +
+        optionsHtml +
+      '</select>' +
+      '<input type="text" class="cfg-mod-codigo-custom cfg-codigo-custom-input" placeholder="Digite o código (Ex: B001)" style="display:none;">' +
+    '</div>';
+  }
+
+  function aplicarValorCodigoNaLinhaCfg_(row, codigoAtual) {
+    if (!row) return;
+    const selCod = row.querySelector('.cfg-mod-codigo-select');
+    const inpCod = row.querySelector('.cfg-mod-codigo-custom');
+    if (!selCod) return;
+
+    const codLimpo = String(codigoAtual || '').trim().toUpperCase();
+    const codigosLista = obterListaCompletaCodigosModelo_();
+    const matchOpcao = codigosLista.find(function(c) {
+      return String(c || '').toUpperCase() === codLimpo;
+    });
+
+    if (!codLimpo) {
+      selCod.value = 'A001';
+      if (inpCod) {
+        inpCod.style.display = 'none';
+        inpCod.value = '';
+      }
+      return;
+    }
+
+    if (matchOpcao) {
+      selCod.value = matchOpcao;
+      if (inpCod) {
+        inpCod.style.display = 'none';
+        inpCod.value = '';
+      }
+    } else {
+      selCod.value = CFG_OPCAO_OUTRO_CODIGO_;
+      if (inpCod) {
+        inpCod.style.display = 'block';
+        inpCod.value = codLimpo;
+      }
+    }
+  }
+
+  function aoMudarCodigoModeloCfg_(selectEl) {
+    const box = selectEl && selectEl.parentElement;
+    if (!box) return;
+    const inputCustom = box.querySelector('.cfg-mod-codigo-custom');
+    if (!inputCustom) return;
+
+    if (selectEl.value === CFG_OPCAO_OUTRO_CODIGO_) {
+      inputCustom.style.display = 'block';
+      inputCustom.focus();
+    } else {
+      inputCustom.style.display = 'none';
+      inputCustom.value = '';
+    }
+  }
+
+  function montarSelectTipoModeloHtml_() {
+    return '<select class="form-select cfg-mod-cat" style="margin:0;padding:10px 12px;">' +
+      '<option value="PROCURACAO">Procuração</option>' +
+      '<option value="DECLARACAO">Declaração</option>' +
+      '<option value="CONTRATO">Contrato</option>' +
+      '<option value="GUIA">Guia</option>' +
+    '</select>';
+  }
+
+  function aplicarValorTipoNaLinhaCfg_(selectEl, categoriaAtual) {
+    if (!selectEl) return;
+    const catUpper = String(categoriaAtual || 'PROCURACAO')
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    if (catUpper === 'GUIA' || catUpper.indexOf('GUIA') !== -1) {
+      selectEl.value = 'GUIA';
+    } else if (catUpper.indexOf('DECLARACAO') !== -1) {
+      selectEl.value = 'DECLARACAO';
+    } else if (catUpper.indexOf('CONTRATO') !== -1) {
+      selectEl.value = 'CONTRATO';
+    } else {
+      selectEl.value = 'PROCURACAO';
+    }
+  }
+
+  function selecionarCategoriaConfiguracoes(cat) {
+    if (!cfgPodeAcessarCategoria_(cat)) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito para o seu nível de permissão.');
+      return;
+    }
+
+    cfgCategoriaAtiva = cat;
+    const st = document.getElementById('statusConfiguracoesEnderecamento');
+    if (st) st.style.display = 'none';
+
+    document.getElementById('btnCatEnderecamento').classList.toggle('active', cat === 'enderecamento');
+    document.getElementById('btnCatModelos').classList.toggle('active', cat === 'modelos');
+    const btnUsr = document.getElementById('btnCatUsuarios');
+    const btnEmails = document.getElementById('btnCatEmails');
+    const btnCodex = document.getElementById('btnCatCodex');
+    const btnLay = document.getElementById('btnCatLayout');
+    if (btnUsr) btnUsr.classList.toggle('active', cat === 'usuarios');
+    if (btnEmails) btnEmails.classList.toggle('active', cat === 'emails');
+    if (btnCodex) btnCodex.classList.toggle('active', cat === 'codex');
+    if (btnLay) btnLay.classList.toggle('active', cat === 'layout');
+
+    document.getElementById('cfgSecaoEnderecamento').style.display = cat === 'enderecamento' ? 'block' : 'none';
+    document.getElementById('cfgSecaoModelos').style.display = cat === 'modelos' ? 'block' : 'none';
+    document.getElementById('cfgSecaoUsuarios').style.display = cat === 'usuarios' ? 'block' : 'none';
+    document.getElementById('cfgSecaoEmails').style.display = cat === 'emails' ? 'block' : 'none';
+    document.getElementById('cfgSecaoCodex').style.display = cat === 'codex' ? 'block' : 'none';
+    document.getElementById('cfgSecaoLayout').style.display = cat === 'layout' ? 'block' : 'none';
+
+    const acoesTopo = document.getElementById('cfgAcoesContexto');
+    const btnTopo = document.getElementById('btnSalvarCfgTopo');
+    if (acoesTopo) acoesTopo.style.display = 'flex';
+
+    if (btnTopo) {
+      if (cat === 'modelos') {
+        btnTopo.innerText = 'Salvar Modelos';
+      } else if (cat === 'usuarios') {
+        btnTopo.innerText = 'Salvar Usuário';
+      } else if (cat === 'emails') {
+        btnTopo.innerText = 'Salvar E-mails';
+      } else if (cat === 'codex') {
+        btnTopo.innerText = 'Salvar Codex';
+      } else if (cat === 'layout') {
+        btnTopo.innerText = 'Salvar Layout';
+      } else {
+        btnTopo.innerText = 'Salvar Endereçamentos';
+      }
+    }
+
+    if (cat === 'modelos') {
+      carregarModelosDocumentosCfg();
+    } else if (cat === 'usuarios') {
+      carregarUsuariosCfg();
+    } else if (cat === 'emails') {
+      carregarEmailsCfg();
+    } else if (cat === 'codex') {
+      carregarCodexConfiguracoes();
+    } else if (cat === 'layout') {
+      if (typeof layout09Abrir === 'function') {
+        layout09Abrir();
+      }
+    } else {
+      carregarConfiguracoesEnderecamento();
+    }
+  }
+
+  function recarregarCategoriaConfiguracoes() {
+    if (!cfgPodeAcessarCategoria_(cfgCategoriaAtiva)) return;
+    if (cfgCategoriaAtiva === 'modelos') {
+      carregarModelosDocumentosCfg();
+    } else if (cfgCategoriaAtiva === 'usuarios') {
+      carregarUsuariosCfg();
+    } else if (cfgCategoriaAtiva === 'emails') {
+      carregarEmailsCfg();
+    } else if (cfgCategoriaAtiva === 'codex') {
+      carregarCodexConfiguracoes();
+    } else if (cfgCategoriaAtiva === 'layout') {
+      if (typeof layout09Recarregar === 'function') {
+        layout09Recarregar();
+      }
+    } else if (cfgCategoriaAtiva === 'enderecamento') {
+      carregarConfiguracoesEnderecamento();
+    }
+  }
+
+  function salvarOpcaoAtivaConfiguracoes() {
+    if (!cfgPodeAcessarCategoria_(cfgCategoriaAtiva)) return;
+    if (cfgCategoriaAtiva === 'modelos') {
+      salvarModelosDocumentosCfg();
+    } else if (cfgCategoriaAtiva === 'usuarios') {
+      salvarUsuarioCfg();
+    } else if (cfgCategoriaAtiva === 'emails') {
+      salvarEmailsCfg();
+    } else if (cfgCategoriaAtiva === 'codex') {
+      salvarConfiguracaoCodex();
+    } else if (cfgCategoriaAtiva === 'layout') {
+      if (typeof layout09Salvar === 'function') {
+        layout09Salvar();
+      }
+    } else if (cfgCategoriaAtiva === 'enderecamento') {
+      salvarConfiguracoesEnderecamento();
+    }
+  }
+
+  function atualizarVisibilidadeDestinatariosEmailCfg_() {
+    const modo = (document.getElementById('cfgEmailModoDestinatarios').value || 'TODOS').toUpperCase();
+    const unicoBox = document.getElementById('cfgEmailUnicoBox');
+    const algunsBox = document.getElementById('cfgEmailAlgunsBox');
+
+    if (unicoBox) unicoBox.style.display = modo === 'UNICO' ? 'block' : 'none';
+    if (algunsBox) algunsBox.style.display = modo === 'ALGUNS' ? 'block' : 'none';
+  }
+
+  function atualizarEstadoAlertaPortal02Cfg_() {
+    const chk = document.getElementById('cfgEmailAlertaAtivo');
+    const campos = document.getElementById('cfgEmailAlertaConfigCampos');
+    const ativo = Boolean(chk && chk.checked);
+    if (campos) {
+      campos.style.opacity = ativo ? '1' : '0.6';
+    }
+  }
+
+  function renderizarSeletoresSociosEmailCfg_(socioUnicoId, selecionadosIds) {
+    const selUnico = document.getElementById('cfgEmailSocioUnico');
+    const contChecks = document.getElementById('cfgEmailListaSociosCheckbox');
+    const selecionadosSet = {};
+    (Array.isArray(selecionadosIds) ? selecionadosIds : []).forEach(function(id) {
+      if (id) selecionadosSet[String(id)] = true;
+    });
+
+    const candidatos = cfgUsuariosCache.filter(function(u) {
+      if (!u) return false;
+      const st = String(u.status || '').trim().toUpperCase();
+      return st === 'SIM' || st === 'ATIVO' || st === 'ATIVADO';
+    });
+
+    if (selUnico) {
+      if (!candidatos.length) {
+        selUnico.innerHTML = '<option value="">Nenhum usuário ativo encontrado</option>';
+      } else {
+        selUnico.innerHTML = candidatos.map(function(u) {
+          const idDoc = String(u._id || '');
+          const nome = String(u.identidade || u.nomeCompleto || u.emailLogin || 'Usuário').trim();
+          const email = String(u.emailProfissional || u.emailLogin || '').trim();
+          const rotulo = email ? (nome + ' (' + email + ')') : nome;
+          return '<option value="' + escaparTexto(idDoc) + '">' + escaparTexto(rotulo) + '</option>';
+        }).join('');
+        if (socioUnicoId) {
+          selUnico.value = String(socioUnicoId);
+        }
+      }
+    }
+
+    if (contChecks) {
+      if (!candidatos.length) {
+        contChecks.innerHTML = '<div style="color:#4b5563;font-size:0.84rem;">Carregue a aba Usuários ou atualize para listar os sócios/advogados.</div>';
+      } else {
+        contChecks.innerHTML = candidatos.map(function(u) {
+          const idDoc = String(u._id || '');
+          const nome = String(u.identidade || u.nomeCompleto || u.emailLogin || 'Usuário').trim();
+          const marcado = Boolean(selecionadosSet[idDoc]);
+          return '<label class="cfg-email-check-item">' +
+            '<input type="checkbox" class="cfg-email-socio-chk" value="' + escaparTexto(idDoc) + '" ' + (marcado ? 'checked' : '') + '>' +
+            '<span>' + escaparTexto(nome) + '</span>' +
+          '</label>';
+        }).join('');
+      }
+    }
+  }
+
+  function preencherTelaEmailsCfg_(dados, usuariosLista) {
+    if (Array.isArray(usuariosLista) && usuariosLista.length) {
+      cfgUsuariosCache = usuariosLista;
+    }
+
+    const d = dados || {};
+    const alerta = (d.alertaPortal02 && typeof d.alertaPortal02 === 'object') ? d.alertaPortal02 : {};
+    const dest = (d.destinatariosInternos && typeof d.destinatariosInternos === 'object') ? d.destinatariosInternos : {};
+
+    document.getElementById('cfgEmailPrincipal').value = d.emailPrincipal || '';
+    document.getElementById('cfgEmailNomeRemetente').value = d.nomeRemetente || 'OAS — Advocacia & Consultoria';
+
+    const modo = String(dest.modo || d.modoDestinatarios || 'TODOS').toUpperCase();
+    document.getElementById('cfgEmailModoDestinatarios').value = (modo === 'ALGUNS' || modo === 'UNICO') ? modo : 'TODOS';
+
+    cfgEmailsSociosSelecionados = Array.isArray(dest.idsSelecionados)
+      ? dest.idsSelecionados.slice()
+      : (Array.isArray(d.sociosSelecionados) ? d.sociosSelecionados.slice() : []);
+
+    const socioUnico = dest.idUnico || d.socioUnicoId || '';
+    renderizarSeletoresSociosEmailCfg_(socioUnico, cfgEmailsSociosSelecionados);
+    atualizarVisibilidadeDestinatariosEmailCfg_();
+
+    const chkAlerta = document.getElementById('cfgEmailAlertaAtivo');
+    const ativoAlerta = alerta.ativo !== undefined ? Boolean(alerta.ativo) : Boolean(d.alertaPortal02Ativo);
+    if (chkAlerta) chkAlerta.checked = ativoAlerta;
+
+    const diasAlerta = parseInt(alerta.intervaloDias !== undefined ? alerta.intervaloDias : (d.intervaloDiasPortal02 || 3), 10);
+    document.getElementById('cfgEmailIntervaloDias').value = (!isNaN(diasAlerta) && diasAlerta >= 1) ? diasAlerta : 3;
+    document.getElementById('cfgEmailAssuntoAlerta').value = alerta.assunto || d.assuntoAlertaPortal02 || 'Lembrete: Envio de documentos pendentes no Portal 02';
+    atualizarEstadoAlertaPortal02Cfg_();
+  }
+
+  function carregarEmailsCfg() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando configurações de e-mails e usuários...');
+    renderizarSeletoresSociosEmailCfg_('', cfgEmailsSociosSelecionados);
+    atualizarVisibilidadeDestinatariosEmailCfg_();
+    atualizarEstadoAlertaPortal02Cfg_();
+
+    metatronChamarBackend("obterConfiguracoesEmailPainel", { emailSolicitante: emailUsuarioLogado })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Não foi possível carregar as configurações de e-mails.');
+          return;
+        }
+        preencherTelaEmailsCfg_(res.dados || {}, res.usuarios || []);
+        document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao carregar configurações de e-mails: ' + ((err && err.message) || 'falha de comunicação'));
+      });
+  }
+
+  function salvarEmailsCfg() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+
+    const emailPrincipal = (document.getElementById('cfgEmailPrincipal').value || '').trim().toLowerCase();
+    const nomeRemetente = (document.getElementById('cfgEmailNomeRemetente').value || '').trim();
+    const modo = (document.getElementById('cfgEmailModoDestinatarios').value || 'TODOS').toUpperCase();
+    const socioUnicoId = (document.getElementById('cfgEmailSocioUnico').value || '').trim();
+
+    const marcados = [];
+    document.querySelectorAll('#cfgEmailListaSociosCheckbox .cfg-email-socio-chk:checked').forEach(function(chk) {
+      if (chk.value) marcados.push(chk.value);
+    });
+    cfgEmailsSociosSelecionados = marcados.slice();
+
+    const alertaAtivo = Boolean(document.getElementById('cfgEmailAlertaAtivo').checked);
+    const diasBruto = parseInt(document.getElementById('cfgEmailIntervaloDias').value || '3', 10);
+    const intervaloDias = (!isNaN(diasBruto) && diasBruto >= 1) ? diasBruto : 3;
+    const assuntoAlerta = (document.getElementById('cfgEmailAssuntoAlerta').value || '').trim() || 'Lembrete: Envio de documentos pendentes no Portal 02';
+
+    const payload = {
+      emailPrincipal: emailPrincipal,
+      nomeRemetente: nomeRemetente,
+      destinatariosInternos: {
+        modo: modo,
+        idUnico: modo === 'UNICO' ? socioUnicoId : '',
+        idsSelecionados: modo === 'ALGUNS' ? marcados : []
+      },
+      alertaPortal02: {
+        ativo: alertaAtivo,
+        intervaloDias: intervaloDias,
+        assunto: assuntoAlerta
+      }
+    };
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando configurações de e-mails no Firestore...');
+    metatronChamarBackend("salvarConfiguracoesEmailPainel", {
+      payload: payload,
+      emailSolicitante: emailUsuarioLogado
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar configurações de e-mails.');
+          return;
+        }
+        if (res.dados) {
+          preencherTelaEmailsCfg_(res.dados, cfgUsuariosCache);
+        }
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Configurações de e-mails salvas com sucesso!');
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar configurações de e-mails: ' + ((err && err.message) || 'falha de comunicação'));
+      });
+  }
+
+  function codexFormatarTimer_(ms) {
+    const total = Math.max(0, Number(ms) || 0);
+    const seg = Math.floor(total / 1000);
+    const dec = Math.floor((total % 1000) / 100);
+    const segStr = seg < 100 ? String(seg).padStart(2, '0') : String(seg);
+    return segStr + '.' + String(dec) + 's';
+  }
+
+  function codexIniciarTimer_(rotulo) {
+    codexPararTimer_();
+    const badge = document.getElementById('codexTimerBadge');
+    if (!badge) return;
+    codexTimerInicio = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    badge.style.display = 'inline-flex';
+    badge.innerText = '⏱ ' + (rotulo ? rotulo + ': ' : '') + '00.0s';
+    codexTimerInterval = setInterval(function() {
+      const agora = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      badge.innerText = '⏱ ' + (rotulo ? rotulo + ': ' : '') + codexFormatarTimer_(agora - codexTimerInicio);
+    }, 80);
+  }
+
+  function codexPararTimer_(rotuloFinal) {
+    if (codexTimerInterval) {
+      clearInterval(codexTimerInterval);
+      codexTimerInterval = null;
+    }
+    const badge = document.getElementById('codexTimerBadge');
+    if (!badge || !codexTimerInicio) return;
+    const fim = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    badge.style.display = 'inline-flex';
+    badge.innerText = '⏱ ' + (rotuloFinal ? rotuloFinal + ': ' : '') + codexFormatarTimer_(fim - codexTimerInicio);
+  }
+
+  function codexContextoAdmin_() {
+    if (typeof obterContextoUsuarioCodex_ === 'function') {
+      return obterContextoUsuarioCodex_();
+    }
+    return {
+      email: emailUsuarioLogado,
+      nivelAcesso: nivelUsuarioLogado,
+      isAdmin: usuarioEhAdmin
+    };
+  }
+
+  function renderizarResultadoTesteCodex_() {
+    const box = document.getElementById('codexResultadoTeste');
+    if (!box) return;
+
+    if (!codexResultadosTesteAtuais.length) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+
+    box.style.display = 'block';
+    box.innerHTML = codexResultadosTesteAtuais.map(function(r) {
+      const ehBom = Boolean(r.bom);
+      const cor = ehBom ? '#15803d' : '#b91c1c';
+      const fundo = ehBom ? '#f0fdf4' : '#fef2f2';
+      const borda = ehBom ? '#86efac' : '#fca5a5';
+
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 11px;margin-bottom:6px;border-radius:7px;background:' + fundo + ';border:1px solid ' + borda + ';color:' + cor + ';font-weight:700;">' +
+        '<span>' + escaparTexto(r.modelo) + '</span>' +
+        '<span>' + escaparTexto(r.mensagem) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function encerrarTesteMotoresCodex() {
+    if (!codexTesteEmAndamento) return;
+    codexTesteCancelado = true;
+    codexTesteEmAndamento = false;
+
+    const btnTestar = document.getElementById('btnCodexTestar');
+    const btnEncerrar = document.getElementById('btnCodexEncerrarTeste');
+    if (btnTestar) btnTestar.disabled = false;
+    if (btnEncerrar) btnEncerrar.style.display = 'none';
+
+    codexPararTimer_('Encerrado');
+    renderizarResultadoTesteCodex_();
+    mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Teste encerrado manualmente.');
+  }
+
+  function carregarCodexConfiguracoes() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando configuração do Codex...');
+    metatronChamarBackend("obterConfiguracaoCodexPainel", { usuarioContexto: codexContextoAdmin_() })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar Codex.');
+          return;
+        }
+        const d = res.dados || {};
+        const keyInput = document.getElementById('codexApiKeyInput');
+        const keyHint = document.getElementById('codexChaveStatusHint');
+        keyInput.value = '';
+        if (d.temChaveConfigurada) {
+          keyInput.placeholder = 'Chave salva (' + (d.chaveMascarada || '••••') + ') — digite apenas para substituir';
+          if (keyHint) keyHint.innerText = 'Chave ativa no servidor: ' + (d.chaveMascarada || 'configurada');
+        } else {
+          keyInput.placeholder = 'Cole aqui a chave da API do Gemini';
+          if (keyHint) keyHint.innerText = 'Nenhuma chave configurada no servidor.';
+        }
+
+        document.getElementById('codexTetoSegundosInput').value = d.tetoLentidaoSegundos || 12;
+        codexPrioridadeSelecionada = Array.isArray(d.modelosPrioridade) ? d.modelosPrioridade.slice() : [];
+
+        codexCatalogoMotores = codexPrioridadeSelecionada.map(function(m) {
+          return {
+            id: m,
+            nomeExibicao: m,
+            disponivel: true,
+            descontinuado: false,
+            selecionado: true
+          };
+        });
+
+        renderizarCodexCatalogo_();
+        renderizarCodexPrioridade_();
+        document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao carregar Codex: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function renderizarCodexCatalogo_() {
+    const cont = document.getElementById('codexListaCatalogo');
+    if (!cont) return;
+
+    if (!codexCatalogoMotores.length) {
+      cont.innerHTML = '<div style="color:#4b5563;font-size:0.86rem;">Clique em <strong>Procurar / Atualizar Motores</strong> para listar os motores disponíveis na API.</div>';
+      return;
+    }
+
+    cont.innerHTML = codexCatalogoMotores.map(function(item) {
+      const idMod = String(item.id || '').trim();
+      const disp = Boolean(item.disponivel) && !Boolean(item.descontinuado);
+      const checked = codexPrioridadeSelecionada.indexOf(idMod) !== -1;
+      const classeCard = disp ? 'codex-motor-item disponivel' : 'codex-motor-item descontinuado';
+      const classeBadge = disp ? 'codex-tag-status ok' : 'codex-tag-status err';
+      const rotuloBadge = disp ? 'Disponível' : 'Descontinuado / Indisponível';
+
+      return '<div class="' + classeCard + '">' +
+        '<div class="codex-motor-left">' +
+          '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="alternarSelecaoMotorCodex_(\'' + escaparAtributo(idMod) + '\', this.checked)">' +
+          '<div>' +
+            '<div style="font-weight:700;font-size:0.9rem;">' + escaparTexto(idMod) + '</div>' +
+            '<div style="font-size:0.78rem;opacity:0.85;">' + escaparTexto(item.nomeExibicao || idMod) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="' + classeBadge + '">' + rotuloBadge + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function alternarSelecaoMotorCodex_(idModelo, marcado) {
+    const limpo = String(idModelo || '').trim();
+    if (!limpo) return;
+    const idx = codexPrioridadeSelecionada.indexOf(limpo);
+    if (marcado && idx === -1) {
+      codexPrioridadeSelecionada.push(limpo);
+    } else if (!marcado && idx !== -1) {
+      codexPrioridadeSelecionada.splice(idx, 1);
+    }
+    renderizarCodexPrioridade_();
+  }
+
+  function moverPrioridadeCodex_(indice, direcao) {
+    const novoIdx = indice + direcao;
+    if (novoIdx < 0 || novoIdx >= codexPrioridadeSelecionada.length) return;
+    const temp = codexPrioridadeSelecionada[indice];
+    codexPrioridadeSelecionada[indice] = codexPrioridadeSelecionada[novoIdx];
+    codexPrioridadeSelecionada[novoIdx] = temp;
+    renderizarCodexPrioridade_();
+  }
+
+  function renderizarCodexPrioridade_() {
+    const cont = document.getElementById('codexListaPrioridade');
+    if (!cont) return;
+
+    if (!codexPrioridadeSelecionada.length) {
+      cont.innerHTML = '<div style="color:#4b5563;font-size:0.86rem;">Nenhum modelo selecionado na ordem de prioridade.</div>';
+      return;
+    }
+
+    cont.innerHTML = codexPrioridadeSelecionada.map(function(modelo, idx) {
+      const catItem = codexCatalogoMotores.find(function(m) { return m.id === modelo; });
+      const ehDescont = catItem && (catItem.descontinuado || !catItem.disponivel);
+
+      return '<div class="codex-prioridade-row" style="' + (ehDescont ? 'border-color:#fca5a5;background:#fef2f2;' : '') + '">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<span class="codex-prioridade-ordem">' + (idx + 1) + 'º</span>' +
+          '<span style="font-weight:700;font-size:0.88rem;color:' + (ehDescont ? '#991b1b' : '#111827') + ';">' + escaparTexto(modelo) + '</span>' +
+          (ehDescont ? '<span class="codex-tag-status err">Descontinuado</span>' : '') +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="cfg-btn-mini cfg-btn-add" ' + (idx === 0 ? 'disabled' : '') + ' onclick="moverPrioridadeCodex_(' + idx + ', -1)">↑ Subir</button>' +
+          '<button type="button" class="cfg-btn-mini cfg-btn-add" ' + (idx === codexPrioridadeSelecionada.length - 1 ? 'disabled' : '') + ' onclick="moverPrioridadeCodex_(' + idx + ', 1)">↓ Descer</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function procurarMotoresCodex() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
+    const btn = document.getElementById('btnCodexProcurar');
+    if (btn) btn.disabled = true;
+
+    codexIniciarTimer_('Busca');
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Procurando motores disponíveis no Gemini e ordenando do mais simples ao mais complexo...');
+
+    metatronChamarBackend("atualizarListaMotoresGeminiCodex", {
+      apiKeyOpcional: chave,
+      modelosSelecionadosAtuais: codexPrioridadeSelecionada,
+      usuarioContexto: codexContextoAdmin_()
+    })
+      .withSuccessHandler(function(res) {
+        codexPararTimer_('Busca concluída');
+        if (btn) btn.disabled = false;
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao procurar motores.');
+          return;
+        }
+        codexCatalogoMotores = Array.isArray(res.motores) ? res.motores : [];
+        renderizarCodexCatalogo_();
+        renderizarCodexPrioridade_();
+        mostrarStatus(
+          'statusConfiguracoesEnderecamento',
+          'ok',
+          'Motores atualizados: <strong>' + Number(res.totalDisponiveis || 0) + '</strong> disponíveis e <strong>' + Number(res.totalDescontinuados || 0) + '</strong> descontinuados.'
+        );
+      })
+      .withFailureHandler(function(err) {
+        codexPararTimer_('Erro');
+        if (btn) btn.disabled = false;
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao procurar motores: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function testarMotoresCodex() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    if (codexTesteEmAndamento) return;
+
+    const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
+    const tetoSeg = Number(document.getElementById('codexTetoSegundosInput').value || 12);
+    const fila = codexPrioridadeSelecionada.slice();
+
+    if (!fila.length) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Selecione pelo menos um modelo na lista de prioridade para testar.');
+      return;
+    }
+
+    codexTesteEmAndamento = true;
+    codexTesteCancelado = false;
+    codexResultadosTesteAtuais = [];
+    renderizarResultadoTesteCodex_();
+
+    const btnTestar = document.getElementById('btnCodexTestar');
+    const btnEncerrar = document.getElementById('btnCodexEncerrarTeste');
+    if (btnTestar) btnTestar.disabled = true;
+    if (btnEncerrar) btnEncerrar.style.display = 'inline-block';
+
+    codexIniciarTimer_('Teste');
+
+    function executarIndice_(idx) {
+      if (codexTesteCancelado || !codexTesteEmAndamento) {
+        return;
+      }
+
+      if (idx >= fila.length) {
+        codexTesteEmAndamento = false;
+        if (btnTestar) btnTestar.disabled = false;
+        if (btnEncerrar) btnEncerrar.style.display = 'none';
+        codexPararTimer_('Concluído');
+        renderizarResultadoTesteCodex_();
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Teste de motores concluído.');
+        return;
+      }
+
+      const modeloAtual = fila[idx];
+      mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Testando ' + escaparTexto(modeloAtual) + ' (' + (idx + 1) + ' de ' + fila.length + ')...');
+
+      metatronChamarBackend("testarUmMotorGeminiCodexPainel", {
+        payload: {
+          geminiApiKey: chave,
+          modelo: modeloAtual,
+          ordem: idx + 1,
+          tetoLentidaoSegundos: tetoSeg
+        },
+        usuarioContexto: codexContextoAdmin_()
+      })
+        .withSuccessHandler(function(res) {
+          if (codexTesteCancelado || !codexTesteEmAndamento) return;
+
+          if (res && res.sucesso && res.resultado) {
+            codexResultadosTesteAtuais.push(res.resultado);
+          } else {
+            codexResultadosTesteAtuais.push({
+              ordem: idx + 1,
+              modelo: modeloAtual,
+              bom: false,
+              status: 'erro',
+              mensagem: (res && res.erro) ? res.erro : 'Falha no teste'
+            });
+          }
+
+          renderizarResultadoTesteCodex_();
+          executarIndice_(idx + 1);
+        })
+        .withFailureHandler(function(err) {
+          if (codexTesteCancelado || !codexTesteEmAndamento) return;
+
+          codexResultadosTesteAtuais.push({
+            ordem: idx + 1,
+            modelo: modeloAtual,
+            bom: false,
+            status: 'erro',
+            mensagem: 'Falha (' + (err && err.message ? err.message : 'erro') + ')'
+          });
+
+          renderizarResultadoTesteCodex_();
+          executarIndice_(idx + 1);
+        });
+    }
+
+    executarIndice_(0);
+  }
+
+  function salvarConfiguracaoCodex() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
+    const tetoSeg = Number(document.getElementById('codexTetoSegundosInput').value || 12);
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando configuração do Codex no Firestore...');
+    metatronChamarBackend("salvarConfiguracaoCodexPainel", {
+      payload: {
+        geminiApiKey: chave,
+        modelosPrioridade: codexPrioridadeSelecionada.slice(),
+        tetoLentidaoSegundos: tetoSeg
+      },
+      usuarioContexto: codexContextoAdmin_()
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar Codex.');
+          return;
+        }
+        const d = res.dados || {};
+        const keyInput = document.getElementById('codexApiKeyInput');
+        const keyHint = document.getElementById('codexChaveStatusHint');
+        keyInput.value = '';
+        if (d.temChaveConfigurada) {
+          keyInput.placeholder = 'Chave salva (' + (d.chaveMascarada || '••••') + ') — digite apenas para substituir';
+          if (keyHint) keyHint.innerText = 'Chave ativa no servidor: ' + (d.chaveMascarada || 'configurada');
+        }
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Configuração Codex salva com sucesso!');
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar Codex: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function carregarConfiguracoesEnderecamento() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando endereçamento de pastas e perfis do Firestore...');
+    atualizarPerfisCadastradosCfg_(function() {
+      metatronChamarBackend("obterEnderecamentosParaPainel", {})
+        .withSuccessHandler(function(res) {
+          if (!res || !res.sucesso) {
+            mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar configurações.');
+            return;
+          }
+          preencherTelaEnderecamentosCfg_(res.dados || {});
+          document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
+        })
+        .withFailureHandler(function(err) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro de conexão: ' + ((err && err.message) || 'Falha de comunicação'));
+        });
+    });
+  }
+
+  function obterBaseUrlPortaisCfg_(inputAtual) {
+    const atual = String(inputAtual || '').trim();
+    if (atual) {
+      const idxQuery = atual.indexOf('?p=');
+      if (idxQuery !== -1) {
+        return atual.slice(0, idxQuery + 1);
+      }
+      const idxAmp = atual.indexOf('&p=');
+      if (idxAmp !== -1) {
+        return atual.slice(0, idxAmp);
+      }
+      if (atual.indexOf('http') === 0) {
+        return atual.endsWith('/') || atual.endsWith('?') ? atual : (atual + '?');
+      }
+    }
+
+    const inputsExistentes = document.querySelectorAll('#cfgListaPortais .cfg-portal-p1, #cfgListaPortais .cfg-portal-p2');
+    for (let i = 0; i < inputsExistentes.length; i++) {
+      const val = String(inputsExistentes[i].value || '').trim();
+      if (!val) continue;
+      const qIdx = val.indexOf('?p=');
+      if (qIdx !== -1) return val.slice(0, qIdx + 1);
+      const aIdx = val.indexOf('&p=');
+      if (aIdx !== -1) return val.slice(0, aIdx);
+      if (val.indexOf('http') === 0) {
+        return val.endsWith('/') || val.endsWith('?') ? val : (val + '?');
+      }
+    }
+
+    return CFG_URL_BASE_PORTAIS_PADRAO_ + '?';
+  }
+
+  function montarUrlComPerfilCfg_(baseUrl, perfil) {
+    const nomePerfil = String(perfil || '').trim() || 'OAS';
+    const baseLimpa = String(baseUrl || (CFG_URL_BASE_PORTAIS_PADRAO_ + '?')).trim();
+    const param = 'p=' + encodeURIComponent(nomePerfil);
+
+    if (baseLimpa.indexOf('?') !== -1) {
+      const prefixo = baseLimpa.slice(0, baseLimpa.indexOf('?') + 1);
+      return prefixo + param;
+    }
+    return baseLimpa + '?' + param;
+  }
+
+  function gerarLinksLinhaPortalCfg_(btnEl) {
+    const row = btnEl && btnEl.closest('.cfg-grid-3');
+    if (!row) return;
+
+    const selPerfil = row.querySelector('.cfg-portal-perfil');
+    const inpP1 = row.querySelector('.cfg-portal-p1');
+    const inpP2 = row.querySelector('.cfg-portal-p2');
+    if (!selPerfil || !inpP1 || !inpP2) return;
+
+    const perfil = String(selPerfil.value || '').trim() || 'OAS';
+    const baseP1 = obterBaseUrlPortaisCfg_(inpP1.value);
+    const baseP2 = obterBaseUrlPortaisCfg_(inpP2.value || inpP1.value);
+
+    inpP1.value = montarUrlComPerfilCfg_(baseP1, perfil);
+    inpP2.value = montarUrlComPerfilCfg_(baseP2, perfil);
+  }
+
+  function preencherTelaEnderecamentosCfg_(dados) {
+    document.getElementById('cfgPastaRascunhos').value = dados.pastaRascunhosId || '';
+    document.getElementById('cfgPastaOutros').value = dados.pastaOutrosId || '';
+    document.getElementById('cfgPastaTranscricaoAudio').value = dados.pastaTranscricaoAudioId || '';
+    atualizarVisualManutencaoMetatronCfg_(Boolean(dados.manutencaoMetatronAtiva));
+
+    const contCat = document.getElementById('cfgListaCategorias');
+    contCat.innerHTML = '';
+    const categorias = dados.categoriasPastas || {};
+    const chavesCat = Object.keys(categorias);
+
+    if (chavesCat.length) {
+      chavesCat.forEach(function(cat) {
+        adicionarLinhaCategoriaCfg(cat, categorias[cat]);
+      });
+    } else {
+      adicionarLinhaCategoriaCfg('Outros', '');
+    }
+
+    const contPortais = document.getElementById('cfgListaPortais');
+    contPortais.innerHTML = '';
+    const portais = dados.linksPortais || {};
+    cfgLinksPortaisCache = Object.assign({}, portais);
+    const chavesPortais = Object.keys(portais);
+
+    if (chavesPortais.length) {
+      chavesPortais.forEach(function(perfil) {
+        const item = portais[perfil] || {};
+        adicionarLinhaPortalCfg(
+          perfil,
+          item.portal01 || item.urlPortal01 || '',
+          item.portal02 || item.urlPortal02 || ''
+        );
+      });
+    } else {
+      adicionarLinhaPortalCfg(cfgPerfisDisponiveis[0] || 'OAS', '', '');
+    }
+  }
+
+  function adicionarLinhaCategoriaCfg(nomeCategoria, linkOuIdPasta) {
+    const cont = document.getElementById('cfgListaCategorias');
+    const row = document.createElement('div');
+    row.className = 'cfg-categoria-row';
+
+    row.innerHTML =
+      '<input type="text" class="cfg-cat-nome" placeholder="Categoria (Ex: Trabalhista)" value="' + escaparTexto(nomeCategoria || '') + '">' +
+      '<input type="text" class="cfg-cat-pasta" placeholder="Link ou ID da pasta no Drive" value="' + escaparTexto(linkOuIdPasta || '') + '">' +
+      '<button type="button" class="cfg-btn-mini cfg-btn-remove" onclick="this.parentElement.remove()">Remover</button>';
+
+    cont.appendChild(row);
+  }
+
+  function adicionarLinhaPortalCfg(perfil, portal01, portal02) {
+    const cont = document.getElementById('cfgListaPortais');
+    const row = document.createElement('div');
+    row.className = 'cfg-grid-3';
+
+    row.innerHTML =
+      montarSelectPerfilGenericoHtml_('cfg-portal-perfil') +
+      '<div class="cfg-portal-url-wrap">' +
+        '<span class="cfg-portal-tag">P1</span>' +
+        '<input type="text" class="cfg-portal-p1" placeholder="URL Portal 01" value="' + escaparTexto(portal01 || '') + '">' +
+      '</div>' +
+      '<div class="cfg-portal-url-wrap">' +
+        '<span class="cfg-portal-tag">P2</span>' +
+        '<input type="text" class="cfg-portal-p2" placeholder="URL Portal 02" value="' + escaparTexto(portal02 || '') + '">' +
+      '</div>' +
+      '<button type="button" class="cfg-btn-mini cfg-btn-gerar-link" onclick="gerarLinksLinhaPortalCfg_(this)">Gerar Link</button>' +
+      '<button type="button" class="cfg-btn-mini cfg-btn-remove" onclick="this.parentElement.remove()">Remover</button>';
+
+    cont.appendChild(row);
+    aplicarValorPerfilNaLinhaCfg_(row.querySelector('.cfg-portal-perfil'), perfil);
+  }
+
+  function salvarConfiguracoesEnderecamento() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    const categoriasPastas = {};
+    document.querySelectorAll('#cfgListaCategorias .cfg-categoria-row').forEach(function(row) {
+      const nome = row.querySelector('.cfg-cat-nome').value.trim();
+      const pasta = row.querySelector('.cfg-cat-pasta').value.trim();
+      if (nome && pasta) {
+        categoriasPastas[nome] = pasta;
+      }
+    });
+
+    const linksPortais = {};
+    document.querySelectorAll('#cfgListaPortais .cfg-grid-3').forEach(function(row) {
+      const perfil = row.querySelector('.cfg-portal-perfil').value.trim();
+      const p1 = row.querySelector('.cfg-portal-p1').value.trim();
+      const p2 = row.querySelector('.cfg-portal-p2').value.trim();
+      if (perfil) {
+        const anterior = cfgLinksPortaisCache[perfil] || {};
+        linksPortais[perfil] = {
+          portal01: p1,
+          portal02: p2,
+          pastaId: String(anterior.pastaId || anterior.linkDrive || '').trim()
+        };
+      }
+    });
+
+    const payload = {
+      pastaRascunhosId: document.getElementById('cfgPastaRascunhos').value.trim(),
+      pastaOutrosId: document.getElementById('cfgPastaOutros').value.trim(),
+      pastaTranscricaoAudioId: document.getElementById('cfgPastaTranscricaoAudio').value.trim(),
+      categoriasPastas: categoriasPastas,
+      linksPortais: linksPortais,
+      manutencaoMetatronAtiva: Boolean(typeof manutencaoMetatronAtiva !== 'undefined' ? manutencaoMetatronAtiva : false)
+    };
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando endereçamento de pastas no Firestore...');
+    metatronChamarBackend("salvarEnderecamentosDoPainel", {
+      payload: payload,
+      atorContexto: obterContextoUsuarioCodex_()
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar.');
+          return;
+        }
+        cfgLinksPortaisCache = Object.assign({}, linksPortais);
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Endereçamentos salvos com sucesso no Firestore!');
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function carregarModelosDocumentosCfg() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando perfis, códigos e modelos do Firestore...');
+    metatronChamarBackend("listarModelosDocumentosFirestore", {})
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar modelos.');
+          return;
+        }
+        cfgPerfisDisponiveis = Array.isArray(res.perfisCadastrados) && res.perfisCadastrados.length
+          ? res.perfisCadastrados
+          : ['OAS'];
+
+        cfgCodigosExtrasSalvos = Array.isArray(res.codigosExtras) ? res.codigosExtras : [];
+
+        preencherTelaModelosCfg_(res.modelos || []);
+        document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro de conexão: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function preencherTelaModelosCfg_(modelos) {
+    const cont = document.getElementById('cfgListaModelos');
+    cont.innerHTML = '';
+
+    if (modelos && modelos.length) {
+      modelos.forEach(function(m, idx) {
+        adicionarLinhaModeloCfg(
+          formatarNumeroModelo3Digitos_(idx + 1),
+          m.nomeExibicao || m.nome || '',
+          m.link || m.idModelo || '',
+          m.timbrado || cfgPerfisDisponiveis[0] || 'OAS',
+          m.categoria || 'PROCURACAO',
+          m.codigoPadrao || m.codigo || m.cod || ''
+        );
+      });
+    } else {
+      adicionarNovoModeloCfg();
+    }
+    renumerarListaModelosCfg_();
+  }
+
+  function adicionarNovoModeloCfg() {
+    const qtdAtual = document.querySelectorAll('#cfgListaModelos .cfg-modelo-row').length;
+    adicionarLinhaModeloCfg(
+      formatarNumeroModelo3Digitos_(qtdAtual + 1),
+      '',
+      '',
+      cfgPerfisDisponiveis[0] || 'OAS',
+      'PROCURACAO',
+      'A001'
+    );
+    renumerarListaModelosCfg_();
+  }
+
+  function removerLinhaModeloCfg_(btnEl) {
+    const row = btnEl && btnEl.parentElement;
+    if (row) row.remove();
+    renumerarListaModelosCfg_();
+  }
+
+  function adicionarLinhaModeloCfg(codigoSeq, nome, link, timbrado, categoria, codigoDoc) {
+    const cont = document.getElementById('cfgListaModelos');
+    const row = document.createElement('div');
+    row.className = 'cfg-modelo-row';
+
+    const codigoFormatado = formatarNumeroModelo3Digitos_(codigoSeq);
+
+    row.innerHTML =
+      '<div class="cfg-modelo-seq" data-seq="' + escaparTexto(codigoFormatado) + '">' + escaparTexto(codigoFormatado) + '</div>' +
+      '<input type="text" class="cfg-mod-nome" placeholder="Nome (Ex: Declaração de Hipossuficiência)" value="' + escaparTexto(nome || '') + '">' +
+      '<input type="text" class="cfg-mod-link" placeholder="Cole o link ou ID do Google Docs" value="' + escaparTexto(link || '') + '">' +
+      montarSelectPerfilGenericoHtml_('cfg-mod-timbrado') +
+      montarSelectTipoModeloHtml_() +
+      montarCampoCodigoModeloHtml_() +
+      '<button type="button" class="cfg-btn-mini cfg-btn-remove" onclick="removerLinhaModeloCfg_(this)">Remover</button>';
+
+    cont.appendChild(row);
+    aplicarValorPerfilNaLinhaCfg_(row.querySelector('.cfg-mod-timbrado'), timbrado);
+    aplicarValorTipoNaLinhaCfg_(row.querySelector('.cfg-mod-cat'), categoria);
+    aplicarValorCodigoNaLinhaCfg_(row, codigoDoc);
+  }
+
+  function salvarModelosDocumentosCfg() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    const modelos = [];
+    document.querySelectorAll('#cfgListaModelos .cfg-modelo-row').forEach(function(row) {
+      const nome = row.querySelector('.cfg-mod-nome').value.trim();
+      const link = row.querySelector('.cfg-mod-link').value.trim();
+      const timbrado = row.querySelector('.cfg-mod-timbrado').value.trim() || cfgPerfisDisponiveis[0] || 'OAS';
+      const categoria = row.querySelector('.cfg-mod-cat').value || 'PROCURACAO';
+
+      const selCod = row.querySelector('.cfg-mod-codigo-select');
+      const inpCod = row.querySelector('.cfg-mod-codigo-custom');
+      let codigoDoc = '';
+      if (selCod && selCod.value === CFG_OPCAO_OUTRO_CODIGO_) {
+        codigoDoc = inpCod ? inpCod.value.trim().toUpperCase() : '';
+      } else if (selCod) {
+        codigoDoc = selCod.value.trim().toUpperCase();
+      }
+
+      if (nome && link) {
+        modelos.push({
+          nome: nome,
+          nomeExibicao: nome,
+          link: link,
+          timbrado: timbrado,
+          categoria: categoria,
+          codigoPadrao: codigoDoc,
+          codigo: codigoDoc
+        });
+      }
+    });
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Agrupando por perfil e salvando modelos no Firestore...');
+    metatronChamarBackend("salvarModelosDocumentosFirestore", {
+      listaModelos: modelos,
+      atorContexto: obterContextoUsuarioCodex_()
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar modelos.');
+          return;
+        }
+        if (Array.isArray(res.codigosExtras)) {
+          cfgCodigosExtrasSalvos = res.codigosExtras;
+        }
+        dadosContratosCache = null;
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Modelos salvos e reordenados por perfil com sucesso!');
+        if (Array.isArray(res.modelos)) {
+          preencherTelaModelosCfg_(res.modelos);
+        } else {
+          carregarModelosDocumentosCfg();
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar modelos: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function formatarRotuloNivelUsuarioCfg_(nivel) {
+    const n = String(nivel || 'ASSOCIADO')
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (n === 'ADM' || n === 'ADMIN' || n === 'ADMINISTRADOR') return 'ADMINISTRADOR';
+    if (n === 'SOCIO') return 'SÓCIO';
+    return 'ASSOCIADO';
+  }
+
+  function normalizarValorGeneroCfg_(generoVal) {
+    const g = String(generoVal || '')
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (g === 'MASCULINO' || g === 'M' || g === 'HOMEM') return 'MASCULINO';
+    if (g === 'FEMININO' || g === 'F' || g === 'MULHER') return 'FEMININO';
+    return 'NEUTRO';
+  }
+
+  function normalizarValorStatusUsuarioCfg_(statusVal) {
+    const s = String(statusVal || 'Ativo')
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (s === 'BLOQUEADO' || s === 'NAO' || s === 'INATIVO') {
+      return 'Bloqueado';
+    }
+    return 'Ativo';
+  }
+
+  function atualizarEstiloStatusUsuarioCfg_() {
+    const sel = document.getElementById('cfgUserStatus');
+    if (!sel) return;
+    const isAtivo = sel.value === 'Ativo';
+    sel.classList.toggle('status-ativo', isAtivo);
+    sel.classList.toggle('status-bloqueado', !isAtivo);
+  }
+
+  function aplicarMascaraCpfCfg_(input) {
+    let v = String(input.value || '').replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9) {
+      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    } else if (v.length > 6) {
+      v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    } else if (v.length > 3) {
+      v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+    }
+    input.value = v;
+  }
+
+  function aplicarMascaraCepCfg_(input) {
+    let v = String(input.value || '').replace(/\D/g, '').slice(0, 8);
+    if (v.length > 5) {
+      v = v.replace(/(\d{5})(\d{1,3})/, '$1-$2');
+    } else {
+      v = v;
+    }
+    input.value = v;
+    if (v.length === 8) {
+      buscarCepUsuarioCfg_();
+    }
+  }
+
+  function buscarCepUsuarioCfg_() {
+    const cepDigits = (document.getElementById('cfgUserCep').value || '').replace(/\D/g, '');
+    const statusEl = document.getElementById('cfgUserCepStatus');
+    if (!statusEl) return;
+
+    if (cepDigits.length !== 8) {
+      statusEl.innerText = '';
+      return;
+    }
+
+    statusEl.style.color = '#8a6428';
+    statusEl.innerText = 'Buscando endereço pelo CEP...';
+
+    fetch('https://viacep.com.br/ws/' + cepDigits + '/json/')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.erro) {
+          statusEl.style.color = '#dc2626';
+          statusEl.innerText = 'CEP não encontrado.';
+          return;
+        }
+        document.getElementById('cfgUserLogradouro').value = data.logradouro || '';
+        document.getElementById('cfgUserBairro').value = data.bairro || '';
+        document.getElementById('cfgUserCidade').value = data.localidade || '';
+        document.getElementById('cfgUserUf').value = (data.uf || '').toUpperCase();
+        statusEl.style.color = '#15803d';
+        statusEl.innerText = 'Endereço localizado!';
+      })
+      .catch(function() {
+        statusEl.style.color = '#dc2626';
+        statusEl.innerText = 'Erro ao consultar CEP.';
+      });
+  }
+
+  function carregarUsuariosCfg() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando usuários do Firestore...');
+    metatronChamarBackend("pcListarUsuarios", { emailSolicitante: emailUsuarioLogado })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar usuários.');
+          return;
+        }
+        cfgUsuariosCache = res.usuarios || [];
+        renderizarListaUsuariosCfg();
+        document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao carregar usuários: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function renderizarListaUsuariosCfg() {
+    const cont = document.getElementById('cfgListaUsuarios');
+    const contador = document.getElementById('cfgContadorUsuarios');
+    const termo = (document.getElementById('cfgBuscaUsuario').value || '').trim().toLowerCase();
+    const digitos = termo.replace(/\D/g, '');
+
+    const filtrados = cfgUsuariosCache.filter(function(u) {
+      if (!termo) return true;
+      const texto = (String(u.nomeCompleto || '') + ' ' + String(u.identidade || '')).toLowerCase();
+      const cpfNum = String(u.cpf || '').replace(/\D/g, '');
+      return texto.indexOf(termo) !== -1 || (digitos.length > 0 && cpfNum.indexOf(digitos) !== -1);
+    });
+
+    if (contador) contador.innerText = filtrados.length + ' usuário(s) encontrado(s)';
+
+    if (!filtrados.length) {
+      cont.innerHTML = '<div style="grid-column: 1 / -1; color: #4b5563; font-size: 0.88rem;">Nenhum usuário encontrado.</div>';
+      return;
+    }
+
+    cont.innerHTML = filtrados.map(function(u) {
+      const nomeExibicao = String(u.nomeCompleto || u.identidade || 'Sem nome').trim();
+      const rotuloNivel = formatarRotuloNivelUsuarioCfg_(u.nivelAcesso);
+      const statusNorm = normalizarValorStatusUsuarioCfg_(u.status);
+      const isAtivo = statusNorm === 'Ativo';
+      const selecionado = u._id && u._id === cfgUsuarioSelecionadoId ? ' selected' : '';
+
+      return '<button type="button" class="cfg-user-card' + selecionado + '" onclick="selecionarUsuarioCfg(\'' + escaparAtributo(u._id || '') + '\')">' +
+        '<div style="font-weight: 700; font-size: 0.96rem; color: #111827;">' + escaparTexto(nomeExibicao) + '</div>' +
+        '<div class="cfg-user-card-footer">' +
+          '<span style="font-size: 0.78rem; color: #8a6428; font-weight: 700; letter-spacing: 0.5px;">' + escaparTexto(rotuloNivel) + '</span>' +
+          '<span class="' + (isAtivo ? 'cfg-card-badge-ativo' : 'cfg-card-badge-bloqueado') + '">' + (isAtivo ? 'ATIVADO' : 'BLOQUEADO') + '</span>' +
+        '</div>' +
+      '</button>';
+    }).join('');
+  }
+
+  function novoUsuarioCfg() {
+    cfgUsuarioSelecionadoId = '';
+    document.getElementById('cfgTituloFormUsuario').innerText = 'Novo Usuário';
+    document.getElementById('cfgUserId').value = '';
+    document.getElementById('cfgUserNomeCompleto').value = '';
+    document.getElementById('cfgUserIdentidade').value = '';
+    document.getElementById('cfgUserGenero').value = 'NEUTRO';
+    document.getElementById('cfgUserEmailLogin').value = '';
+    document.getElementById('cfgUserSenha').value = '';
+    document.getElementById('cfgUserSenha').placeholder = '••••••••';
+    document.getElementById('cfgUserNivel').value = 'ASSOCIADO';
+    document.getElementById('cfgUserStatus').value = 'Ativo';
+    atualizarEstiloStatusUsuarioCfg_();
+    document.getElementById('cfgUserCpf').value = '';
+    document.getElementById('cfgUserOab').value = '';
+    document.getElementById('cfgUserTelefone').value = '';
+    document.getElementById('cfgUserPix').value = '';
+    document.getElementById('cfgUserCep').value = '';
+    document.getElementById('cfgUserCepStatus').innerText = '';
+    document.getElementById('cfgUserLogradouro').value = '';
+    document.getElementById('cfgUserNumero').value = '';
+    document.getElementById('cfgUserComplemento').value = '';
+    document.getElementById('cfgUserBairro').value = '';
+    document.getElementById('cfgUserCidade').value = '';
+    document.getElementById('cfgUserUf').value = '';
+    document.getElementById('cfgUserInstagram').value = '';
+    document.getElementById('cfgUserLinkedin').value = '';
+    document.getElementById('cfgUserFacebook').value = '';
+    document.getElementById('cfgUserYoutube').value = '';
+    document.getElementById('cfgUserX').value = '';
+    document.getElementById('cfgUserTiktok').value = '';
+    document.getElementById('cfgUserSite').value = '';
+    document.getElementById('cfgUserEmailMidia').value = '';
+    renderizarListaUsuariosCfg();
+    document.getElementById('cfgFormUsuarioBox').style.display = 'block';
+  }
+
+  function selecionarUsuarioCfg(idDoc) {
+    const u = cfgUsuariosCache.find(function(item) { return item._id === idDoc; });
+    if (!u) return;
+
+    cfgUsuarioSelecionadoId = u._id || '';
+    const nomeFmt = String(u.nomeCompleto || u.identidade || 'Usuário').trim();
+    const identFmt = String(u.identidade || u.nomeCompleto || '').trim();
+
+    document.getElementById('cfgTituloFormUsuario').innerText = 'Editando: ' + nomeFmt;
+    document.getElementById('cfgUserId').value = u._id || '';
+    document.getElementById('cfgUserNomeCompleto').value = nomeFmt;
+    document.getElementById('cfgUserIdentidade').value = identFmt;
+    document.getElementById('cfgUserGenero').value = normalizarValorGeneroCfg_(u.genero);
+    document.getElementById('cfgUserEmailLogin').value = u.emailLogin || '';
+    document.getElementById('cfgUserSenha').value = '';
+    document.getElementById('cfgUserSenha').placeholder = u.temSenhaCadastrada
+      ? 'Senha cadastrada (digite apenas para alterar)'
+      : 'Defina uma senha';
+
+    const nivelNorm = String(u.nivelAcesso || 'ASSOCIADO').trim().toUpperCase();
+    if (nivelNorm === 'ADM' || nivelNorm === 'ADMIN' || nivelNorm === 'ADMINISTRADOR') {
+      document.getElementById('cfgUserNivel').value = 'ADM';
+    } else if (nivelNorm === 'SOCIO') {
+      document.getElementById('cfgUserNivel').value = 'SOCIO';
+    } else {
+      document.getElementById('cfgUserNivel').value = 'ASSOCIADO';
+    }
+
+    document.getElementById('cfgUserStatus').value = normalizarValorStatusUsuarioCfg_(u.status);
+    atualizarEstiloStatusUsuarioCfg_();
+
+    document.getElementById('cfgUserCpf').value = u.cpf || '';
+    document.getElementById('cfgUserOab').value = u.oab || '';
+    document.getElementById('cfgUserTelefone').value = u.telefone || '';
+    document.getElementById('cfgUserPix').value = u.pix || '';
+
+    document.getElementById('cfgUserCep').value = u.cep || '';
+    document.getElementById('cfgUserCepStatus').innerText = '';
+    document.getElementById('cfgUserLogradouro').value = u.logradouro || '';
+    document.getElementById('cfgUserNumero').value = u.numero || '';
+    document.getElementById('cfgUserComplemento').value = u.complemento || '';
+    document.getElementById('cfgUserBairro').value = u.bairro || '';
+    document.getElementById('cfgUserCidade').value = u.cidade || '';
+    document.getElementById('cfgUserUf').value = u.uf || '';
+
+    const redes = (u.midiasSociais && typeof u.midiasSociais === 'object') ? u.midiasSociais : {};
+    document.getElementById('cfgUserInstagram').value = u.instagram || redes.instagram || '';
+    document.getElementById('cfgUserLinkedin').value = u.linkedin || redes.linkedin || '';
+    document.getElementById('cfgUserFacebook').value = u.facebook || redes.facebook || '';
+    document.getElementById('cfgUserYoutube').value = u.youtube || redes.youtube || '';
+    document.getElementById('cfgUserX').value = u.x || u.twitter || redes.x || redes.twitter || '';
+    document.getElementById('cfgUserTiktok').value = u.tiktok || redes.tiktok || '';
+    document.getElementById('cfgUserSite').value = u.site || u.siteUrl || u.website || redes.site || redes.siteUrl || redes.website || '';
+    document.getElementById('cfgUserEmailMidia').value = u.emailContato || u.emailProfissional || redes.email || u.emailLogin || '';
+
+    renderizarListaUsuariosCfg();
+    document.getElementById('cfgFormUsuarioBox').style.display = 'block';
+  }
+
+  function fecharFormUsuarioCfg() {
+    cfgUsuarioSelecionadoId = '';
+    document.getElementById('cfgFormUsuarioBox').style.display = 'none';
+    renderizarListaUsuariosCfg();
+  }
+
+  function salvarUsuarioCfg() {
+    if (!cfgEhAdmin_()) {
+      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
+      return;
+    }
+    const nomeCompletoVal = (document.getElementById('cfgUserNomeCompleto').value || '').trim();
+    const identidadeVal = (document.getElementById('cfgUserIdentidade').value || nomeCompletoVal).trim();
+    const generoVal = normalizarValorGeneroCfg_(document.getElementById('cfgUserGenero').value);
+    const statusSel = document.getElementById('cfgUserStatus').value;
+    const statusLegado = statusSel === 'Ativo' ? 'SIM' : 'NÃO';
+    const instagramVal = (document.getElementById('cfgUserInstagram').value || '').trim();
+    const linkedinVal = (document.getElementById('cfgUserLinkedin').value || '').trim();
+    const facebookVal = (document.getElementById('cfgUserFacebook').value || '').trim();
+    const youtubeVal = (document.getElementById('cfgUserYoutube').value || '').trim();
+    const xVal = (document.getElementById('cfgUserX').value || '').trim();
+    const tiktokVal = (document.getElementById('cfgUserTiktok').value || '').trim();
+    const siteVal = (document.getElementById('cfgUserSite').value || '').trim();
+    const emailMidiaVal = (document.getElementById('cfgUserEmailMidia').value || document.getElementById('cfgUserEmailLogin').value || '').trim().toLowerCase();
+
+    const dados = {
+      _id: document.getElementById('cfgUserId').value,
+      identidade: identidadeVal,
+      nomeCompleto: nomeCompletoVal,
+      genero: generoVal,
+      emailLogin: (document.getElementById('cfgUserEmailLogin').value || '').trim().toLowerCase(),
+      senha: document.getElementById('cfgUserSenha').value,
+      nivelAcesso: document.getElementById('cfgUserNivel').value,
+      status: statusLegado,
+      statusAcesso: statusSel,
+      cpf: document.getElementById('cfgUserCpf').value,
+      oab: document.getElementById('cfgUserOab').value,
+      telefone: document.getElementById('cfgUserTelefone').value,
+      pix: document.getElementById('cfgUserPix').value,
+      cep: document.getElementById('cfgUserCep').value,
+      logradouro: document.getElementById('cfgUserLogradouro').value,
+      numero: document.getElementById('cfgUserNumero').value,
+      complemento: document.getElementById('cfgUserComplemento').value,
+      bairro: document.getElementById('cfgUserBairro').value,
+      cidade: document.getElementById('cfgUserCidade').value,
+      uf: document.getElementById('cfgUserUf').value,
+      instagram: instagramVal,
+      linkedin: linkedinVal,
+      facebook: facebookVal,
+      youtube: youtubeVal,
+      x: xVal,
+      tiktok: tiktokVal,
+      site: siteVal,
+      emailContato: emailMidiaVal,
+      emailProfissional: emailMidiaVal,
+      midiasSociais: {
+        instagram: instagramVal,
+        linkedin: linkedinVal,
+        facebook: facebookVal,
+        youtube: youtubeVal,
+        x: xVal,
+        tiktok: tiktokVal,
+        site: siteVal,
+        email: emailMidiaVal
+      }
+    };
+
+    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando usuário no Firestore...');
+    metatronChamarBackend("pcSalvarUsuario", {
+      emailSolicitante: emailUsuarioLogado,
+      dados: dados
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar usuário.');
+          return;
+        }
+        cfgUsuarioSelecionadoId = (res.usuario && res.usuario._id) || '';
+        document.getElementById('cfgUserId').value = cfgUsuarioSelecionadoId;
+        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Usuário salvo com sucesso no Firestore!');
+        carregarUsuariosCfg();
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar usuário: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+</script>

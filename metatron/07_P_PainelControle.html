@@ -1,0 +1,1158 @@
+<!-- ==============================================================
+     TELA 0: PAINEL DE CONTROLE ADMINISTRATIVO (EXCLUSIVO ADMIN)
+     ============================================================== -->
+<style>
+  .pc-card {
+    background: #ffffff;
+    border: 1px solid #d5d9e2;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+    color: #1f2937;
+  }
+
+  .pc-center-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .pc-top-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .pc-top-actions button {
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  .pc-filter-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pc-filter-pill {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 8px 18px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pc-filter-pill:hover {
+    border-color: #b38b4d !important;
+    background: #fdf8ef !important;
+    color: #111827 !important;
+  }
+
+  .pc-filter-pill.active {
+    background: #121418 !important;
+    border-color: #b38b4d !important;
+    color: #f3d28f !important;
+  }
+
+  .pc-portal-tabs-bar {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .pc-portal-tab {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 22px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pc-portal-tab:hover {
+    border-color: #b38b4d !important;
+    background: #fdf8ef !important;
+    color: #111827 !important;
+  }
+
+  .pc-portal-tab.active {
+    background: #121418 !important;
+    border-color: #b38b4d !important;
+    color: #f3d28f !important;
+  }
+
+  .pc-perfil-select {
+    width: 100% !important;
+    padding: 11px 14px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+  }
+
+  .pc-perfil-select:focus {
+    border-color: #b38b4d !important;
+    outline: none;
+  }
+
+  .pc-search-wrap {
+    margin-bottom: 18px;
+  }
+
+  .pc-search-input {
+    width: 100% !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 11px 14px !important;
+    font-size: 0.92rem !important;
+  }
+
+  .pc-search-input:focus {
+    border-color: #b38b4d !important;
+    outline: none;
+  }
+
+  .pc-users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .pc-user-card {
+    text-align: left !important;
+    background: #ffffff !important;
+    border: 1.5px solid #d1d5db !important;
+    border-radius: 10px !important;
+    padding: 16px !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #111827 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+
+  .pc-user-card:hover {
+    border-color: #b38b4d !important;
+    background: #fffdf8 !important;
+    box-shadow: 0 4px 12px rgba(179, 139, 77, 0.16);
+    transform: translateY(-1px);
+  }
+
+  .pc-user-card.selected {
+    border-color: #b38b4d !important;
+    background: #fcf7ec !important;
+    box-shadow: 0 0 0 2px rgba(179, 139, 77, 0.28);
+  }
+
+  .pc-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pc-role-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .pc-role-adm {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #d97706;
+  }
+
+  .pc-role-socio {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #3b82f6;
+  }
+
+  .pc-role-associado {
+    background: #e5e7eb;
+    color: #374151;
+    border: 1px solid #9ca3af;
+  }
+
+  .pc-status-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: uppercase;
+  }
+
+  .pc-status-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .pc-status-ativo {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #34d399;
+  }
+  .pc-status-ativo::before {
+    background: #059669;
+  }
+
+  .pc-status-bloqueado {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #f87171;
+  }
+  .pc-status-bloqueado::before {
+    background: #dc2626;
+  }
+
+  .pc-switch-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #10b981 !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    cursor: pointer;
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0.6px;
+    transition: all 0.22s ease;
+    width: 100% !important;
+    height: 42px;
+    margin: 0 !important;
+  }
+
+  .pc-switch-btn.bloqueado {
+    border-color: #ef4444 !important;
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+  }
+
+  .pc-switch-track {
+    width: 38px;
+    height: 20px;
+    border-radius: 999px;
+    background: #059669;
+    position: relative;
+    transition: background 0.22s ease;
+    flex-shrink: 0;
+  }
+
+  .pc-switch-btn.bloqueado .pc-switch-track {
+    background: #dc2626;
+  }
+
+  .pc-switch-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    position: absolute;
+    top: 3px;
+    left: 21px;
+    transition: left 0.22s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  .pc-switch-btn.bloqueado .pc-switch-thumb {
+    left: 3px;
+  }
+
+  .pc-nivel-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .pc-nivel-opt {
+    padding: 10px 8px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    margin: 0 !important;
+  }
+
+  .pc-nivel-opt:hover {
+    border-color: #b38b4d !important;
+    color: #111827 !important;
+  }
+
+  .pc-nivel-opt.active {
+    background: #121418 !important;
+    border-color: #b38b4d !important;
+    color: #f3d28f !important;
+  }
+
+  .pc-section-divider {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: #8a6428;
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e5dcc8;
+  }
+
+  .pc-cep-hint {
+    font-size: 0.76rem;
+    margin-top: 4px;
+    min-height: 16px;
+    font-weight: 600;
+  }
+</style>
+
+<div id="view-painel-controle" class="view-section">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+    <div>
+      <h2 class="cinzel" style="margin: 0; font-size: 1.8rem; color: #8a6428;">Painel de Controle</h2>
+      <p style="margin: 4px 0 0; color: #4b5563; font-size: 0.9rem;">
+        Gestão centralizada de Layouts e Usuários no Cloud Firestore
+      </p>
+    </div>
+    <div class="pc-top-actions">
+      <button type="button" id="btnSubAbaUsuarios" class="btn-primary" onclick="alternarSubAbaPC('usuarios')">Usuários & Permissões</button>
+      <button type="button" id="btnSubAbaLayout" class="btn-modal-cancel" onclick="alternarSubAbaPC('layout')">Layout & Identidade</button>
+    </div>
+  </div>
+
+  <div id="statusPainelControle" class="status" style="margin-bottom: 16px;"></div>
+
+  <!-- ==============================================================
+       SUB-ABA 1: LAYOUTS (SELETOR DE PERFIL + ABAS HORIZONTAIS)
+       ============================================================== -->
+  <div id="pcSecaoLayout" style="display: none;">
+    <div class="pc-center-wrap">
+      <div class="pc-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <h3 class="cinzel" style="margin: 0; font-size: 1.15rem; color: #111827;">Selecionar Perfil e Portal</h3>
+            <span style="font-size: 0.82rem; color: #4b5563;">Escolha o perfil e alterne na horizontal entre Portal 01 e Portal 02</span>
+          </div>
+          <div class="pc-top-actions">
+            <button type="button" class="btn-primary" onclick="novoLayoutPC()">+ Novo Perfil de Layout</button>
+            <button type="button" class="btn-modal-cancel" onclick="carregarLayoutsPC()">Atualizar Lista</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label for="pcSeletorPerfil">Perfil / Advogado</label>
+          <select id="pcSeletorPerfil" class="pc-perfil-select" onchange="aoMudarPerfilLayoutPC(this.value)"></select>
+        </div>
+
+        <div class="pc-portal-tabs-bar">
+          <button type="button" id="btnTabPortal01" class="pc-portal-tab active" onclick="selecionarPortalLayoutPC('Portal 01')">Portal 01</button>
+          <button type="button" id="btnTabPortal02" class="pc-portal-tab" onclick="selecionarPortalLayoutPC('Portal 02')">Portal 02</button>
+        </div>
+
+        <div id="previewHeaderPC" style="background: #111317; border-bottom: 3px solid #b38b4d; border-radius: 8px; padding: 24px 16px; text-align: center; margin-bottom: 20px;">
+          <img id="previewLogoPC" src="" alt="Logo" style="width: 72px; height: auto; display: none; margin: 0 auto 10px;">
+          <div id="previewNomePC" style="font-family: 'Cinzel', Georgia, serif; font-size: 20px; letter-spacing: 2px; color: #e0e4e8;">ALISSON A. OLIVEIRA</div>
+          <div id="previewFrasePC" style="font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #8c939d; margin-top: 6px;">ADVOCACIA & CONSULTORIA</div>
+        </div>
+
+        <input type="hidden" id="pcLayoutId">
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+          <div>
+            <label>Perfil / Advogado</label>
+            <input type="text" id="pcPerfil" placeholder="Ex: Alisson A. Oliveira">
+          </div>
+          <div>
+            <label>Portal</label>
+            <select id="pcPortal" onchange="sincronizarAbaPortalPC(this.value)">
+              <option value="Portal 01">Portal 01</option>
+              <option value="Portal 02">Portal 02</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="pcStatusLayout">
+              <option value="ATIVAR">ATIVAR</option>
+              <option value="DESATIVAR">DESATIVAR</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+          <div>
+            <label>Link ou ID da Logo (Google Drive)</label>
+            <input type="text" id="pcLogoId" oninput="atualizarPreviewLayoutPC()" placeholder="Cole o link ou ID do Drive">
+          </div>
+          <div>
+            <label>Frase / Subtítulo</label>
+            <input type="text" id="pcFraseTexto" oninput="atualizarPreviewLayoutPC()" placeholder="Advocacia & Consultoria">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-top: 12px;">
+          <div>
+            <label>Nome Exibido no Cabeçalho</label>
+            <input type="text" id="pcNomeTexto" oninput="atualizarPreviewLayoutPC()" placeholder="ALISSON A. OLIVEIRA">
+          </div>
+          <div>
+            <label>Cor Base do Nome</label>
+            <input type="color" id="pcNomeCorBase" value="#e0e4e8" oninput="atualizarPreviewLayoutPC()" style="height: 40px; padding: 2px;">
+          </div>
+          <div>
+            <label>Trecho Destaque (Ex: A.)</label>
+            <input type="text" id="pcNomeDestaqueTrecho" oninput="atualizarPreviewLayoutPC()" placeholder="A.">
+          </div>
+          <div>
+            <label>Cor do Destaque</label>
+            <input type="color" id="pcNomeDestaqueCor" value="#c8933b" oninput="atualizarPreviewLayoutPC()" style="height: 40px; padding: 2px;">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px;">
+          <div>
+            <label>Fundo Cabeçalho</label>
+            <input type="color" id="pcFundoCabecalho" value="#111317" oninput="atualizarPreviewLayoutPC()" style="height: 40px; padding: 2px;">
+          </div>
+          <div>
+            <label>Cor Principal</label>
+            <input type="color" id="pcCorPrincipal" value="#121418" oninput="atualizarPreviewLayoutPC()" style="height: 40px; padding: 2px;">
+          </div>
+          <div>
+            <label>Cor Destaque / Borda</label>
+            <input type="color" id="pcCorDestaque" value="#b38b4d" oninput="atualizarPreviewLayoutPC()" style="height: 40px; padding: 2px;">
+          </div>
+          <div>
+            <label>Cor Fundo Página</label>
+            <input type="color" id="pcCorFundo" value="#cfd4dd" oninput="atualizarPreviewLayoutPC()" style="height: 40px; padding: 2px;">
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; text-align: right;">
+          <button type="button" class="btn-success" style="width: auto;" onclick="salvarLayoutPC()">Salvar Layout no Firestore</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       SUB-ABA 2: USUÁRIOS & PERMISSÕES (ABERTURA PADRÃO)
+       ============================================================== -->
+  <div id="pcSecaoUsuarios">
+    <div class="pc-center-wrap">
+
+      <div class="pc-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <h3 class="cinzel" style="margin: 0; font-size: 1.2rem; color: #111827;">Usuários Cadastrados</h3>
+            <span id="pcContadorUsuarios" style="font-size: 0.82rem; color: #4b5563; font-weight: 500;">0 usuário(s) encontrado(s)</span>
+          </div>
+          <div class="pc-top-actions">
+            <button type="button" class="btn-primary" onclick="novoUsuarioPC()">+ Novo Usuário</button>
+            <button type="button" class="btn-modal-cancel" onclick="carregarUsuariosPC()">Atualizar</button>
+          </div>
+        </div>
+
+        <div class="pc-filter-group">
+          <button type="button" class="pc-filter-pill active" data-filtro="TODOS" onclick="definirFiltroNivelPC('TODOS', this)">Todos</button>
+          <button type="button" class="pc-filter-pill" data-filtro="ADM" onclick="definirFiltroNivelPC('ADM', this)">ADM</button>
+          <button type="button" class="pc-filter-pill" data-filtro="SOCIO" onclick="definirFiltroNivelPC('SOCIO', this)">Sócio</button>
+          <button type="button" class="pc-filter-pill" data-filtro="ASSOCIADO" onclick="definirFiltroNivelPC('ASSOCIADO', this)">Associado</button>
+        </div>
+
+        <div class="pc-search-wrap">
+          <input type="text" id="pcBuscaUsuario" class="pc-search-input" placeholder="Pesquisar por nome ou CPF..." oninput="renderizarListaUsuariosPC()">
+        </div>
+
+        <div id="listaUsuariosPC" class="pc-users-grid"></div>
+      </div>
+
+      <div id="pcFormUsuarioCard" class="pc-card" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <h3 id="pcTituloFormUsuario" class="cinzel" style="margin: 0; font-size: 1.2rem; color: #8a6428;">Novo Usuário</h3>
+          <div class="pc-top-actions">
+            <button type="button" class="btn-modal-cancel" style="padding: 6px 14px; font-size: 0.8rem;" onclick="fecharFormUsuarioPC()">Fechar</button>
+          </div>
+        </div>
+
+        <input type="hidden" id="pcUserId">
+        <input type="hidden" id="pcUserStatus" value="SIM">
+        <input type="hidden" id="pcUserNivel" value="ASSOCIADO">
+
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: end; margin-bottom: 14px;">
+          <div>
+            <label>Nível de Acesso</label>
+            <div class="pc-nivel-selector">
+              <button type="button" class="pc-nivel-opt" data-nivel="ADM" onclick="selecionarNivelUsuarioPC('ADM')">ADM</button>
+              <button type="button" class="pc-nivel-opt" data-nivel="SOCIO" onclick="selecionarNivelUsuarioPC('SOCIO')">Sócio</button>
+              <button type="button" class="pc-nivel-opt active" data-nivel="ASSOCIADO" onclick="selecionarNivelUsuarioPC('ASSOCIADO')">Associado</button>
+            </div>
+          </div>
+          <div>
+            <label>Status do Acesso</label>
+            <button type="button" id="pcBtnToggleStatus" class="pc-switch-btn" onclick="alternarStatusUsuarioPC()">
+              <span id="pcLabelToggleStatus">ACESSO ATIVO</span>
+              <span class="pc-switch-track"><span class="pc-switch-thumb"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pc-section-divider">Dados Pessoais e Credenciais</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 12px;">
+          <div>
+            <label>Identidade (Nome Curto)</label>
+            <input type="text" id="pcUserIdentidade" placeholder="Ex: Alisson A. Oliveira">
+          </div>
+          <div>
+            <label>Nome Completo</label>
+            <input type="text" id="pcUserNomeCompleto" placeholder="Nome completo do advogado">
+          </div>
+          <div>
+            <label>CPF</label>
+            <input type="text" id="pcUserCpf" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfPC(this)">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+          <div>
+            <label>E-mail de Login</label>
+            <input type="email" id="pcUserEmailLogin" placeholder="advogado@oas.com">
+          </div>
+          <div>
+            <label>Senha de Acesso</label>
+            <input type="password" id="pcUserSenha" autocomplete="new-password" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.2fr; gap: 12px; margin-top: 12px;">
+          <div>
+            <label>OAB</label>
+            <input type="text" id="pcUserOab" placeholder="Ex: 123.456/SP">
+          </div>
+          <div>
+            <label>Telefone / WhatsApp</label>
+            <input type="text" id="pcUserTelefone" placeholder="(11) 9 0000-0000">
+          </div>
+          <div>
+            <label>E-mail Profissional</label>
+            <input type="email" id="pcUserEmailProf" placeholder="contato@escritorio.com">
+          </div>
+          <div>
+            <label>Chave PIX</label>
+            <input type="text" id="pcUserPix" placeholder="CPF, e-mail ou chave aleatória">
+          </div>
+        </div>
+
+        <div class="pc-section-divider">Endereço Completo (Busca Automática por CEP)</div>
+
+        <div style="display: grid; grid-template-columns: 170px 1fr 110px; gap: 12px;">
+          <div>
+            <label>CEP</label>
+            <input type="text" id="pcUserCep" maxlength="9" placeholder="00000-000" oninput="aplicarMascaraCepPC(this)" onblur="buscarCepUsuarioPC()">
+            <div id="pcCepStatus" class="pc-cep-hint"></div>
+          </div>
+          <div>
+            <label>Logradouro (Rua / Avenida)</label>
+            <input type="text" id="pcUserLogradouro" placeholder="Preenchido automaticamente pelo CEP">
+          </div>
+          <div>
+            <label>Número</label>
+            <input type="text" id="pcUserNumero" placeholder="Nº">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 90px; gap: 12px; margin-top: 8px;">
+          <div>
+            <label>Complemento</label>
+            <input type="text" id="pcUserComplemento" placeholder="Sala, Conj., Bloco...">
+          </div>
+          <div>
+            <label>Bairro</label>
+            <input type="text" id="pcUserBairro" placeholder="Bairro">
+          </div>
+          <div>
+            <label>Cidade</label>
+            <input type="text" id="pcUserCidade" placeholder="Cidade">
+          </div>
+          <div>
+            <label>UF</label>
+            <input type="text" id="pcUserUf" maxlength="2" placeholder="SP" style="text-transform: uppercase;">
+          </div>
+        </div>
+
+        <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn-modal-cancel" style="width: auto;" onclick="fecharFormUsuarioPC()">Cancelar</button>
+          <button type="button" class="btn-success" style="width: auto;" onclick="salvarUsuarioPC()">Salvar Usuário no Firestore</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  let pcLayoutsCache = [];
+  let pcUsuariosCache = [];
+  let pcFiltroNivelAtual = 'TODOS';
+  let pcUsuarioSelecionadoId = '';
+  let pcPerfilSelecionadoLayout = '';
+  let pcPortalSelecionadoLayout = 'Portal 01';
+
+  function carregarPainelControle() {
+    alternarSubAbaPC('usuarios');
+    carregarUsuariosPC();
+    carregarLayoutsPC();
+  }
+
+  function alternarSubAbaPC(aba) {
+    const isLayout = aba === 'layout';
+    document.getElementById('pcSecaoLayout').style.display = isLayout ? 'block' : 'none';
+    document.getElementById('pcSecaoUsuarios').style.display = isLayout ? 'none' : 'block';
+    document.getElementById('btnSubAbaLayout').className = isLayout ? 'btn-primary' : 'btn-modal-cancel';
+    document.getElementById('btnSubAbaUsuarios').className = isLayout ? 'btn-modal-cancel' : 'btn-primary';
+  }
+
+  function carregarLayoutsPC() {
+    metatronChamarBackend("pcListarLayouts", { emailSolicitante: emailUsuarioLogado })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusPainelControle', 'err', (res && res.erro) ? res.erro : 'Erro ao carregar layouts.');
+          return;
+        }
+        pcLayoutsCache = res.layouts || [];
+        popularSeletorPerfisPC();
+        carregarLayoutPorPerfilEPortalPC(pcPerfilSelecionadoLayout, pcPortalSelecionadoLayout);
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusPainelControle', 'err', 'Erro ao carregar layouts: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function normalizarPortalPC_(valor) {
+    const v = String(valor || '').trim().toLowerCase();
+    if (v === 'portal 02' || v === 'portal 2') return 'Portal 02';
+    return 'Portal 01';
+  }
+
+  function popularSeletorPerfisPC() {
+    const selectEl = document.getElementById('pcSeletorPerfil');
+    const nomesSet = {};
+    const perfis = [];
+
+    pcLayoutsCache.forEach(function(item) {
+      const p = String(item.perfil || '').trim();
+      if (p) {
+        const chave = p.toLowerCase();
+        if (!nomesSet[chave]) {
+          nomesSet[chave] = true;
+          perfis.push(p);
+        }
+      }
+    });
+
+    if (!perfis.length) {
+      perfis.push('Alisson A. Oliveira');
+    }
+
+    if (!pcPerfilSelecionadoLayout || !nomesSet[pcPerfilSelecionadoLayout.toLowerCase()]) {
+      pcPerfilSelecionadoLayout = perfis[0];
+    }
+
+    selectEl.innerHTML = perfis.map(function(p) {
+      const sel = p.toLowerCase() === pcPerfilSelecionadoLayout.toLowerCase() ? ' selected' : '';
+      return '<option value="' + escaparTexto(p) + '"' + sel + '>' + escaparTexto(p) + '</option>';
+    }).join('');
+  }
+
+  function aoMudarPerfilLayoutPC(novoPerfil) {
+    pcPerfilSelecionadoLayout = String(novoPerfil || '').trim();
+    carregarLayoutPorPerfilEPortalPC(pcPerfilSelecionadoLayout, pcPortalSelecionadoLayout);
+  }
+
+  function selecionarPortalLayoutPC(portalNome) {
+    pcPortalSelecionadoLayout = normalizarPortalPC_(portalNome);
+    sincronizarAbaPortalPC(pcPortalSelecionadoLayout);
+    carregarLayoutPorPerfilEPortalPC(pcPerfilSelecionadoLayout, pcPortalSelecionadoLayout);
+  }
+
+  function sincronizarAbaPortalPC(portalNome) {
+    const normalizado = normalizarPortalPC_(portalNome);
+    pcPortalSelecionadoLayout = normalizado;
+    document.getElementById('pcPortal').value = normalizado;
+    document.getElementById('btnTabPortal01').classList.toggle('active', normalizado === 'Portal 01');
+    document.getElementById('btnTabPortal02').classList.toggle('active', normalizado === 'Portal 02');
+  }
+
+  function carregarLayoutPorPerfilEPortalPC(perfil, portal) {
+    const perfilNorm = String(perfil || '').trim().toLowerCase();
+    const portalNorm = normalizarPortalPC_(portal);
+
+    sincronizarAbaPortalPC(portalNorm);
+
+    const encontrado = pcLayoutsCache.find(function(item) {
+      return String(item.perfil || '').trim().toLowerCase() === perfilNorm &&
+        normalizarPortalPC_(item.portal) === portalNorm;
+    });
+
+    if (encontrado) {
+      preencherFormularioLayoutPC(encontrado);
+    } else {
+      document.getElementById('pcLayoutId').value = '';
+      document.getElementById('pcPerfil').value = perfil || '';
+      document.getElementById('pcPortal').value = portalNorm;
+      document.getElementById('pcStatusLayout').value = 'ATIVAR';
+      document.getElementById('pcLogoId').value = '';
+      document.getElementById('pcNomeTexto').value = perfil || '';
+      document.getElementById('pcNomeCorBase').value = '#e0e4e8';
+      document.getElementById('pcNomeDestaqueTrecho').value = '';
+      document.getElementById('pcNomeDestaqueCor').value = '#c8933b';
+      document.getElementById('pcFraseTexto').value = portalNorm === 'Portal 02' ? 'Portal do Cliente' : 'Advocacia & Consultoria';
+      document.getElementById('pcFundoCabecalho').value = '#111317';
+      document.getElementById('pcCorPrincipal').value = '#121418';
+      document.getElementById('pcCorDestaque').value = '#b38b4d';
+      document.getElementById('pcCorFundo').value = '#cfd4dd';
+      atualizarPreviewLayoutPC();
+    }
+  }
+
+  function preencherFormularioLayoutPC(item) {
+    const portalNorm = normalizarPortalPC_(item.portal);
+    sincronizarAbaPortalPC(portalNorm);
+    document.getElementById('pcLayoutId').value = item._id || '';
+    document.getElementById('pcPerfil').value = item.perfil || '';
+    document.getElementById('pcPortal').value = portalNorm;
+    document.getElementById('pcStatusLayout').value = item.status || 'ATIVAR';
+    document.getElementById('pcLogoId').value = item.logoId || '';
+    document.getElementById('pcNomeTexto').value = item.nomeTexto || '';
+    document.getElementById('pcNomeCorBase').value = item.nomeCorBase || '#e0e4e8';
+    document.getElementById('pcNomeDestaqueTrecho').value = item.nomeDestaqueTrecho || '';
+    document.getElementById('pcNomeDestaqueCor').value = item.nomeDestaqueCor || '#c8933b';
+    document.getElementById('pcFraseTexto').value = item.fraseTexto || '';
+    document.getElementById('pcFundoCabecalho').value = item.fundoCabecalho || '#111317';
+    document.getElementById('pcCorPrincipal').value = item.corPrincipal || '#121418';
+    document.getElementById('pcCorDestaque').value = item.corDestaque || '#b38b4d';
+    document.getElementById('pcCorFundo').value = item.corFundo || '#cfd4dd';
+    atualizarPreviewLayoutPC();
+  }
+
+  function novoLayoutPC() {
+    const portalAtual = normalizarPortalPC_(document.getElementById('pcPortal').value || pcPortalSelecionadoLayout);
+    sincronizarAbaPortalPC(portalAtual);
+    document.getElementById('pcLayoutId').value = '';
+    document.getElementById('pcPerfil').value = '';
+    document.getElementById('pcPortal').value = portalAtual;
+    document.getElementById('pcStatusLayout').value = 'ATIVAR';
+    document.getElementById('pcLogoId').value = '';
+    document.getElementById('pcNomeTexto').value = '';
+    document.getElementById('pcNomeCorBase').value = '#e0e4e8';
+    document.getElementById('pcNomeDestaqueTrecho').value = '';
+    document.getElementById('pcNomeDestaqueCor').value = '#c8933b';
+    document.getElementById('pcFraseTexto').value = portalAtual === 'Portal 02' ? 'Portal do Cliente' : 'Advocacia & Consultoria';
+    document.getElementById('pcFundoCabecalho').value = '#111317';
+    document.getElementById('pcCorPrincipal').value = '#121418';
+    document.getElementById('pcCorDestaque').value = '#b38b4d';
+    document.getElementById('pcCorFundo').value = '#cfd4dd';
+    atualizarPreviewLayoutPC();
+    document.getElementById('pcPerfil').focus();
+  }
+
+  function atualizarPreviewLayoutPC() {
+    const hdr = document.getElementById('previewHeaderPC');
+    const img = document.getElementById('previewLogoPC');
+    const nomeEl = document.getElementById('previewNomePC');
+    const fraseEl = document.getElementById('previewFrasePC');
+
+    hdr.style.backgroundColor = document.getElementById('pcFundoCabecalho').value || '#111317';
+    hdr.style.borderBottomColor = document.getElementById('pcCorDestaque').value || '#b38b4d';
+
+    const logoRaw = document.getElementById('pcLogoId').value.trim();
+    const matchId = logoRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || logoRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    const logoId = matchId ? matchId[1] : logoRaw;
+    if (logoId) {
+      img.src = 'https://lh3.googleusercontent.com/d/' + logoId;
+      img.style.display = 'block';
+    } else {
+      img.style.display = 'none';
+    }
+
+    const nomeTxt = document.getElementById('pcNomeTexto').value || 'NOME DO ESCRITÓRIO';
+    const corBase = document.getElementById('pcNomeCorBase').value || '#e0e4e8';
+    const trecho = document.getElementById('pcNomeDestaqueTrecho').value;
+    const corDest = document.getElementById('pcNomeDestaqueCor').value || '#c8933b';
+
+    nomeEl.style.color = corBase;
+    if (trecho && nomeTxt.indexOf(trecho) !== -1) {
+      const partes = nomeTxt.split(trecho);
+      nomeEl.innerHTML = escaparTexto(partes[0]) +
+        '<span style="color:' + corDest + ';">' + escaparTexto(trecho) + '</span>' +
+        escaparTexto(partes.slice(1).join(trecho));
+    } else {
+      nomeEl.innerText = nomeTxt;
+    }
+
+    fraseEl.innerText = document.getElementById('pcFraseTexto').value || 'ADVOCACIA & CONSULTORIA';
+  }
+
+  function salvarLayoutPC() {
+    const perfilSalvo = document.getElementById('pcPerfil').value.trim();
+    const portalSalvo = normalizarPortalPC_(document.getElementById('pcPortal').value);
+
+    const dados = {
+      _id: document.getElementById('pcLayoutId').value,
+      perfil: perfilSalvo,
+      portal: portalSalvo,
+      status: document.getElementById('pcStatusLayout').value,
+      logoId: document.getElementById('pcLogoId').value,
+      nomeTexto: document.getElementById('pcNomeTexto').value,
+      nomeCorBase: document.getElementById('pcNomeCorBase').value,
+      nomeDestaqueTrecho: document.getElementById('pcNomeDestaqueTrecho').value,
+      nomeDestaqueCor: document.getElementById('pcNomeDestaqueCor').value,
+      fraseTexto: document.getElementById('pcFraseTexto').value,
+      fundoCabecalho: document.getElementById('pcFundoCabecalho').value,
+      corPrincipal: document.getElementById('pcCorPrincipal').value,
+      corDestaque: document.getElementById('pcCorDestaque').value,
+      corFundo: document.getElementById('pcCorFundo').value
+    };
+
+    if (perfilSalvo) {
+      pcPerfilSelecionadoLayout = perfilSalvo;
+    }
+    pcPortalSelecionadoLayout = portalSalvo;
+
+    mostrarStatus('statusPainelControle', 'loading', 'Salvando layout no Cloud Firestore...');
+    metatronChamarBackend("pcSalvarLayout", {
+      emailSolicitante: emailUsuarioLogado,
+      dados: dados
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusPainelControle', 'err', (res && res.erro) ? res.erro : 'Erro ao salvar layout.');
+          return;
+        }
+        document.getElementById('pcLayoutId').value = (res.layout && res.layout._id) || '';
+        mostrarStatus('statusPainelControle', 'ok', 'Layout salvo com sucesso no Firestore!');
+        carregarLayoutsPC();
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusPainelControle', 'err', 'Erro ao salvar: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function carregarUsuariosPC() {
+    metatronChamarBackend("pcListarUsuarios", { emailSolicitante: emailUsuarioLogado })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusPainelControle', 'err', (res && res.erro) ? res.erro : 'Erro ao carregar usuários.');
+          return;
+        }
+        pcUsuariosCache = res.usuarios || [];
+        renderizarListaUsuariosPC();
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusPainelControle', 'err', 'Erro ao carregar usuários: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function definirFiltroNivelPC(nivel, btnEl) {
+    pcFiltroNivelAtual = nivel;
+    document.querySelectorAll('.pc-filter-pill').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    if (btnEl) btnEl.classList.add('active');
+    renderizarListaUsuariosPC();
+  }
+
+  function formatarRotuloNivelPC(nivel) {
+    const n = String(nivel || 'ASSOCIADO').toUpperCase();
+    if (n === 'ADM') return { texto: 'ADM', classe: 'pc-role-adm' };
+    if (n === 'SOCIO') return { texto: 'Sócio', classe: 'pc-role-socio' };
+    return { texto: 'Associado', classe: 'pc-role-associado' };
+  }
+
+  function renderizarListaUsuariosPC() {
+    const cont = document.getElementById('listaUsuariosPC');
+    const contadorEl = document.getElementById('pcContadorUsuarios');
+    const termoBruto = (document.getElementById('pcBuscaUsuario').value || '').trim().toLowerCase();
+    const termoDigitos = termoBruto.replace(/\D/g, '');
+
+    const filtrados = pcUsuariosCache.filter(function(u) {
+      const nivelUser = String(u.nivelAcesso || 'ASSOCIADO').toUpperCase();
+      if (pcFiltroNivelAtual !== 'TODOS' && nivelUser !== pcFiltroNivelAtual) {
+        return false;
+      }
+      if (!termoBruto) return true;
+
+      const nomeNorm = (String(u.nomeCompleto || '') + ' ' + String(u.identidade || '') + ' ' + String(u.emailLogin || '')).toLowerCase();
+      const cpfDigitos = String(u.cpf || '').replace(/\D/g, '');
+
+      const bateNome = nomeNorm.indexOf(termoBruto) !== -1;
+      const bateCpf = termoDigitos.length > 0 && cpfDigitos.indexOf(termoDigitos) !== -1;
+      return bateNome || bateCpf;
+    });
+
+    contadorEl.innerText = filtrados.length + ' usuário(s) encontrado(s)';
+
+    if (!filtrados.length) {
+      cont.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: #4b5563; font-size: 0.9rem;">Nenhum usuário encontrado com os filtros atuais.</div>';
+      return;
+    }
+
+    cont.innerHTML = filtrados.map(function(u) {
+      const nivelInfo = formatarRotuloNivelPC(u.nivelAcesso);
+      const ativo = String(u.status || 'SIM').toUpperCase() === 'SIM';
+      const selecionado = u._id && u._id === pcUsuarioSelecionadoId ? ' selected' : '';
+      const cpfTxt = u.cpf ? ('CPF: ' + escaparTexto(u.cpf)) : 'CPF não informado';
+
+      return '<button type="button" class="pc-user-card' + selecionado + '" onclick="selecionarUsuarioPorIdPC(\'' + escaparAtributo(u._id || '') + '\')">' +
+        '<div class="pc-badge-row">' +
+          '<span class="pc-role-badge ' + nivelInfo.classe + '">' + nivelInfo.texto + '</span>' +
+          '<span class="pc-status-pill ' + (ativo ? 'pc-status-ativo' : 'pc-status-bloqueado') + '">' + (ativo ? 'Ativo' : 'Bloqueado') + '</span>' +
+        '</div>' +
+        '<div style="font-weight: 700; font-size: 0.96rem; color: #111827; margin-bottom: 4px;">' + escaparTexto(u.nomeCompleto || u.identidade || 'Sem nome') + '</div>' +
+        '<div style="font-size: 0.8rem; color: #4b5563; font-weight: 500;">' + cpfTxt + '</div>' +
+        '<div style="font-size: 0.8rem; color: #374151; margin-top: 2px; word-break: break-all;">' + escaparTexto(u.emailLogin || '') + '</div>' +
+      '</button>';
+    }).join('');
+  }
+
+  function fecharFormUsuarioPC() {
+    pcUsuarioSelecionadoId = '';
+    document.getElementById('pcFormUsuarioCard').style.display = 'none';
+    renderizarListaUsuariosPC();
+  }
+
+  function selecionarUsuarioPorIdPC(idDoc) {
+    const u = pcUsuariosCache.find(function(item) { return item._id === idDoc; });
+    if (!u) return;
+
+    pcUsuarioSelecionadoId = u._id || '';
+    document.getElementById('pcTituloFormUsuario').innerText = 'Editando: ' + (u.identidade || u.nomeCompleto || 'Usuário');
+    document.getElementById('pcUserId').value = u._id || '';
+    document.getElementById('pcUserIdentidade').value = u.identidade || '';
+    document.getElementById('pcUserNomeCompleto').value = u.nomeCompleto || '';
+    document.getElementById('pcUserCpf').value = u.cpf || '';
+    document.getElementById('pcUserEmailLogin').value = u.emailLogin || '';
+    document.getElementById('pcUserSenha').value = '';
+    document.getElementById('pcUserSenha').placeholder = u.temSenhaCadastrada
+      ? 'Senha cadastrada (digite apenas para alterar)'
+      : 'Defina uma senha';
+    document.getElementById('pcUserOab').value = u.oab || '';
+    document.getElementById('pcUserTelefone').value = u.telefone || '';
+    document.getElementById('pcUserEmailProf').value = u.emailProfissional || '';
+    document.getElementById('pcUserPix').value = u.pix || '';
+
+    document.getElementById('pcUserCep').value = u.cep || '';
+    document.getElementById('pcUserLogradouro').value = u.logradouro || '';
+    document.getElementById('pcUserNumero').value = u.numero || '';
+    document.getElementById('pcUserComplemento').value = u.complemento || '';
+    document.getElementById('pcUserBairro').value = u.bairro || '';
+    document.getElementById('pcUserCidade').value = u.cidade || '';
+    document.getElementById('pcUserUf').value = u.uf || '';
+    document.getElementById('pcCepStatus').innerText = '';
+
+    definirStatusTogglePC(String(u.status || 'SIM').toUpperCase() === 'SIM' ? 'SIM' : 'NÃO');
+    selecionarNivelUsuarioPC(u.nivelAcesso || 'ASSOCIADO');
+    renderizarListaUsuariosPC();
+
+    const formCard = document.getElementById('pcFormUsuarioCard');
+    formCard.style.display = 'block';
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function novoUsuarioPC() {
+    pcUsuarioSelecionadoId = '';
+    document.getElementById('pcTituloFormUsuario').innerText = 'Novo Usuário';
+    [
+      'pcUserId', 'pcUserIdentidade', 'pcUserNomeCompleto', 'pcUserCpf',
+      'pcUserEmailLogin', 'pcUserSenha', 'pcUserOab', 'pcUserTelefone',
+      'pcUserEmailProf', 'pcUserPix', 'pcUserCep', 'pcUserLogradouro',
+      'pcUserNumero', 'pcUserComplemento', 'pcUserBairro', 'pcUserCidade', 'pcUserUf'
+    ].forEach(function(id) {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('pcUserSenha').placeholder = '••••••••';
+    document.getElementById('pcCepStatus').innerText = '';
+    definirStatusTogglePC('SIM');
+    selecionarNivelUsuarioPC('ASSOCIADO');
+    renderizarListaUsuariosPC();
+
+    const formCard = document.getElementById('pcFormUsuarioCard');
+    formCard.style.display = 'block';
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function definirStatusTogglePC(valor) {
+    const ativo = valor === 'SIM';
+    document.getElementById('pcUserStatus').value = ativo ? 'SIM' : 'NÃO';
+    const btn = document.getElementById('pcBtnToggleStatus');
+    const lbl = document.getElementById('pcLabelToggleStatus');
+    if (ativo) {
+      btn.classList.remove('bloqueado');
+      lbl.innerText = 'ACESSO ATIVO';
+    } else {
+      btn.classList.add('bloqueado');
+      lbl.innerText = 'ACESSO BLOQUEADO';
+    }
+  }
+
+  function alternarStatusUsuarioPC() {
+    const atual = document.getElementById('pcUserStatus').value;
+    definirStatusTogglePC(atual === 'SIM' ? 'NÃO' : 'SIM');
+  }
+
+  function selecionarNivelUsuarioPC(nivel) {
+    const n = String(nivel || 'ASSOCIADO').toUpperCase();
+    document.getElementById('pcUserNivel').value = n;
+    document.querySelectorAll('.pc-nivel-opt').forEach(function(el) {
+      if (el.getAttribute('data-nivel') === n) {
+        el.classList.add('active');
+      } else {
+        el.classList.remove('active');
+      }
+    });
+  }
+
+  function aplicarMascaraCpfPC(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9) {
+      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    } else if (v.length > 6) {
+      v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    } else if (v.length > 3) {
+      v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+    }
+    input.value = v;
+  }
+
+  function aplicarMascaraCepPC(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 8);
+    if (v.length > 5) {
+      v = v.replace(/(\d{5})(\d{1,3})/, '$1-$2');
+    } else {
+      v = v;
+    }
+    input.value = v;
+    if (v.length === 8) {
+      buscarCepUsuarioPC();
+    }
+  }
+
+  function buscarCepUsuarioPC() {
+    const cepDigits = (document.getElementById('pcUserCep').value || '').replace(/\D/g, '');
+    const statusEl = document.getElementById('pcCepStatus');
+    if (cepDigits.length !== 8) {
+      statusEl.innerText = '';
+      return;
+    }
+
+    statusEl.style.color = '#8a6428';
+    statusEl.innerText = 'Buscando endereço...';
+
+    fetch('https://viacep.com.br/ws/' + cepDigits + '/json/')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.erro) {
+          statusEl.style.color = '#dc2626';
+          statusEl.innerText = 'CEP não encontrado.';
+          return;
+        }
+        document.getElementById('pcUserLogradouro').value = data.logradouro || '';
+        document.getElementById('pcUserBairro').value = data.bairro || '';
+        document.getElementById('pcUserCidade').value = data.localidade || '';
+        document.getElementById('pcUserUf').value = (data.uf || '').toUpperCase();
+        statusEl.style.color = '#059669';
+        statusEl.innerText = 'Endereço localizado!';
+        document.getElementById('pcUserNumero').focus();
+      })
+      .catch(function() {
+        statusEl.style.color = '#dc2626';
+        statusEl.innerText = 'Erro ao consultar CEP.';
+      });
+  }
+
+  function salvarUsuarioPC() {
+    const dados = {
+      _id: document.getElementById('pcUserId').value,
+      identidade: document.getElementById('pcUserIdentidade').value,
+      nomeCompleto: document.getElementById('pcUserNomeCompleto').value,
+      cpf: document.getElementById('pcUserCpf').value,
+      emailLogin: document.getElementById('pcUserEmailLogin').value,
+      status: document.getElementById('pcUserStatus').value,
+      nivelAcesso: document.getElementById('pcUserNivel').value,
+      senha: document.getElementById('pcUserSenha').value,
+      oab: document.getElementById('pcUserOab').value,
+      telefone: document.getElementById('pcUserTelefone').value,
+      emailProfissional: document.getElementById('pcUserEmailProf').value,
+      pix: document.getElementById('pcUserPix').value,
+      cep: document.getElementById('pcUserCep').value,
+      logradouro: document.getElementById('pcUserLogradouro').value,
+      numero: document.getElementById('pcUserNumero').value,
+      complemento: document.getElementById('pcUserComplemento').value,
+      bairro: document.getElementById('pcUserBairro').value,
+      cidade: document.getElementById('pcUserCidade').value,
+      uf: document.getElementById('pcUserUf').value
+    };
+
+    mostrarStatus('statusPainelControle', 'loading', 'Salvando usuário no Cloud Firestore...');
+    metatronChamarBackend("pcSalvarUsuario", {
+      emailSolicitante: emailUsuarioLogado,
+      dados: dados
+    })
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusPainelControle', 'err', (res && res.erro) ? res.erro : 'Erro ao salvar usuário.');
+          return;
+        }
+        pcUsuarioSelecionadoId = (res.usuario && res.usuario._id) || '';
+        document.getElementById('pcUserId').value = pcUsuarioSelecionadoId;
+        mostrarStatus('statusPainelControle', 'ok', 'Usuário salvo com sucesso no Firestore!');
+        carregarUsuariosPC();
+      })
+      .withFailureHandler(function(err) {
+        mostrarStatus('statusPainelControle', 'err', 'Erro ao salvar usuário: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+</script>

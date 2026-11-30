@@ -1,0 +1,1294 @@
+<!-- ==============================================================
+     TELA 1: INÍCIO & PAINEL GERENCIAL (03_P_Inicio.html)
+     ============================================================== -->
+<style>
+  .inicio-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border, #d5d9e2);
+  }
+
+  .inicio-brand-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .inicio-brand-title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: 2.5px;
+    color: var(--text-main, #1f2937);
+  }
+
+  .inicio-brand-subtitle {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted, #6b7280);
+  }
+
+  .inicio-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .inicio-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .inicio-kpi-card {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #d5d9e2);
+    border-top: 3px solid var(--primary, #b38b4d);
+    border-radius: 12px;
+    padding: 22px 18px;
+    min-height: 126px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .inicio-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08);
+    border-color: var(--primary, #b38b4d);
+  }
+
+  .inicio-kpi-card.active-card {
+    box-shadow: 0 0 0 2px rgba(179, 139, 77, 0.25), 0 8px 20px rgba(17, 24, 39, 0.08);
+  }
+
+  .inicio-kpi-card.inicio-kpi-alert {
+    border-top-color: #b45309;
+  }
+
+  .inicio-kpi-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted, #6b7280);
+  }
+
+  .inicio-kpi-value {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-main, #1f2937);
+  }
+
+  .inicio-kpi-card.inicio-kpi-alert .inicio-kpi-value {
+    color: #991b1b;
+  }
+
+  .btn-ficha-completa-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto !important;
+    margin-top: 6px !important;
+    padding: 5px 11px !important;
+    border-radius: 6px !important;
+    border: 1px solid #b38b4d !important;
+    background: #fcf7ec !important;
+    color: #8a6428 !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-ficha-completa-inline:hover {
+    background: var(--text-main, #121418) !important;
+    color: var(--primary, #f3d28f) !important;
+    border-color: var(--text-main, #121418) !important;
+  }
+
+  /* JANELA POP-UP GRANDE DE FICHA COMPLETA */
+  .ficha-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 20, 24, 0.62);
+    backdrop-filter: blur(2px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease forwards;
+  }
+
+  .ficha-modal-box {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #d5d9e2);
+    border-top: 4px solid var(--primary, #b38b4d);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 920px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 26px 54px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+  }
+
+  .ficha-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 26px;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    background: #faf7f0;
+  }
+
+  .ficha-modal-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main, #1f2937);
+    margin: 0;
+  }
+
+  .ficha-modal-sub {
+    font-size: 0.82rem;
+    color: var(--text-muted, #6b7280);
+    margin-top: 3px;
+  }
+
+  .ficha-modal-body {
+    padding: 22px 26px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .ficha-sec-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #8a6428;
+    margin: 18px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e5dcc8;
+  }
+
+  .ficha-sec-title:first-child {
+    margin-top: 0;
+  }
+
+  .ficha-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ficha-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ficha-grid-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.7fr) minmax(0, 1.1fr);
+    gap: 14px;
+  }
+
+  .ficha-grid-cidade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 0.55fr);
+    gap: 14px;
+  }
+
+  .ficha-field label {
+    margin-top: 0 !important;
+    margin-bottom: 5px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .ficha-field input,
+  .ficha-field select {
+    margin-top: 0 !important;
+    padding: 10px 12px !important;
+    font-size: 0.9rem !important;
+  }
+
+  .ficha-status-msg {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .ficha-status-msg.loading {
+    display: block;
+    background: #fcf9f2;
+    color: #8a6428;
+    border: 1px solid #e5d2a7;
+  }
+
+  .ficha-status-msg.err {
+    display: block;
+    background: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #e57373;
+  }
+
+  .ficha-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 26px;
+    border-top: 1px solid var(--border, #e5e7eb);
+    background: #fafafa;
+  }
+
+  .ficha-modal-footer button {
+    width: auto !important;
+    margin-top: 0 !important;
+    padding: 11px 20px !important;
+    font-size: 0.82rem !important;
+  }
+
+  @media (max-width: 1080px) {
+    .inicio-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .ficha-grid-2,
+    .ficha-grid-3,
+    .ficha-grid-end,
+    .ficha-grid-cidade {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .inicio-kpi-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<!-- JANELA POP-UP GRANDE: FICHA COMPLETA DO CLIENTE -->
+<div id="modalFichaCompletaCliente" class="ficha-modal-overlay">
+  <div class="ficha-modal-box">
+    <div class="ficha-modal-header">
+      <div>
+        <h3 id="fichaModalTitulo" class="ficha-modal-title">Ficha Completa do Cliente</h3>
+        <div id="fichaModalSubtitulo" class="ficha-modal-sub">Edite todas as informações cadastrais e salve no Firestore</div>
+      </div>
+      <button type="button" class="btn-close-drill" onclick="fecharModalFichaCompleta()">✕ Fechar</button>
+    </div>
+
+    <div class="ficha-modal-body">
+      <input type="hidden" id="fichaIdDoc">
+      <input type="hidden" id="fichaColecao">
+      <input type="hidden" id="fichaOrigem">
+      <input type="hidden" id="fichaCpfOriginal">
+
+      <div id="fichaLoadingBanner" class="ficha-status-msg loading">Carregando dados completos do cliente...</div>
+      <div id="fichaErroBanner" class="ficha-status-msg err"></div>
+
+      <div id="fichaCamposContainer">
+        <div class="ficha-sec-title">1. Qualificação Pessoal</div>
+        <div class="ficha-grid-2">
+          <div class="ficha-field">
+            <label for="fichaNomeCompleto">Nome Completo</label>
+            <input type="text" id="fichaNomeCompleto" placeholder="Nome completo do cliente">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaCpf">CPF</label>
+            <input type="text" id="fichaCpf" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfFicha_(this)">
+          </div>
+        </div>
+
+        <div class="ficha-grid-3" style="margin-top: 12px;">
+          <div class="ficha-field">
+            <label for="fichaRg">RG</label>
+            <input type="text" id="fichaRg" maxlength="15" placeholder="Ex: 37.798.351-2">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaNacionalidade">Nacionalidade</label>
+            <input type="text" id="fichaNacionalidade" placeholder="Ex: brasileiro (a)">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaEstadoCivil">Estado Civil</label>
+            <select id="fichaEstadoCivil" class="form-select" onchange="alternarCamposConjugeFicha_()">
+              <option value="">Selecione...</option>
+              <option value="solteiro (a)">Solteiro(a)</option>
+              <option value="casado (a)">Casado(a)</option>
+              <option value="divorciado (a)">Divorciado(a)</option>
+              <option value="viúvo (a)">Viúvo(a)</option>
+              <option value="união estável">União Estável</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fichaBlocoConjuge" style="display: none; margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #fcf9f2; border-left: 3.5px solid var(--primary, #b38b4d);">
+          <div class="ficha-grid-2">
+            <div class="ficha-field">
+              <label for="fichaProfissaoConjuge">Profissão / Ocupação do Cônjuge</label>
+              <input type="text" id="fichaProfissaoConjuge" placeholder="Ex: Vendedor(a), Do lar...">
+            </div>
+            <div class="ficha-field">
+              <label for="fichaSituacaoTrabalhoConjuge">Situação de Trabalho do Cônjuge</label>
+              <select id="fichaSituacaoTrabalhoConjuge" class="form-select">
+                <option value="">Selecione...</option>
+                <option value="CLT">CLT</option>
+                <option value="PJ">PJ</option>
+                <option value="Autônomo">Autônomo</option>
+                <option value="Aposentado">Aposentado</option>
+                <option value="Estudante">Estudante</option>
+                <option value="Sem Renda Fixa">Sem Renda Fixa</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ficha-grid-3" style="margin-top: 12px;">
+          <div class="ficha-field">
+            <label for="fichaProfissao">Profissão / Ocupação</label>
+            <input type="text" id="fichaProfissao" placeholder="Profissão do cliente">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaSituacaoTrabalho">Situação de Trabalho</label>
+            <select id="fichaSituacaoTrabalho" class="form-select">
+              <option value="">Selecione...</option>
+              <option value="CLT">CLT</option>
+              <option value="PJ">PJ</option>
+              <option value="Autônomo">Autônomo</option>
+              <option value="Afastado">Afastado</option>
+              <option value="Benefício Social">Benefício Social</option>
+              <option value="Aposentado">Aposentado</option>
+              <option value="Estudante">Estudante</option>
+              <option value="Sem Renda Fixa">Sem Renda Fixa</option>
+            </select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaDetalheTrabalho">Detalhe Trabalho / Renda / Benefício</label>
+            <input type="text" id="fichaDetalheTrabalho" placeholder="Renda, motivo ou benefício">
+          </div>
+        </div>
+
+        <div class="ficha-sec-title">2. Contato</div>
+        <div class="ficha-grid-3">
+          <div class="ficha-field">
+            <label for="fichaTelefone">Telefone / WhatsApp</label>
+            <input type="text" id="fichaTelefone" maxlength="16" placeholder="(11) 99999-9999" oninput="aplicarMascaraTelefoneFicha_(this)">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaEmail">E-mail</label>
+            <input type="email" id="fichaEmail" placeholder="cliente@exemplo.com">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaCodigoAcesso">Código de Acesso (Portal)</label>
+            <input type="text" id="fichaCodigoAcesso" maxlength="12" placeholder="6 dígitos">
+          </div>
+        </div>
+
+        <div class="ficha-sec-title">3. Endereço Residencial</div>
+        <div class="ficha-grid-end">
+          <div class="ficha-field">
+            <label for="fichaLogradouro">Logradouro (Rua / Avenida)</label>
+            <input type="text" id="fichaLogradouro" placeholder="Rua, Avenida...">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaNumero">Número</label>
+            <input type="text" id="fichaNumero" placeholder="Nº">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaCep">CEP</label>
+            <input type="text" id="fichaCep" maxlength="9" placeholder="00000-000" oninput="aplicarMascaraCepFicha_(this)" onblur="buscarCepFichaCompleta_()">
+            <div id="fichaCepStatus" class="cep-hint"></div>
+          </div>
+        </div>
+
+        <div class="ficha-grid-cidade" style="margin-top: 12px;">
+          <div class="ficha-field">
+            <label for="fichaComplemento">Complemento</label>
+            <input type="text" id="fichaComplemento" placeholder="Apto, Bloco, Sala...">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaBairro">Bairro</label>
+            <input type="text" id="fichaBairro" placeholder="Bairro">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaCidade">Cidade</label>
+            <input type="text" id="fichaCidade" placeholder="Cidade">
+          </div>
+        </div>
+
+        <div class="ficha-grid-3" style="margin-top: 12px;">
+          <div class="ficha-field">
+            <label for="fichaUf">UF</label>
+            <input type="text" id="fichaUf" maxlength="2" placeholder="SP" style="text-transform: uppercase;">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaImpostoRenda">Imposto de Renda</label>
+            <select id="fichaImpostoRenda" class="form-select">
+              <option value="">Selecione...</option>
+              <option value="Declarante">Declarante</option>
+              <option value="Isento">Isento</option>
+              <option value="Nunca Declarou">Nunca Declarou</option>
+            </select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaPatrimonio">Patrimônio / Bens</label>
+            <select id="fichaPatrimonio" class="form-select">
+              <option value="">Selecione...</option>
+              <option value="Apenas Imóveis">Apenas Imóveis</option>
+              <option value="Apenas Veículos">Apenas Veículos</option>
+              <option value="Ambos">Ambos</option>
+              <option value="Nenhum">Nenhum</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ficha-sec-title">4. Área & Status no Painel</div>
+        <div class="ficha-grid-4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+          <div class="ficha-field">
+            <label for="fichaArea">Área Jurídica</label>
+            <select id="fichaArea" class="form-select"></select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaCadastro">Cadastro</label>
+            <select id="fichaCadastro" class="form-select"></select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaDocumentos">Documentos</label>
+            <select id="fichaDocumentos" class="form-select"></select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaBreveRelato">Breve Relato</label>
+            <select id="fichaBreveRelato" class="form-select"></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ficha-modal-footer">
+      <button type="button" class="btn-modal-cancel" onclick="fecharModalFichaCompleta()">Cancelar</button>
+      <button type="button" id="btnSalvarFichaCompleta" class="btn-success" onclick="salvarFichaCompletaCliente()">Salvar Ficha Completa</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-welcome" class="view-section active">
+  <div class="inicio-header-bar">
+    <div class="inicio-brand-group">
+      <h1 class="cinzel inicio-brand-title">METATRON</h1>
+      <div class="inicio-brand-subtitle">PAINEL DO ADVOGADO • VISÃO GERAL</div>
+    </div>
+
+    <div class="inicio-header-actions">
+      <button type="button" class="btn-refresh-kpi" id="btnAtualizarResumo" onclick="carregarResumoGerencial()">
+        ↻ Atualizar Indicadores
+      </button>
+      <div class="welcome-greeting-inline" id="saudacaoTexto"></div>
+    </div>
+  </div>
+
+  <div id="statusResumo" class="status" style="margin-bottom: 20px;"></div>
+
+  <!-- CARTÕES INTERATIVOS (KPIs) -->
+  <div class="inicio-kpi-grid">
+    <div class="inicio-kpi-card" id="card-kpi-clientes" onclick="abrirDetalheKpi('clientes')">
+      <div class="inicio-kpi-label">Total de Clientes</div>
+      <div class="inicio-kpi-value" id="kpiTotalClientes">—</div>
+    </div>
+
+    <div class="inicio-kpi-card" id="card-kpi-areas" onclick="abrirDetalheKpi('areas')">
+      <div class="inicio-kpi-label">Áreas de Atuação</div>
+      <div class="inicio-kpi-value" id="kpiTotalAreas">—</div>
+    </div>
+
+    <div class="inicio-kpi-card inicio-kpi-alert" id="card-kpi-docs" onclick="abrirDetalheKpi('docs')">
+      <div class="inicio-kpi-label">Documentos Pendentes</div>
+      <div class="inicio-kpi-value" id="kpiPendDocs">—</div>
+    </div>
+
+    <div class="inicio-kpi-card inicio-kpi-alert" id="card-kpi-relato" onclick="abrirDetalheKpi('relato')">
+      <div class="inicio-kpi-label">Breve Relato Pendente</div>
+      <div class="inicio-kpi-value" id="kpiPendRelato">—</div>
+    </div>
+  </div>
+
+  <!-- ÁREA EXPANSÍVEL DE DETALHES -->
+  <div class="drilldown-panel" id="painelDetalheKpi">
+    <div class="drilldown-header">
+      <div class="drilldown-title-wrap">
+        <div class="drilldown-title" id="tituloDetalheKpi">Detalhamento</div>
+        <span class="title-count-pill" id="contadorDetalheKpi">0 registros</span>
+      </div>
+      <div class="drilldown-controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="inputBuscaCliente" placeholder="Buscar por Nome ou CPF..." oninput="aplicarFiltroBusca()">
+        </div>
+        <button type="button" class="btn-close-drill" onclick="fecharDetalheKpi()">✕ Fechar Lista</button>
+      </div>
+    </div>
+
+    <div id="blocoAreasDrilldown" style="display: none;">
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+        Selecione uma área jurídica abaixo para filtrar os clientes vinculados:
+      </p>
+      <div class="areas-grid" id="gridAreasChips"></div>
+    </div>
+
+    <div class="table-responsive" id="blocoTabelaClientes">
+      <table class="clients-table">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>CPF</th>
+            <th>Área Jurídica</th>
+            <th>Cadastro</th>
+            <th>Documentos</th>
+            <th>Breve Relato</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabelaClientes"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================================================
+     SCRIPTS DA TELA INICIAL (KPIs, FILTROS E EDIÇÃO DE CLIENTES)
+     ============================================================== -->
+<script>
+  const OPCOES_CADASTRO = ['Concluído', 'Pendente (Portal 01)', 'Em Atualização', 'Incompleto'];
+  const OPCOES_DOCUMENTOS = ['Enviados', 'Pendente', 'Parcial', 'Em Análise', 'Dispensado'];
+  const OPCOES_RELATO = ['Concluído', 'Pendente', 'Em Revisão', 'Dispensado'];
+
+  const SVG_LAPIS = '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+  const SVG_LIXEIRA = '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
+  const SVG_CHECK = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  const SVG_FECHAR = '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+
+  function formatarContadorPill(qtd, singular, plural) {
+    return `${qtd} ${qtd === 1 ? singular : plural}`;
+  }
+
+  function carregarResumoGerencial() {
+    const btn = document.getElementById('btnAtualizarResumo');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = '↻ Carregando...';
+    }
+
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    metatronChamarBackend("obterResumoGerencial", { usuarioContexto: emailCtx })
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '↻ Atualizar Indicadores';
+        }
+
+        if (!res || !res.sucesso) {
+          mostrarStatus('statusResumo', 'err', (res && res.erro) ? res.erro : 'Não foi possível carregar os indicadores.');
+          return;
+        }
+
+        document.getElementById('statusResumo').style.display = 'none';
+        dadosResumoCache = res;
+        linhaEmEdicao = null;
+
+        document.getElementById('kpiTotalClientes').innerText = res.totais.clientes;
+        document.getElementById('kpiTotalAreas').innerText = res.totais.areas;
+        document.getElementById('kpiPendDocs').innerText = res.totais.pendentesDocumentos;
+        document.getElementById('kpiPendRelato').innerText = res.totais.pendentesRelato;
+
+        if (typeof filtrarSelectClientesContrato === 'function') {
+          filtrarSelectClientesContrato();
+        }
+
+        if (modoDetalheAtual) {
+          abrirDetalheKpi(modoDetalheAtual);
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '↻ Atualizar Indicadores';
+        }
+        mostrarStatus('statusResumo', 'err', 'Erro ao buscar dados gerenciais: ' + ((err && err.message) || 'Falha de comunicação'));
+      });
+  }
+
+  function abrirDetalheKpi(tipo) {
+    if (!dadosResumoCache) return;
+    modoDetalheAtual = tipo;
+    linhaEmEdicao = null;
+    document.getElementById('inputBuscaCliente').value = '';
+
+    document.querySelectorAll('.inicio-kpi-card').forEach(c => c.classList.remove('active-card'));
+    const cardAlvo = document.getElementById('card-kpi-' + tipo);
+    if (cardAlvo) cardAlvo.classList.add('active-card');
+
+    const painel = document.getElementById('painelDetalheKpi');
+    const tituloEl = document.getElementById('tituloDetalheKpi');
+    const contadorEl = document.getElementById('contadorDetalheKpi');
+    const blocoAreas = document.getElementById('blocoAreasDrilldown');
+
+    painel.style.display = 'block';
+
+    if (tipo === 'clientes') {
+      tituloEl.innerText = 'Clientes Cadastrados';
+      blocoAreas.style.display = 'none';
+      listaBaseFiltrada = dadosResumoCache.clientes;
+      contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'cliente', 'clientes');
+      renderizarTabelaClientes(listaBaseFiltrada);
+    } else if (tipo === 'areas') {
+      tituloEl.innerText = 'Áreas Jurídicas Ativas';
+      blocoAreas.style.display = 'block';
+      listaBaseFiltrada = dadosResumoCache.clientes;
+      contadorEl.innerText = formatarContadorPill(dadosResumoCache.areas.length, 'área', 'áreas');
+      renderizarChipsAreas(dadosResumoCache.areas);
+      renderizarTabelaClientes(listaBaseFiltrada);
+    } else if (tipo === 'docs') {
+      listaBaseFiltrada = dadosResumoCache.clientes.filter(c => !c.docsConcluidos);
+      tituloEl.innerText = 'Documentos Pendentes — Portal 02';
+      contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'pendência', 'pendências');
+      blocoAreas.style.display = 'none';
+      renderizarTabelaClientes(listaBaseFiltrada);
+    } else if (tipo === 'relato') {
+      listaBaseFiltrada = dadosResumoCache.clientes.filter(c => !c.relatoConcluido);
+      tituloEl.innerText = 'Breve Relato Pendente';
+      contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'pendência', 'pendências');
+      blocoAreas.style.display = 'none';
+      renderizarTabelaClientes(listaBaseFiltrada);
+    }
+  }
+
+  function aplicarFiltroBusca() {
+    linhaEmEdicao = null;
+    const termo = document.getElementById('inputBuscaCliente').value.trim().toLowerCase();
+    const termoNumeros = termo.replace(/\D/g, '');
+
+    if (!termo) {
+      document.getElementById('contadorDetalheKpi').innerText = formatarContadorPill(listaBaseFiltrada.length, 'cliente', 'clientes');
+      renderizarTabelaClientes(listaBaseFiltrada);
+      return;
+    }
+
+    const resultado = listaBaseFiltrada.filter(function(c) {
+      const matchNome = c.nome.toLowerCase().includes(termo);
+      const matchCpfFormatado = c.cpf.toLowerCase().includes(termo);
+      const matchCpfNumeros = termoNumeros.length > 0 && (c.cpfLimpo || '').includes(termoNumeros);
+      return matchNome || matchCpfFormatado || matchCpfNumeros;
+    });
+
+    document.getElementById('contadorDetalheKpi').innerText = formatarContadorPill(resultado.length, 'encontrado', 'encontrados');
+    renderizarTabelaClientes(resultado);
+  }
+
+  function fecharDetalheKpi() {
+    modoDetalheAtual = null;
+    linhaEmEdicao = null;
+    document.querySelectorAll('.inicio-kpi-card').forEach(c => c.classList.remove('active-card'));
+    document.getElementById('painelDetalheKpi').style.display = 'none';
+  }
+
+  function renderizarChipsAreas(areas) {
+    const grid = document.getElementById('gridAreasChips');
+    grid.innerHTML = '';
+
+    if (!areas || areas.length === 0) {
+      grid.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma área identificada até o momento.</p>';
+      return;
+    }
+
+    const chipTodas = document.createElement('div');
+    chipTodas.className = 'area-chip selected-area';
+    chipTodas.innerHTML = `<span class="area-chip-name">Todas as Áreas</span><span class="area-chip-count">${dadosResumoCache.clientes.length}</span>`;
+    chipTodas.onclick = function() {
+      linhaEmEdicao = null;
+      document.querySelectorAll('.area-chip').forEach(el => el.classList.remove('selected-area'));
+      chipTodas.classList.add('selected-area');
+      document.getElementById('inputBuscaCliente').value = '';
+      listaBaseFiltrada = dadosResumoCache.clientes;
+      document.getElementById('tituloDetalheKpi').innerText = 'Todas as Áreas Jurídicas';
+      document.getElementById('contadorDetalheKpi').innerText = formatarContadorPill(listaBaseFiltrada.length, 'cliente', 'clientes');
+      renderizarTabelaClientes(listaBaseFiltrada);
+    };
+    grid.appendChild(chipTodas);
+
+    areas.forEach(function(item) {
+      const chip = document.createElement('div');
+      chip.className = 'area-chip';
+      chip.innerHTML = `<span class="area-chip-name">${escaparTexto(item.area)}</span><span class="area-chip-count">${item.quantidade}</span>`;
+      chip.onclick = function() {
+        linhaEmEdicao = null;
+        document.querySelectorAll('.area-chip').forEach(el => el.classList.remove('selected-area'));
+        chip.classList.add('selected-area');
+        document.getElementById('inputBuscaCliente').value = '';
+        listaBaseFiltrada = dadosResumoCache.clientes.filter(c => c.area === item.area);
+        document.getElementById('tituloDetalheKpi').innerText = item.area;
+        document.getElementById('contadorDetalheKpi').innerText = formatarContadorPill(listaBaseFiltrada.length, 'cliente', 'clientes');
+        renderizarTabelaClientes(listaBaseFiltrada);
+      };
+      grid.appendChild(chip);
+    });
+  }
+
+  function montarSelectHtml(campo, opcoes, valorAtual, desabilitado) {
+    const listaFinal = opcoes.slice();
+    if (valorAtual && listaFinal.indexOf(valorAtual) === -1) {
+      listaFinal.unshift(valorAtual);
+    }
+    const optsHtml = listaFinal.map(function(op) {
+      const sel = op === valorAtual ? 'selected' : '';
+      return `<option value="${escaparTexto(op)}" ${sel}>${escaparTexto(op)}</option>`;
+    }).join('');
+
+    return `<select class="inline-edit-select" data-campo="${campo}" ${desabilitado ? 'disabled' : ''}>${optsHtml}</select>`;
+  }
+
+  function popularSelectFicha_(selectId, opcoes, valorAtual) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const lista = opcoes.slice();
+    const val = String(valorAtual || '').trim();
+    if (val && !lista.some(function(item) { return String(item).toLowerCase() === val.toLowerCase(); })) {
+      lista.unshift(val);
+    }
+    sel.innerHTML = lista.map(function(op) {
+      const isSel = String(op).toLowerCase() === val.toLowerCase();
+      return `<option value="${escaparTexto(op)}" ${isSel ? 'selected' : ''}>${escaparTexto(op)}</option>`;
+    }).join('');
+    if (val) {
+      const match = Array.prototype.find.call(sel.options, function(o) {
+        return String(o.value).toLowerCase() === val.toLowerCase();
+      });
+      if (match) sel.value = match.value;
+    }
+  }
+
+  function obterListaAreasDisponiveis_() {
+    const mapaAreasOrdenadas = {};
+    ['Em Triagem', 'Outros'].concat((dadosResumoCache && dadosResumoCache.sugestoesAreas) || []).forEach(function(a) {
+      const limpo = String(a || '').trim();
+      if (limpo) mapaAreasOrdenadas[limpo] = true;
+    });
+    return Object.keys(mapaAreasOrdenadas).sort(function(a, b) {
+      return a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
+    });
+  }
+
+  function obterBadgeStatusHtml(valor, listaPositivos, listaPendentes) {
+    const vLow = String(valor || '').toLowerCase();
+    if (listaPositivos.indexOf(vLow) !== -1) {
+      return `<span class="badge-status badge-ok">${escaparTexto(valor)}</span>`;
+    }
+    if (listaPendentes.indexOf(vLow) !== -1) {
+      return `<span class="badge-status badge-pend">${escaparTexto(valor)}</span>`;
+    }
+    return `<span class="badge-status badge-neutral">${escaparTexto(valor)}</span>`;
+  }
+
+  function renderizarTabelaClientes(lista) {
+    listaExibidaAtual = lista || [];
+    const tbody = document.getElementById('corpoTabelaClientes');
+    tbody.innerHTML = '';
+
+    if (listaExibidaAtual.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhum cliente encontrado neste filtro.</td></tr>';
+      return;
+    }
+
+    const areasBase = obterListaAreasDisponiveis_();
+
+    listaExibidaAtual.forEach(function(c, idx) {
+      const idUnico = c.idDoc || c.cpfLimpo || `${c.origem || 'FS'}_${idx}`;
+      const chaveLinha = `${c.origem || 'FS'}_${idUnico}`;
+      const emEdicao = linhaEmEdicao === chaveLinha;
+      const isCodex = c.origem === 'CODEX';
+
+      const tr = document.createElement('tr');
+      tr.id = `tr_${idx}_${String(idUnico).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+
+      const argIdDoc = escaparAtributo(c.idDoc || '');
+      const argColecao = escaparAtributo(c.colecaoFirestore || '');
+      const argCpfLimpo = escaparAtributo(c.cpfLimpo || '');
+      const argNome = escaparAtributo(c.nome || '');
+      const argCpf = escaparAtributo(c.cpf || '');
+      const argOrigem = escaparAtributo(c.origem || 'FIRESTORE');
+
+      if (emEdicao) {
+        tr.innerHTML = `
+          <td>
+            <div><strong>${escaparTexto(c.nome)}</strong></div>
+            <button type="button" class="btn-ficha-completa-inline" title="Abrir janela com todos os dados do cliente"
+              onclick="abrirModalFichaCompleta('${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}')">
+              ✎ Ficha completa
+            </button>
+          </td>
+          <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
+          <td>${montarSelectHtml('area', areasBase, c.area, false)}</td>
+          <td>${montarSelectHtml('cadastro', OPCOES_CADASTRO, c.cadastro, isCodex)}</td>
+          <td>${montarSelectHtml('documentos', OPCOES_DOCUMENTOS, c.documentos, isCodex)}</td>
+          <td>${montarSelectHtml('breveRelato', OPCOES_RELATO, c.breveRelato, isCodex)}</td>
+          <td>
+            <div class="action-btns-cell">
+              <button type="button" class="btn-icon-action btn-icon-confirm" title="Salvar alterações"
+                onclick="confirmarSalvarLinha('${tr.id}', '${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}')">
+                ${SVG_CHECK}
+              </button>
+              <button type="button" class="btn-icon-action btn-icon-cancel" title="Cancelar edição"
+                onclick="cancelarEdicaoLinha()">
+                ${SVG_FECHAR}
+              </button>
+            </div>
+          </td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td><strong>${escaparTexto(c.nome)}</strong></td>
+          <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
+          <td><span class="badge-area">${escaparTexto(c.area)}</span></td>
+          <td>${obterBadgeStatusHtml(c.cadastro, ['concluído', 'concluido'], ['pendente', 'pendente (portal 01)', 'incompleto'])}</td>
+          <td>${obterBadgeStatusHtml(c.documentos, ['enviados', 'concluído', 'concluido'], ['pendente'])}</td>
+          <td>${obterBadgeStatusHtml(c.breveRelato, ['concluído', 'concluido'], ['pendente'])}</td>
+          <td>
+            <div class="action-btns-cell">
+              <button type="button" class="btn-icon-action btn-icon-edit" title="Editar status do cliente"
+                onclick="ativarEdicaoLinha('${chaveLinha}')">
+                ${SVG_LAPIS}
+              </button>
+              <button type="button" class="btn-icon-action btn-icon-del" title="Excluir cliente"
+                onclick="confirmarExcluirLinha('${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}', '${argCpf}')">
+                ${SVG_LIXEIRA}
+              </button>
+            </div>
+          </td>
+        `;
+      }
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function ativarEdicaoLinha(chaveLinha) {
+    linhaEmEdicao = chaveLinha;
+    renderizarTabelaClientes(listaExibidaAtual);
+  }
+
+  function cancelarEdicaoLinha() {
+    linhaEmEdicao = null;
+    renderizarTabelaClientes(listaExibidaAtual);
+  }
+
+  // ---------------- JANELA POP-UP GRANDE: FICHA COMPLETA ----------------
+  function alternarCamposConjugeFicha_() {
+    const ec = String(document.getElementById('fichaEstadoCivil').value || '').toLowerCase();
+    const bloco = document.getElementById('fichaBlocoConjuge');
+    if (!bloco) return;
+    bloco.style.display = (ec.indexOf('casado') !== -1 || ec.indexOf('estável') !== -1 || ec.indexOf('estavel') !== -1)
+      ? 'block'
+      : 'none';
+  }
+
+  function aplicarMascaraCpfFicha_(input) {
+    let v = String(input.value || '').replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9) {
+      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    } else if (v.length > 6) {
+      v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    } else if (v.length > 3) {
+      v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+    }
+    input.value = v;
+  }
+
+  function aplicarMascaraTelefoneFicha_(input) {
+    let v = String(input.value || '').replace(/\D/g, '').slice(0, 11);
+    if (v.length > 10) {
+      v = v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+    } else if (v.length > 6) {
+      v = v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    } else if (v.length > 2) {
+      v = v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+    }
+    input.value = v;
+  }
+
+  function aplicarMascaraCepFicha_(input) {
+    let v = String(input.value || '').replace(/\D/g, '').slice(0, 8);
+    if (v.length > 5) {
+      v = v.replace(/(\d{5})(\d{1,3})/, '$1-$2');
+    }
+    input.value = v;
+    if (v.length === 8) {
+      buscarCepFichaCompleta_();
+    }
+  }
+
+  function buscarCepFichaCompleta_() {
+    const cepDigits = String(document.getElementById('fichaCep').value || '').replace(/\D/g, '');
+    const statusEl = document.getElementById('fichaCepStatus');
+    if (!statusEl) return;
+
+    if (cepDigits.length !== 8) {
+      statusEl.innerText = '';
+      return;
+    }
+
+    statusEl.style.color = '#8a6428';
+    statusEl.innerText = 'Buscando endereço pelo CEP...';
+
+    fetch('https://viacep.com.br/ws/' + cepDigits + '/json/')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data && data.erro) {
+          statusEl.style.color = '#b71c1c';
+          statusEl.innerText = 'CEP não encontrado.';
+          return;
+        }
+        document.getElementById('fichaLogradouro').value = data.logradouro || '';
+        document.getElementById('fichaBairro').value = data.bairro || '';
+        document.getElementById('fichaCidade').value = data.localidade || '';
+        document.getElementById('fichaUf').value = (data.uf || '').toUpperCase();
+        statusEl.style.color = '#1b5e20';
+        statusEl.innerText = 'Endereço localizado!';
+      })
+      .catch(function() {
+        statusEl.style.color = '#b71c1c';
+        statusEl.innerText = 'Erro ao consultar CEP.';
+      });
+  }
+
+  function preencherModalFichaCompleta_(ficha, fallbackResumo) {
+    const d = Object.assign({}, fallbackResumo || {}, ficha || {});
+    const nomeFmt = d.nomeCompleto || d.nome || '';
+
+    document.getElementById('fichaModalTitulo').innerText = 'Ficha Completa — ' + (nomeFmt || 'Cliente');
+    document.getElementById('fichaModalSubtitulo').innerText = 'CPF: ' + (d.cpf || d.cpfLimpo || 'Não informado');
+
+    document.getElementById('fichaIdDoc').value = d.idDoc || '';
+    document.getElementById('fichaColecao').value = d.colecaoFirestore || '';
+    document.getElementById('fichaOrigem').value = d.origem || 'BASE';
+    document.getElementById('fichaCpfOriginal').value = (d.cpfLimpo || d.cpf || '').replace(/\D/g, '');
+
+    document.getElementById('fichaNomeCompleto').value = nomeFmt;
+    document.getElementById('fichaCpf').value = d.cpf || '';
+    document.getElementById('fichaRg').value = d.rg || '';
+    document.getElementById('fichaNacionalidade').value = d.nacionalidade || 'brasileiro (a)';
+
+    popularSelectFicha_(
+      'fichaEstadoCivil',
+      ['solteiro (a)', 'casado (a)', 'divorciado (a)', 'viúvo (a)', 'união estável'],
+      d.estadoCivil || ''
+    );
+    alternarCamposConjugeFicha_();
+
+    document.getElementById('fichaProfissaoConjuge').value = d.profissaoConjuge || '';
+    popularSelectFicha_(
+      'fichaSituacaoTrabalhoConjuge',
+      ['CLT', 'PJ', 'Autônomo', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
+      d.situacaoTrabalhoConjuge || ''
+    );
+
+    document.getElementById('fichaProfissao').value = d.profissao || '';
+    popularSelectFicha_(
+      'fichaSituacaoTrabalho',
+      ['CLT', 'PJ', 'Autônomo', 'Afastado', 'Benefício Social', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
+      d.situacaoTrabalho || ''
+    );
+    document.getElementById('fichaDetalheTrabalho').value = d.detalheTrabalho || '';
+
+    document.getElementById('fichaTelefone').value = d.telefone || '';
+    document.getElementById('fichaEmail').value = d.email || '';
+    document.getElementById('fichaCodigoAcesso').value = d.codigoAcesso || '';
+
+    document.getElementById('fichaLogradouro').value = d.logradouro || '';
+    document.getElementById('fichaNumero').value = d.numero || '';
+    document.getElementById('fichaCep').value = d.cep || '';
+    document.getElementById('fichaCepStatus').innerText = '';
+    document.getElementById('fichaComplemento').value = d.complemento || '';
+    document.getElementById('fichaBairro').value = d.bairro || '';
+    document.getElementById('fichaCidade').value = d.cidade || '';
+    document.getElementById('fichaUf').value = (d.uf || '').toUpperCase();
+
+    popularSelectFicha_(
+      'fichaImpostoRenda',
+      ['Declarante', 'Isento', 'Nunca Declarou'],
+      d.impostoRenda || ''
+    );
+    popularSelectFicha_(
+      'fichaPatrimonio',
+      ['Apenas Imóveis', 'Apenas Veículos', 'Ambos', 'Nenhum'],
+      d.patrimonio || ''
+    );
+
+    popularSelectFicha_('fichaArea', obterListaAreasDisponiveis_(), d.area || 'Em Triagem');
+    popularSelectFicha_('fichaCadastro', OPCOES_CADASTRO, d.cadastro || 'Concluído');
+    popularSelectFicha_('fichaDocumentos', OPCOES_DOCUMENTOS, d.documentos || 'Pendente');
+    popularSelectFicha_('fichaBreveRelato', OPCOES_RELATO, d.breveRelato || 'Pendente');
+  }
+
+  function abrirModalFichaCompleta(origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente) {
+    const overlay = document.getElementById('modalFichaCompletaCliente');
+    const loadingEl = document.getElementById('fichaLoadingBanner');
+    const erroEl = document.getElementById('fichaErroBanner');
+    const camposEl = document.getElementById('fichaCamposContainer');
+    const btnSalvar = document.getElementById('btnSalvarFichaCompleta');
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    const itemResumo = (dadosResumoCache && Array.isArray(dadosResumoCache.clientes))
+      ? dadosResumoCache.clientes.find(function(item) {
+          return (idDoc && item.idDoc === idDoc) || (cpfLimpo && item.cpfLimpo === cpfLimpo);
+        })
+      : null;
+
+    preencherModalFichaCompleta_(itemResumo || {}, {
+      idDoc: idDoc,
+      colecaoFirestore: colecaoFirestore,
+      origem: origem,
+      cpfLimpo: cpfLimpo,
+      nome: nomeCliente
+    });
+
+    erroEl.style.display = 'none';
+    erroEl.innerText = '';
+    loadingEl.style.display = 'block';
+    loadingEl.innerText = 'Carregando dados completos do cliente no Firestore...';
+    camposEl.style.opacity = '0.6';
+    btnSalvar.disabled = true;
+    overlay.style.display = 'flex';
+
+    metatronChamarBackend("obterFichaCompletaClientePainel", {
+      payload: {
+        idDoc: idDoc,
+        colecaoFirestore: colecaoFirestore,
+        cpfLimpo: cpfLimpo,
+        origem: origem,
+        emailSolicitante: emailCtx
+      }
+    })
+      .withSuccessHandler(function(res) {
+        loadingEl.style.display = 'none';
+        camposEl.style.opacity = '1';
+        btnSalvar.disabled = false;
+
+        if (!res || !res.sucesso || !res.ficha) {
+          erroEl.style.display = 'block';
+          erroEl.innerText = (res && res.erro) ? res.erro : 'Não foi possível carregar os dados completos.';
+          return;
+        }
+
+        preencherModalFichaCompleta_(res.ficha, itemResumo || {});
+      })
+      .withFailureHandler(function(err) {
+        loadingEl.style.display = 'none';
+        camposEl.style.opacity = '1';
+        btnSalvar.disabled = false;
+        erroEl.style.display = 'block';
+        erroEl.innerText = 'Erro ao buscar ficha completa: ' + ((err && err.message) || 'Falha de comunicação');
+      });
+  }
+
+  function fecharModalFichaCompleta() {
+    const overlay = document.getElementById('modalFichaCompletaCliente');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function salvarFichaCompletaCliente() {
+    const erroEl = document.getElementById('fichaErroBanner');
+    const btnSalvar = document.getElementById('btnSalvarFichaCompleta');
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+    erroEl.style.display = 'none';
+    erroEl.innerText = '';
+
+    const nomeCompleto = String(document.getElementById('fichaNomeCompleto').value || '').trim();
+    if (!nomeCompleto) {
+      erroEl.style.display = 'block';
+      erroEl.innerText = 'Informe o nome completo do cliente.';
+      return;
+    }
+
+    const payload = {
+      idDoc: document.getElementById('fichaIdDoc').value,
+      colecaoFirestore: document.getElementById('fichaColecao').value,
+      origem: document.getElementById('fichaOrigem').value,
+      cpfOriginal: document.getElementById('fichaCpfOriginal').value,
+      nomeCompleto: nomeCompleto,
+      cpf: document.getElementById('fichaCpf').value,
+      rg: document.getElementById('fichaRg').value,
+      nacionalidade: document.getElementById('fichaNacionalidade').value,
+      estadoCivil: document.getElementById('fichaEstadoCivil').value,
+      profissaoConjuge: document.getElementById('fichaProfissaoConjuge').value,
+      situacaoTrabalhoConjuge: document.getElementById('fichaSituacaoTrabalhoConjuge').value,
+      profissao: document.getElementById('fichaProfissao').value,
+      situacaoTrabalho: document.getElementById('fichaSituacaoTrabalho').value,
+      detalheTrabalho: document.getElementById('fichaDetalheTrabalho').value,
+      telefone: document.getElementById('fichaTelefone').value,
+      email: document.getElementById('fichaEmail').value,
+      codigoAcesso: document.getElementById('fichaCodigoAcesso').value,
+      logradouro: document.getElementById('fichaLogradouro').value,
+      numero: document.getElementById('fichaNumero').value,
+      cep: document.getElementById('fichaCep').value,
+      complemento: document.getElementById('fichaComplemento').value,
+      bairro: document.getElementById('fichaBairro').value,
+      cidade: document.getElementById('fichaCidade').value,
+      uf: document.getElementById('fichaUf').value,
+      impostoRenda: document.getElementById('fichaImpostoRenda').value,
+      patrimonio: document.getElementById('fichaPatrimonio').value,
+      area: document.getElementById('fichaArea').value,
+      cadastro: document.getElementById('fichaCadastro').value,
+      documentos: document.getElementById('fichaDocumentos').value,
+      breveRelato: document.getElementById('fichaBreveRelato').value,
+      emailSolicitante: emailCtx
+    };
+
+    btnSalvar.disabled = true;
+    btnSalvar.innerText = 'Salvando...';
+
+    metatronChamarBackend("salvarFichaCompletaClientePainel", { payload: payload })
+      .withSuccessHandler(function(res) {
+        btnSalvar.disabled = false;
+        btnSalvar.innerText = 'Salvar Ficha Completa';
+
+        if (!res || !res.sucesso) {
+          erroEl.style.display = 'block';
+          erroEl.innerText = (res && res.erro) ? res.erro : 'Não foi possível salvar a ficha completa.';
+          return;
+        }
+
+        linhaEmEdicao = null;
+        fecharModalFichaCompleta();
+        mostrarStatus('statusResumo', 'ok', `Ficha completa de <strong>${escaparTexto(nomeCompleto)}</strong> salva com sucesso.`);
+        carregarResumoGerencial();
+      })
+      .withFailureHandler(function(err) {
+        btnSalvar.disabled = false;
+        btnSalvar.innerText = 'Salvar Ficha Completa';
+        erroEl.style.display = 'block';
+        erroEl.innerText = 'Erro ao salvar ficha completa: ' + ((err && err.message) || 'Falha de comunicação');
+      });
+  }
+
+  function confirmarSalvarLinha(rowId, origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente) {
+    const tr = document.getElementById(rowId);
+    if (!tr) return;
+
+    const area = tr.querySelector('[data-campo="area"]').value;
+    const cadastro = tr.querySelector('[data-campo="cadastro"]').value;
+    const documentos = tr.querySelector('[data-campo="documentos"]').value;
+    const breveRelato = tr.querySelector('[data-campo="breveRelato"]').value;
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    abrirModalConfirmacao({
+      titulo: 'Confirmar Alteração de Status',
+      mensagem: `Deseja salvar as alterações realizadas para o(a) cliente <strong>${escaparTexto(nomeCliente)}</strong>?`,
+      resumoHtml: `
+        <strong>Área Jurídica:</strong> ${escaparTexto(area)}<br>
+        <strong>Cadastro:</strong> ${escaparTexto(cadastro)}<br>
+        <strong>Documentos:</strong> ${escaparTexto(documentos)}<br>
+        <strong>Breve Relato:</strong> ${escaparTexto(breveRelato)}
+      `,
+      textoConfirmar: 'Salvar Alterações',
+      perigo: false,
+      aoConfirmar: function() {
+        metatronChamarBackend("atualizarStatusCliente", {
+          payload: {
+            idDoc: idDoc,
+            colecaoFirestore: colecaoFirestore,
+            cpfLimpo: cpfLimpo,
+            origem: origem,
+            area: area,
+            cadastro: cadastro,
+            documentos: documentos,
+            breveRelato: breveRelato,
+            emailSolicitante: emailCtx
+          }
+        })
+          .withSuccessHandler(function(res) {
+            fecharModalConfirmacao();
+            if (res && res.sucesso) {
+              linhaEmEdicao = null;
+              mostrarStatus('statusResumo', 'ok', `Status de <strong>${escaparTexto(nomeCliente)}</strong> atualizado com sucesso.`);
+              carregarResumoGerencial();
+            } else {
+              mostrarStatus('statusResumo', 'err', (res && res.erro) ? res.erro : 'Não foi possível salvar.');
+            }
+          })
+          .withFailureHandler(function(err) {
+            fecharModalConfirmacao();
+            mostrarStatus('statusResumo', 'err', 'Erro de comunicação: ' + ((err && err.message) || 'Falha de comunicação'));
+          });
+      }
+    });
+  }
+
+  function confirmarExcluirLinha(origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente, cpfCliente) {
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    abrirModalConfirmacao({
+      titulo: 'Excluir Cliente da Base',
+      mensagem: `Tem certeza que deseja excluir <strong>${escaparTexto(nomeCliente)}</strong> (${escaparTexto(cpfCliente)}) do sistema? Esta ação removerá o registro do Firestore.`,
+      mostrarCheckDrive: true,
+      textoConfirmar: 'Sim, Excluir Cliente',
+      perigo: true,
+      aoConfirmar: function(excluirPastaDrive) {
+        metatronChamarBackend("excluirClientePainel", {
+          payload: {
+            idDoc: idDoc,
+            colecaoFirestore: colecaoFirestore,
+            cpfLimpo: cpfLimpo,
+            origem: origem,
+            excluirPasta: excluirPastaDrive,
+            emailSolicitante: emailCtx
+          }
+        })
+          .withSuccessHandler(function(res) {
+            fecharModalConfirmacao();
+            if (res && res.sucesso) {
+              linhaEmEdicao = null;
+              mostrarStatus('statusResumo', 'ok', `Cliente <strong>${escaparTexto(nomeCliente)}</strong> excluído com sucesso.`);
+              carregarResumoGerencial();
+            } else {
+              mostrarStatus('statusResumo', 'err', (res && res.erro) ? res.erro : 'Não foi possível excluir.');
+            }
+          })
+          .withFailureHandler(function(err) {
+            fecharModalConfirmacao();
+            mostrarStatus('statusResumo', 'err', 'Erro de comunicação: ' + ((err && err.message) || 'Falha de comunicação'));
+          });
+      }
+    });
+  }
+</script>
