@@ -14,7 +14,7 @@
   <div id="metatron-estilos-container" style="display:none;"></div>
 
   <style>
-    * {
+- {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -316,6 +316,7 @@
   <script>
     // Substitua pela URL /exec da implantação Web App do METATRON no Google Apps Script
     const METATRON_API_URL = window.METATRON_API_URL || "https://script.google.com/macros/s/AKfycby_o3K7-0xPGMuxsmd0tOj52Wm6exyEiuzM-SdOU2L6uqXSvmPwh1eSraJPUNh0NPM/exec";
+    const CHAVE_SESSAO_SALVA_METATRON_ = "metatron_sessao_ativa";
 
     function metatronChamarBackend(acao, payloadObj) {
       const dadosBase = (payloadObj && typeof payloadObj === "object") ? Object.assign({}, payloadObj) : {};
@@ -441,6 +442,86 @@
       'O sistema encontra-se temporariamente em manutenção para melhorias ou ajustes técnicos. ' +
       'O acesso está restrito ao nível administrador durante este período.';
 
+    function salvarSessaoPersistenteMetatron_(res, emailFallback) {
+      try {
+        const emailLimpo = String((res && res.email) || emailFallback || '').trim().toLowerCase();
+        if (!emailLimpo) return;
+        const ehAdm = Boolean(res && res.isAdmin);
+        const sessaoObj = {
+          email: emailLimpo,
+          nome: (res && res.nome) || '',
+          identidade: String((res && res.identidade) || '').trim(),
+          nomeCompleto: String((res && res.nomeCompleto) || '').trim(),
+          nivelAcesso: normalizarNivelPainel_(res && res.nivelAcesso, ehAdm),
+          genero: (res && res.genero) || 'NEUTRO',
+          tratamento: (res && res.tratamento) || '',
+          isAdmin: ehAdm,
+          manutencaoAtiva: Boolean(res && res.manutencaoAtiva),
+          salvoEm: Date.now()
+        };
+        localStorage.setItem(CHAVE_SESSAO_SALVA_METATRON_, JSON.stringify(sessaoObj));
+      } catch (e) {}
+    }
+
+    function lerSessaoPersistenteMetatron_() {
+      try {
+        const bruto = localStorage.getItem(CHAVE_SESSAO_SALVA_METATRON_);
+        if (!bruto) return null;
+        const parsed = JSON.parse(bruto);
+        if (!parsed || !String(parsed.email || '').trim()) return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function limparSessaoPersistenteMetatron_() {
+      try {
+        localStorage.removeItem(CHAVE_SESSAO_SALVA_METATRON_);
+      } catch (e) {}
+    }
+
+    function ativarSessaoNaInterface_(res, emailFallback, persistirSessao) {
+      emailUsuarioLogado = String((res && res.email) || emailFallback || '').trim().toLowerCase();
+      usuarioEhAdmin = Boolean(res && res.isAdmin);
+      nivelUsuarioLogado = normalizarNivelPainel_(res && res.nivelAcesso, usuarioEhAdmin);
+      identidadeUsuarioLogado = String((res && res.identidade) || '').trim();
+      nomeCompletoUsuarioLogado = String((res && res.nomeCompleto) || '').trim();
+      generoUsuarioLogado = (res && res.genero) || 'NEUTRO';
+      manutencaoMetatronAtiva = Boolean(res && res.manutencaoAtiva);
+
+      if (persistirSessao) {
+        salvarSessaoPersistenteMetatron_(res, emailUsuarioLogado);
+        localStorage.setItem('metatron_lembrar_email', emailUsuarioLogado);
+      }
+
+      atualizarVisibilidadeMenuConfiguracoes_();
+      resetarParaTelaInicial_();
+      iniciarFiscalizacaoManutencao_();
+
+      const statusEl = document.getElementById('statusLogin');
+      if (statusEl) statusEl.style.display = 'none';
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('manutencaoSection').style.display = 'none';
+      document.getElementById('appLayout').style.display = 'flex';
+
+      const nomeFormatado = formatarNomeComTratamento_((res && res.nome) || nomeCompletoUsuarioLogado || identidadeUsuarioLogado || emailUsuarioLogado, generoUsuarioLogado, res && res.tratamento);
+      const elUsuario = document.getElementById('usuarioLogado');
+      elUsuario.innerText = nomeFormatado;
+      elUsuario.setAttribute('data-nome', (res && res.nome) || nomeCompletoUsuarioLogado || identidadeUsuarioLogado || '');
+      elUsuario.setAttribute('data-genero', generoUsuarioLogado);
+
+      const saudacaoEl = document.getElementById('saudacaoTexto');
+      if (saudacaoEl) {
+        saudacaoEl.innerHTML =
+          `<span class="greeting-time">${obterSaudacao()}</span><br><span class="greeting-name">${escaparTexto(nomeFormatado)}</span>`;
+      }
+
+      aplicarLayoutMetatronSalvoAoIniciar_(emailUsuarioLogado);
+      if (typeof carregarResumoGerencial === 'function') carregarResumoGerencial();
+      if (typeof carregarDadosAbaContratos === 'function') carregarDadosAbaContratos();
+    }
+
     function pararFiscalizacaoManutencao_() {
       if (intervaloFiscalizacaoManutencao_) {
         clearInterval(intervaloFiscalizacaoManutencao_);
@@ -457,6 +538,7 @@
 
       localStorage.removeItem('metatron_auth');
       localStorage.removeItem('metatron_lembrar_email');
+      limparSessaoPersistenteMetatron_();
       dadosResumoCache = null;
       dadosContratosCache = null;
       carregandoContratosAgora = false;
@@ -687,6 +769,24 @@
       aplicarEspelhoLocalMetatron01_();
       localStorage.removeItem('metatron_auth');
 
+      const sessaoSalva = lerSessaoPersistenteMetatron_();
+      if (sessaoSalva) {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('manutencaoSection').style.display = 'none';
+        document.getElementById('appLayout').style.display = 'flex';
+        const nomeInicial = formatarNomeComTratamento_(
+          sessaoSalva.nome || sessaoSalva.nomeCompleto || sessaoSalva.identidade || sessaoSalva.email,
+          sessaoSalva.genero,
+          sessaoSalva.tratamento
+        );
+        const elUsr = document.getElementById('usuarioLogado');
+        if (elUsr) {
+          elUsr.innerText = nomeInicial;
+          elUsr.setAttribute('data-nome', sessaoSalva.nome || sessaoSalva.nomeCompleto || sessaoSalva.identidade || '');
+          elUsr.setAttribute('data-genero', sessaoSalva.genero || 'NEUTRO');
+        }
+      }
+
       carregarFragmentosMetatron_()
         .catch(function(err) {
           console.error("Erro ao carregar fragmentos HTML:", err);
@@ -698,13 +798,26 @@
             document.getElementById('lembrarLogin').checked = true;
           }
 
-          metatronChamarBackend("obterStatusManutencaoMetatron", {})
-            .withSuccessHandler(function(st) {
-              if (st && st.sucesso && st.manutencaoAtiva) {
-                manutencaoMetatronAtiva = true;
-              }
-            })
-            .withFailureHandler(function() {});
+          if (sessaoSalva) {
+            ativarSessaoNaInterface_(sessaoSalva, sessaoSalva.email, false);
+            metatronChamarBackend("verificarAcessoSessaoMetatron", { emailUsuario: sessaoSalva.email })
+              .withSuccessHandler(function(st) {
+                if (st && st.sucesso && st.emManutencao && !sessaoSalva.isAdmin && normalizarNivelPainel_(sessaoSalva.nivelAcesso, false) !== 'ADM') {
+                  derrubarSessaoPorManutencao_(
+                    st.erro || 'O METATRON está em manutenção para usuários de nível inferior a ADM.'
+                  );
+                }
+              })
+              .withFailureHandler(function() {});
+          } else {
+            metatronChamarBackend("obterStatusManutencaoMetatron", {})
+              .withSuccessHandler(function(st) {
+                if (st && st.sucesso && st.manutencaoAtiva) {
+                  manutencaoMetatronAtiva = true;
+                }
+              })
+              .withFailureHandler(function() {});
+          }
         });
     };
 
@@ -779,46 +892,18 @@
           if (res && res.emManutencao) {
             manutencaoMetatronAtiva = true;
             localStorage.removeItem('metatron_auth');
+            limparSessaoPersistenteMetatron_();
             exibirTelaManutencaoMetatron_(res.erro);
             return;
           }
 
           if (res && res.sucesso) {
-            emailUsuarioLogado = res.email || email.trim().toLowerCase();
-            usuarioEhAdmin = Boolean(res.isAdmin);
-            nivelUsuarioLogado = normalizarNivelPainel_(res.nivelAcesso, usuarioEhAdmin);
-            identidadeUsuarioLogado = String(res.identidade || '').trim();
-            nomeCompletoUsuarioLogado = String(res.nomeCompleto || '').trim();
-            generoUsuarioLogado = res.genero || 'NEUTRO';
-            manutencaoMetatronAtiva = Boolean(res.manutencaoAtiva);
-            atualizarVisibilidadeMenuConfiguracoes_();
-            resetarParaTelaInicial_();
-            iniciarFiscalizacaoManutencao_();
-
             localStorage.removeItem('metatron_auth');
-            if (manterConectado) {
-              localStorage.setItem('metatron_lembrar_email', emailUsuarioLogado);
-            } else {
+            if (!manterConectado) {
+              limparSessaoPersistenteMetatron_();
               localStorage.removeItem('metatron_lembrar_email');
             }
-
-            document.getElementById('statusLogin').style.display = 'none'; 
-            document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('manutencaoSection').style.display = 'none';
-            document.getElementById('appLayout').style.display = 'flex';
-
-            const nomeFormatado = formatarNomeComTratamento_(res.nome, generoUsuarioLogado, res.tratamento);
-            const elUsuario = document.getElementById('usuarioLogado');
-            elUsuario.innerText = nomeFormatado;
-            elUsuario.setAttribute('data-nome', res.nome || '');
-            elUsuario.setAttribute('data-genero', generoUsuarioLogado);
-            
-            document.getElementById('saudacaoTexto').innerHTML =
-              `<span class="greeting-time">${obterSaudacao()}</span><br><span class="greeting-name">${escaparTexto(nomeFormatado)}</span>`;
-
-            aplicarLayoutMetatronSalvoAoIniciar_(emailUsuarioLogado);
-            if (typeof carregarResumoGerencial === 'function') carregarResumoGerencial();
-            if (typeof carregarDadosAbaContratos === 'function') carregarDadosAbaContratos();
+            ativarSessaoNaInterface_(res, email, manterConectado);
           } else {
             btn.disabled = false;
             mostrarStatus('statusLogin', 'err', (res && res.erro) || 'Falha na autenticação.');
@@ -836,6 +921,7 @@
       notificarEncerramentoSessaoBackend_(atorEncerrando);
 
       localStorage.removeItem('metatron_auth');
+      limparSessaoPersistenteMetatron_();
       dadosResumoCache = null;
       dadosContratosCache = null;
       carregandoContratosAgora = false;
