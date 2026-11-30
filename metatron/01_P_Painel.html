@@ -14,13 +14,112 @@
   <div id="metatron-estilos-container" style="display:none;"></div>
 
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8F5EF;
+      color: #2B2B2B;
+    }
+
+    #loginSection {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #F8F5EF 0%, #EDE4D6 100%);
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 44px 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      text-align: center;
+      border: 1px solid rgba(199, 173, 122, 0.3);
+    }
+
     .login-logo {
       width: 100%;
-      max-width: 260px;
+      max-width: 240px;
       height: auto;
+      margin: 0 auto 22px auto;
       display: block;
-      margin: 0 auto 24px auto;
       object-fit: contain;
+    }
+
+    .login-card h2 {
+      font-family: 'Cinzel', serif;
+      margin-bottom: 22px;
+      font-size: 1.35rem;
+      color: #2B2B2B;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .login-card label {
+      display: block;
+      font-size: 0.85rem;
+      color: #2B2B2B;
+      font-weight: 600;
+      margin: 14px 0 6px 0;
+      text-align: left;
+    }
+
+    .login-card input[type="email"],
+    .login-card input[type="password"] {
+      width: 100%;
+      background: #FAFAFA;
+      border: 1px solid #D1D5DB;
+      color: #2B2B2B;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .remember-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .remember-container input {
+      width: auto;
+      cursor: pointer;
+    }
+
+    .remember-container label {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #737373;
+      cursor: pointer;
+    }
+
+    #btnEntrar {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 22px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: #2B2B2B;
+      color: #fff;
     }
 
     .sidebar-header img {
@@ -455,14 +554,14 @@
         const tamAcessoRestrito = lerTamanhoIndependente01_(
           'metatron_logo_acesso_restrito_px',
           cfg && cfg.tamanhoLogoLogin,
-          260
+          240
         );
         if (imgAcessoRestrito) {
           imgAcessoRestrito.style.width = tamAcessoRestrito + 'px';
           imgAcessoRestrito.style.maxWidth = '100%';
           imgAcessoRestrito.style.height = 'auto';
           imgAcessoRestrito.style.display = 'block';
-          imgAcessoRestrito.style.margin = '0 auto 24px auto';
+          imgAcessoRestrito.style.margin = '0 auto 22px auto';
         }
 
         if (cfg && typeof cfg === 'object') {
