@@ -14,16 +14,6 @@
   <div id="metatron-estilos-container" style="display:none;"></div>
 
   <style>
-    /* Evita flash de conteúdo sem estilo ou logo gigante antes do 02_P_Estilos.html carregar */
-    html.metatron-booting body {
-      opacity: 0;
-    }
-
-    body {
-      opacity: 1;
-      transition: opacity 0.14s ease;
-    }
-
     .login-logo {
       width: 100%;
       max-width: 260px;
@@ -91,10 +81,6 @@
       color: var(--text-muted, #6b7280);
     }
   </style>
-
-  <script>
-    document.documentElement.classList.add('metatron-booting');
-  </script>
 </head>
 <body>
 
@@ -213,13 +199,6 @@
     // Substitua pela URL /exec da implantação Web App do METATRON no Google Apps Script
     const METATRON_API_URL = window.METATRON_API_URL || "https://script.google.com/macros/s/AKfycby_o3K7-0xPGMuxsmd0tOj52Wm6exyEiuzM-SdOU2L6uqXSvmPwh1eSraJPUNh0NPM/exec";
 
-    function liberarTelaInicialVisual_() {
-      document.documentElement.classList.remove('metatron-booting');
-      if (document.body) {
-        document.body.style.opacity = '1';
-      }
-    }
-
     function metatronChamarBackend(acao, payloadObj) {
       const dadosBase = (payloadObj && typeof payloadObj === "object") ? Object.assign({}, payloadObj) : {};
       dadosBase.acao = acao;
@@ -318,7 +297,6 @@
 
       promessaFragmentosMetatron_ = Promise.all([pEstilos, pViews]).then(function() {
         aplicarEspelhoLocalMetatron01_();
-        liberarTelaInicialVisual_();
         return true;
       });
 
@@ -587,9 +565,6 @@
       if (viewWelcome) viewWelcome.classList.add('active');
     }
 
-    // Trava de segurança para nunca ficar com a tela apagada se algum fragmento falhar
-    const fallbackExibicaoTimer_ = setTimeout(liberarTelaInicialVisual_, 1200);
-
     window.onload = function() {
       aplicarEspelhoLocalMetatron01_();
       localStorage.removeItem('metatron_auth');
@@ -599,9 +574,6 @@
           console.error("Erro ao carregar fragmentos HTML:", err);
         })
         .finally(function() {
-          clearTimeout(fallbackExibicaoTimer_);
-          liberarTelaInicialVisual_();
-
           const emailSalvo = String(localStorage.getItem('metatron_lembrar_email') || '').trim();
           if (emailSalvo) {
             document.getElementById('emailLogin').value = emailSalvo;
