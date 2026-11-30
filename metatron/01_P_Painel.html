@@ -14,14 +14,9 @@
   <div id="metatron-estilos-container" style="display:none;"></div>
 
   <style>
-    /* Evita flash de conteúdo sem estilo ou logo gigante antes do 02_P_Estilos.html carregar */
-    html.metatron-booting body {
-      opacity: 0;
-    }
-
-    body {
-      opacity: 1;
-      transition: opacity 0.14s ease;
+    /* Mantém login oculto até o 02_P_Estilos.html ser injetado */
+    #loginSection {
+      display: none;
     }
 
     .login-logo {
@@ -91,10 +86,6 @@
       color: var(--text-muted, #6b7280);
     }
   </style>
-
-  <script>
-    document.documentElement.classList.add('metatron-booting');
-  </script>
 </head>
 <body>
 
@@ -213,10 +204,20 @@
     // Substitua pela URL /exec da implantação Web App do METATRON no Google Apps Script
     const METATRON_API_URL = window.METATRON_API_URL || "https://script.google.com/macros/s/AKfycby_o3K7-0xPGMuxsmd0tOj52Wm6exyEiuzM-SdOU2L6uqXSvmPwh1eSraJPUNh0NPM/exec";
 
-    function liberarTelaInicialVisual_() {
-      document.documentElement.classList.remove('metatron-booting');
-      if (document.body) {
-        document.body.style.opacity = '1';
+    let loginJaExibido01_ = false;
+
+    function exibirTelaLoginPronta01_() {
+      if (loginJaExibido01_) return;
+      const appVisivel = document.getElementById('appLayout') && document.getElementById('appLayout').style.display === 'flex';
+      const manutVisivel = document.getElementById('manutencaoSection') && document.getElementById('manutencaoSection').style.display === 'flex';
+      if (appVisivel || manutVisivel) {
+        loginJaExibido01_ = true;
+        return;
+      }
+      const loginEl = document.getElementById('loginSection');
+      if (loginEl) {
+        loginEl.style.display = 'flex';
+        loginJaExibido01_ = true;
       }
     }
 
@@ -286,6 +287,29 @@
     }
 
     let promessaFragmentosMetatron_ = null;
+    let promessaEstilosMetatron_ = null;
+
+    function carregarEstilosBaseMetatron_() {
+      if (promessaEstilosMetatron_) return promessaEstilosMetatron_;
+
+      promessaEstilosMetatron_ = carregarFragmentoHtml_("02_P_Estilos.html")
+        .then(function(htmlEstilos) {
+          const estiloHost = document.getElementById("metatron-estilos-container");
+          if (estiloHost) {
+            estiloHost.innerHTML = htmlEstilos;
+            estiloHost.style.display = "block";
+            executarScriptsEmOrdem_(estiloHost);
+          }
+          aplicarEspelhoLocalMetatron01_();
+          exibirTelaLoginPronta01_();
+        })
+        .catch(function(err) {
+          console.error("Erro ao carregar 02_P_Estilos.html:", err);
+          exibirTelaLoginPronta01_();
+        });
+
+      return promessaEstilosMetatron_;
+    }
 
     function carregarFragmentosMetatron_() {
       if (promessaFragmentosMetatron_) return promessaFragmentosMetatron_;
@@ -299,14 +323,7 @@
         "09_P_Layout.html"
       ];
 
-      const pEstilos = carregarFragmentoHtml_("02_P_Estilos.html").then(function(htmlEstilos) {
-        const estiloHost = document.getElementById("metatron-estilos-container");
-        if (estiloHost) {
-          estiloHost.innerHTML = htmlEstilos;
-          estiloHost.style.display = "block";
-          executarScriptsEmOrdem_(estiloHost);
-        }
-      });
+      const pEstilos = carregarEstilosBaseMetatron_();
 
       const pViews = Promise.all(modulosViews.map(carregarFragmentoHtml_)).then(function(listaHtml) {
         const mainHost = document.getElementById("metatron-views-container");
@@ -318,7 +335,7 @@
 
       promessaFragmentosMetatron_ = Promise.all([pEstilos, pViews]).then(function() {
         aplicarEspelhoLocalMetatron01_();
-        liberarTelaInicialVisual_();
+        exibirTelaLoginPronta01_();
         return true;
       });
 
@@ -420,7 +437,8 @@
     function voltarTelaLoginManutencao_() {
       document.getElementById('manutencaoSection').style.display = 'none';
       document.getElementById('appLayout').style.display = 'none';
-      document.getElementById('loginSection').style.display = 'flex';
+      loginJaExibido01_ = false;
+      exibirTelaLoginPronta01_();
       const btn = document.getElementById('btnEntrar');
       if (btn) btn.disabled = false;
     }
@@ -503,6 +521,9 @@
     }
 
     aplicarEspelhoLocalMetatron01_();
+    carregarEstilosBaseMetatron_();
+
+    const fallbackLoginTimer01_ = setTimeout(exibirTelaLoginPronta01_, 1200);
 
     function aplicarLayoutMetatronSalvoAoIniciar_(emailRef) {
       aplicarEspelhoLocalMetatron01_();
@@ -587,9 +608,6 @@
       if (viewWelcome) viewWelcome.classList.add('active');
     }
 
-    // Trava de segurança para nunca ficar com a tela apagada se algum fragmento falhar
-    const fallbackExibicaoTimer_ = setTimeout(liberarTelaInicialVisual_, 1200);
-
     window.onload = function() {
       aplicarEspelhoLocalMetatron01_();
       localStorage.removeItem('metatron_auth');
@@ -599,8 +617,8 @@
           console.error("Erro ao carregar fragmentos HTML:", err);
         })
         .finally(function() {
-          clearTimeout(fallbackExibicaoTimer_);
-          liberarTelaInicialVisual_();
+          clearTimeout(fallbackLoginTimer01_);
+          exibirTelaLoginPronta01_();
 
           const emailSalvo = String(localStorage.getItem('metatron_lembrar_email') || '').trim();
           if (emailSalvo) {
@@ -762,7 +780,8 @@
       
       document.getElementById('appLayout').style.display = 'none';
       document.getElementById('manutencaoSection').style.display = 'none';
-      document.getElementById('loginSection').style.display = 'flex';
+      loginJaExibido01_ = false;
+      exibirTelaLoginPronta01_();
       
       document.getElementById('senhaLogin').value = '';
       document.getElementById('btnEntrar').disabled = false;
