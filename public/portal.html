@@ -496,7 +496,7 @@
               </h3>
             </div>
             <p class="priority-desc">
-              Esta é uma seção separada para subir apenas a <strong>Procuração Assinada</strong> e o <strong>Contrato Assinado</strong>. Assim que você gerar e assinar a procuração ou receber o contrato, pode enviar um ou outro ou ambos de uma vez por aqui — você pode assinar preferencialmente pelo <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a>.
+              Esta é uma seção separada para subir apenas a <strong>Procuração Assinada</strong> e o <strong>Contrato Assinado</strong>. Assim que você gerar e assinar a procuração ou receber o contrato, pode enviar um ou outro ou ambos de uma vez por aqui — você pode assinar preferencialmente pelo <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a>. Se enviar novamente, o arquivo anterior será substituído sem duplicar.
             </p>
             <div class="priority-grid" id="grid-prioritarios"></div>
             <div class="priority-actions">
@@ -921,7 +921,7 @@
           var bannerEnviadoHtml = jaEnviado
             ? '<div class="sent-banner" id="sent-banner-' + id + '">✓ Documento já enviado ao escritório' +
               (jaEnviado.nomeSalvo ? ' (' + escaparHtml02_(jaEnviado.nomeSalvo) + ')' : '') +
-              '. Você pode reenviar caso deseje atualizar.</div>'
+              '. Você pode reenviar para substituir.</div>'
             : '<div class="sent-banner" id="sent-banner-' + id + '" style="display:none;"></div>';
 
           return `
@@ -1086,7 +1086,11 @@
         var badgeEl = document.getElementById('badge-card-' + idCartao);
         var bannerEl = document.getElementById('sent-banner-' + idCartao);
         var labelBtnEl = document.getElementById('btn-label-card-' + idCartao);
+        var listEl = document.getElementById('list-card-' + idCartao);
 
+        if (listEl) {
+          listEl.innerHTML = '';
+        }
         if (cardEl) {
           cardEl.classList.remove('missing-error', 'loaded', 'success');
           cardEl.classList.add('already-sent');
@@ -1110,7 +1114,7 @@
           bannerEl.style.display = 'block';
           bannerEl.innerHTML = '✓ Documento já enviado ao escritório' +
             (nomeSalvo ? ' (' + escaparHtml02_(nomeSalvo) + ')' : '') +
-            '. Você pode reenviar caso deseje atualizar.';
+            '. Você pode reenviar para substituir.';
         }
       }
 
@@ -1138,7 +1142,7 @@
         cardEl.classList.add('loaded');
         statusEl.style.color = 'var(--cor-destaque-hover)';
         statusEl.innerText = jaEnviado
-          ? '✓ Novo arquivo selecionado para reenvio'
+          ? '✓ Novo arquivo selecionado (substituirá o anterior)'
           : '✓ Carregado (aguardando envio)';
 
         for (var i = 0; i < infoCartao.arquivos.length; i++) {
@@ -1237,7 +1241,7 @@
               }
             }
 
-            feedbackPrio.innerHTML = '✓ Enviado com sucesso (' + escaparHtml02_(enviadosSucesso.join(', ')) + '). Os documentos já estão marcados em verde.';
+            feedbackPrio.innerHTML = '✓ Enviado com sucesso (' + escaparHtml02_(enviadosSucesso.join(', ')) + '). O arquivo anterior foi substituído sem duplicar e o cartão já consta como enviado.';
             feedbackPrio.style.display = 'block';
             return;
           }
@@ -1246,7 +1250,7 @@
           var statusEl = document.getElementById('status-card-' + atual.idCartao);
           if (statusEl) {
             statusEl.style.color = 'var(--cor-destaque-hover)';
-            statusEl.innerText = 'Enviando para o escritório...';
+            statusEl.innerText = 'Enviando e substituindo no escritório...';
           }
 
           enviarItemUnicoPromessa_(atual)
