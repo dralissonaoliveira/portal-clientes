@@ -41,22 +41,20 @@
     .mobile-menu-bar {
       display: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: center;
       padding: 10px 14px;
-      margin-bottom: 16px;
       background: var(--bg-card, #ffffff);
-      border: 1px solid var(--border, #d5d9e2);
-      border-radius: 10px;
+      border-bottom: 1px solid var(--border, #d5d9e2);
     }
 
     .btn-mobile-menu-toggle {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       width: auto;
       margin: 0;
-      padding: 8px 12px;
+      padding: 8px 16px;
       border-radius: 8px;
       border: 1px solid var(--primary, #b38b4d);
       background: var(--bg-card, #ffffff);
@@ -254,10 +252,12 @@
     @media (max-width: 768px) {
       .mobile-menu-bar {
         display: flex;
-        position: sticky;
-        top: 8px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
         z-index: 900;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
       }
 
       #appLayout .sidebar {
@@ -279,6 +279,7 @@
       #appLayout .main-content {
         width: 100%;
         margin-left: 0;
+        padding-top: 72px !important;
       }
     }
   </style>
@@ -394,7 +395,6 @@
         <button type="button" class="btn-mobile-menu-toggle" onclick="alternarMenuLateralMobile_()">
           ☰ Menu
         </button>
-        <span class="cinzel" style="font-size: 0.9rem; font-weight: 700; letter-spacing: 1px;">METATRON</span>
       </div>
       <div id="metatron-views-dinamicas">
         <!-- 03_P_Inicio.html, 04_P_Relato.html, 05_P_Documentos.html, 06_P_Envios.html, 08_P_Configuracoes.html, 09_P_Layout.html -->
