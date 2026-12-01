@@ -22,7 +22,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     margin-top: 10px;
   }
@@ -30,6 +30,7 @@
   .relato-timer-badge {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     padding: 5px 12px;
     border-radius: 999px;
@@ -45,25 +46,20 @@
 
   .relato-gerar-acoes {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
-    flex-wrap: wrap;
     margin-top: 12px;
   }
 
   .relato-gerar-acoes > button {
     margin-top: 0 !important;
-  }
-
-  .relato-gerar-acoes > #btnGerarRelato {
-    flex: 1;
-    min-width: 220px;
+    width: 100% !important;
   }
 
   .relato-btn-cancelar-ia {
-    width: auto !important;
-    padding: 12px 18px !important;
-    font-size: 0.86rem !important;
+    padding: 11px 18px !important;
+    font-size: 0.85rem !important;
   }
 
   .relato-audio-box {
@@ -318,8 +314,67 @@
   }
 
   @media (max-width: 768px) {
-    .relato-audio-grid-2 {
+    #view-relato .relato-topo-header {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #view-relato .relato-audio-header {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #view-relato .relato-audio-titulo,
+    #view-relato label,
+    #view-relato .relato-area-box label,
+    #view-relato .relato-progresso-texto,
+    #view-relato .relato-rascunho-banner,
+    #view-relato .status {
+      text-align: center !important;
+    }
+
+    #view-relato input,
+    #view-relato select,
+    #view-relato textarea {
+      text-align: center;
+    }
+
+    #view-relato .relato-audio-grid-2 {
       grid-template-columns: 1fr;
+    }
+
+    #view-relato .relato-audio-busca-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #view-relato .relato-audio-item {
+      flex-direction: column;
+      text-align: center;
+      gap: 4px;
+    }
+
+    #view-relato .relato-status-linha {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #view-relato .relato-status-linha .status {
+      width: 100%;
+      justify-content: center !important;
+    }
+
+    #view-relato .relato-acoes-rodape {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #view-relato .relato-acoes-rodape > button {
+      width: 100% !important;
     }
   }
 </style>
@@ -334,7 +389,7 @@
 
   <div class="relato-audio-box">
     <div class="relato-audio-header">
-      <div class="relato-audio-titulo">Transcrição de Áudios do WhatsApp (.opus / Pasta do Drive)</div>
+      <div class="relato-audio-titulo">Transcrição de Áudios</div>
       <button type="button" class="btn-modal-cancel relato-btn-ornado" id="btnAtualizarSubpastasAudio" style="width: auto; margin: 0; padding: 7px 14px; font-size: 0.8rem;" onclick="carregarSubpastasAudioRelato(true)">
         ↻ Atualizar / Buscar Pastas
       </button>
