@@ -814,10 +814,12 @@
       lista.unshift(val);
     }
     sel.innerHTML = lista.map(function(op) {
-      const isSel = String(op).toLowerCase() === val.toLowerCase();
+      const isSel = op === '' ? val === '' : (String(op).toLowerCase() === val.toLowerCase());
       return `<option value="${escaparTexto(op)}" ${isSel ? 'selected' : ''}>${escaparTexto(op)}</option>`;
     }).join('');
-    if (val) {
+    if (!val) {
+      sel.value = '';
+    } else {
       const match = Array.prototype.find.call(sel.options, function(o) {
         return String(o.value).toLowerCase() === val.toLowerCase();
       });
@@ -1053,11 +1055,11 @@
     document.getElementById('fichaNomeCompleto').value = nomeFmt;
     document.getElementById('fichaCpf').value = d.cpf || '';
     document.getElementById('fichaRg').value = d.rg || '';
-    document.getElementById('fichaNacionalidade').value = d.nacionalidade || 'brasileiro (a)';
+    document.getElementById('fichaNacionalidade').value = d.nacionalidade || '';
 
     popularSelectFicha_(
       'fichaEstadoCivil',
-      ['solteiro (a)', 'casado (a)', 'divorciado (a)', 'viúvo (a)', 'união estável'],
+      ['', 'solteiro (a)', 'casado (a)', 'divorciado (a)', 'viúvo (a)', 'união estável'],
       d.estadoCivil || ''
     );
     alternarCamposConjugeFicha_();
@@ -1065,14 +1067,14 @@
     document.getElementById('fichaProfissaoConjuge').value = d.profissaoConjuge || '';
     popularSelectFicha_(
       'fichaSituacaoTrabalhoConjuge',
-      ['CLT', 'PJ', 'Autônomo', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
+      ['', 'CLT', 'PJ', 'Autônomo', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
       d.situacaoTrabalhoConjuge || ''
     );
 
     document.getElementById('fichaProfissao').value = d.profissao || '';
     popularSelectFicha_(
       'fichaSituacaoTrabalho',
-      ['CLT', 'PJ', 'Autônomo', 'Afastado', 'Benefício Social', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
+      ['', 'CLT', 'PJ', 'Autônomo', 'Afastado', 'Benefício Social', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
       d.situacaoTrabalho || ''
     );
     document.getElementById('fichaDetalheTrabalho').value = d.detalheTrabalho || '';
@@ -1092,12 +1094,12 @@
 
     popularSelectFicha_(
       'fichaImpostoRenda',
-      ['Declarante', 'Isento', 'Nunca Declarou'],
+      ['', 'Declarante', 'Isento', 'Nunca Declarou'],
       d.impostoRenda || ''
     );
     popularSelectFicha_(
       'fichaPatrimonio',
-      ['Apenas Imóveis', 'Apenas Veículos', 'Ambos', 'Nenhum'],
+      ['', 'Apenas Imóveis', 'Apenas Veículos', 'Ambos', 'Nenhum'],
       d.patrimonio || ''
     );
 
