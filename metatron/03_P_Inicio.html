@@ -128,6 +128,128 @@
     border-color: var(--text-main, #121418) !important;
   }
 
+  .doc-edit-cell-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .btn-checklist-docs-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: auto !important;
+    margin-top: 0 !important;
+    padding: 4px 9px !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(137, 55, 31, 0.35) !important;
+    background: #fdf2ef !important;
+    color: #89371F !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.35px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .btn-checklist-docs-inline:hover {
+    background: #89371F !important;
+    color: #ffffff !important;
+    border-color: #89371F !important;
+  }
+
+  .checklist-modal-box {
+    max-width: 680px;
+  }
+
+  .checklist-resumo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fcf9f2;
+    border: 1px solid #e5dcc8;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+  }
+
+  .checklist-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ede4d6;
+    background: #ffffff;
+    margin-bottom: 8px;
+  }
+
+  .checklist-item-row.ok {
+    border-left: 3.5px solid #2e7d32;
+  }
+
+  .checklist-item-row.pendente {
+    border-left: 3.5px solid #c62828;
+    background: #fffafa;
+  }
+
+  .checklist-item-nome {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main, #1f2937);
+  }
+
+  .checklist-item-arquivo {
+    font-size: 0.76rem;
+    color: var(--text-muted, #6b7280);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+
+  .checklist-tag-opt {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: #f3efe6;
+    color: #6b7280;
+    text-transform: uppercase;
+  }
+
+  .checklist-badge-ok {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 1px solid #a5d6a7;
+    white-space: nowrap;
+  }
+
+  .checklist-badge-pend {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #ef9a9a;
+    white-space: nowrap;
+  }
+
   /* JANELA POP-UP GRANDE DE FICHA COMPLETA */
   .ficha-modal-overlay {
     display: none;
@@ -325,6 +447,30 @@
     }
   }
 </style>
+
+<!-- JANELA POP-UP: CONFERÊNCIA DE DOCUMENTOS -->
+<div id="modalChecklistDocumentos" class="ficha-modal-overlay">
+  <div class="ficha-modal-box checklist-modal-box">
+    <div class="ficha-modal-header">
+      <div>
+        <h3 id="checklistModalTitulo" class="ficha-modal-title">Conferência de Documentos</h3>
+        <div id="checklistModalSubtitulo" class="ficha-modal-sub">Documentos exigidos conforme o perfil do cliente</div>
+      </div>
+      <button type="button" class="btn-close-drill" onclick="fecharModalChecklistDocumentos()">✕ Fechar</button>
+    </div>
+
+    <div class="ficha-modal-body">
+      <div id="checklistLoadingBanner" class="ficha-status-msg loading">Verificando documentos na pasta do cliente...</div>
+      <div id="checklistErroBanner" class="ficha-status-msg err"></div>
+      <div id="checklistResumoBar" class="checklist-resumo-bar" style="display: none;"></div>
+      <div id="checklistListaItens"></div>
+    </div>
+
+    <div class="ficha-modal-footer">
+      <button type="button" class="btn-modal-cancel" onclick="fecharModalChecklistDocumentos()">Fechar</button>
+    </div>
+  </div>
+</div>
 
 <!-- JANELA POP-UP GRANDE: FICHA COMPLETA DO CLIENTE -->
 <div id="modalFichaCompletaCliente" class="ficha-modal-overlay">
@@ -892,8 +1038,17 @@
       const argNome = escaparAtributo(c.nome || '');
       const argCpf = escaparAtributo(c.cpf || '');
       const argOrigem = escaparAtributo(c.origem || 'FIRESTORE');
+      const argPastaId = escaparAtributo(c.pastaId || '');
 
       if (emEdicao) {
+        const docsPendente = String(c.documentos || '').trim().toLowerCase() === 'pendente';
+        const botaoChecklistHtml = (!isCodex && docsPendente)
+          ? `<button type="button" class="btn-checklist-docs-inline" title="Conferir documentos enviados e pendentes"
+              onclick="abrirModalChecklistDocumentos('${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}', '${argPastaId}')">
+              ✓ Conferir Docs
+            </button>`
+          : '';
+
         tr.innerHTML = `
           <td>
             <div><strong>${escaparTexto(c.nome)}</strong></div>
@@ -905,7 +1060,12 @@
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
           <td>${montarSelectHtml('area', areasBase, c.area, false)}</td>
           <td>${montarSelectHtml('cadastro', OPCOES_CADASTRO, c.cadastro, isCodex)}</td>
-          <td>${montarSelectHtml('documentos', OPCOES_DOCUMENTOS, c.documentos, isCodex)}</td>
+          <td>
+            <div class="doc-edit-cell-wrap">
+              ${montarSelectHtml('documentos', OPCOES_DOCUMENTOS, c.documentos, isCodex)}
+              ${botaoChecklistHtml}
+            </div>
+          </td>
           <td>${montarSelectHtml('breveRelato', OPCOES_RELATO, c.breveRelato, isCodex)}</td>
           <td>
             <div class="action-btns-cell">
@@ -955,6 +1115,94 @@
   function cancelarEdicaoLinha() {
     linhaEmEdicao = null;
     renderizarTabelaClientes(listaExibidaAtual);
+  }
+
+  // ---------------- JANELA POP-UP: CONFERÊNCIA DE DOCUMENTOS ----------------
+  function abrirModalChecklistDocumentos(origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente, pastaId) {
+    const overlay = document.getElementById('modalChecklistDocumentos');
+    const tituloEl = document.getElementById('checklistModalTitulo');
+    const subEl = document.getElementById('checklistModalSubtitulo');
+    const loadingEl = document.getElementById('checklistLoadingBanner');
+    const erroEl = document.getElementById('checklistErroBanner');
+    const resumoEl = document.getElementById('checklistResumoBar');
+    const listaEl = document.getElementById('checklistListaItens');
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    tituloEl.innerText = 'Conferência de Documentos — ' + (nomeCliente || 'Cliente');
+    subEl.innerText = cpfLimpo ? `CPF: ${cpfLimpo}` : 'Verificando requisitos do cliente';
+    loadingEl.style.display = 'block';
+    erroEl.style.display = 'none';
+    erroEl.innerText = '';
+    resumoEl.style.display = 'none';
+    listaEl.innerHTML = '';
+    overlay.style.display = 'flex';
+
+    metatronChamarBackend("obterChecklistDocumentosClientePainel", {
+      payload: {
+        idDoc: idDoc,
+        colecaoFirestore: colecaoFirestore,
+        cpfLimpo: cpfLimpo,
+        origem: origem,
+        nomeCliente: nomeCliente,
+        pastaId: pastaId,
+        emailSolicitante: emailCtx
+      }
+    })
+      .withSuccessHandler(function(res) {
+        loadingEl.style.display = 'none';
+
+        if (!res || !res.sucesso) {
+          erroEl.style.display = 'block';
+          erroEl.innerText = (res && res.erro) ? res.erro : 'Não foi possível carregar o checklist de documentos.';
+          return;
+        }
+
+        const r = res.resumo || { total: 0, ok: 0, pendente: 0 };
+        subEl.innerText = `CPF: ${res.cpf || cpfLimpo || 'Não informado'}  •  Perfil: ${res.situacaoTrabalho || 'Não informado'}`;
+        resumoEl.style.display = 'flex';
+        resumoEl.innerHTML = `
+          <div><strong>Total exigido:</strong> ${r.total}</div>
+          <div style="color:#1b5e20;"><strong>OK:</strong> ${r.ok}</div>
+          <div style="color:#b71c1c;"><strong>Pendente:</strong> ${r.pendente}</div>
+        `;
+
+        const itens = Array.isArray(res.checklist) ? res.checklist : [];
+        if (!itens.length) {
+          listaEl.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">Nenhum documento listado para este cliente.</p>';
+          return;
+        }
+
+        listaEl.innerHTML = itens.map(function(it) {
+          const isOk = Boolean(it.ok);
+          const optTag = it.obrigatorio ? '' : '<span class="checklist-tag-opt">Opcional</span>';
+          const arqHtml = it.arquivoEncontrado
+            ? `<div class="checklist-item-arquivo">Arquivo: ${escaparTexto(it.arquivoEncontrado)}</div>`
+            : '';
+          const badgeHtml = isOk
+            ? '<span class="checklist-badge-ok">✓ OK</span>'
+            : '<span class="checklist-badge-pend">✕ Pendente</span>';
+
+          return `
+            <div class="checklist-item-row ${isOk ? 'ok' : 'pendente'}">
+              <div>
+                <div class="checklist-item-nome">${escaparTexto(it.documento)}${optTag}</div>
+                ${arqHtml}
+              </div>
+              <div>${badgeHtml}</div>
+            </div>
+          `;
+        }).join('');
+      })
+      .withFailureHandler(function(err) {
+        loadingEl.style.display = 'none';
+        erroEl.style.display = 'block';
+        erroEl.innerText = 'Erro ao consultar checklist: ' + ((err && err.message) || 'Falha de comunicação');
+      });
+  }
+
+  function fecharModalChecklistDocumentos() {
+    const overlay = document.getElementById('modalChecklistDocumentos');
+    if (overlay) overlay.style.display = 'none';
   }
 
   // ---------------- JANELA POP-UP GRANDE: FICHA COMPLETA ----------------
