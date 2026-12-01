@@ -1198,8 +1198,8 @@
           return;
         }
 
-        docIdRascunhoRelato_ = res.docIdRascunho || '';
-        urlRascunhoRelato_ = res.urlDocumento || '';
+        docIdRascunhoRelato_ = res.docIdRascunho || res.docId || '';
+        urlRascunhoRelato_ = res.urlDocumento || res.urlDoc || res.url || '';
         atualizarAvisoRascunhoDocs_();
 
         if (urlRascunhoRelato_) {
