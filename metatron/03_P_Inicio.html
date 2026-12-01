@@ -180,6 +180,17 @@
     font-size: 0.84rem;
   }
 
+  .checklist-sync-aviso {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #eef6ee;
+    border: 1px solid #a5d6a7;
+    color: #1b5e20;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
   .checklist-item-row {
     display: flex;
     align-items: center;
@@ -462,6 +473,7 @@
     <div class="ficha-modal-body">
       <div id="checklistLoadingBanner" class="ficha-status-msg loading">Verificando documentos na pasta do cliente...</div>
       <div id="checklistErroBanner" class="ficha-status-msg err"></div>
+      <div id="checklistSyncAviso" class="checklist-sync-aviso" style="display: none;"></div>
       <div id="checklistResumoBar" class="checklist-resumo-bar" style="display: none;"></div>
       <div id="checklistListaItens"></div>
     </div>
@@ -771,8 +783,87 @@
   const SVG_CHECK = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
   const SVG_FECHAR = '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 
+  let contextoChecklistAtivo = null;
+
   function formatarContadorPill(qtd, singular, plural) {
     return `${qtd} ${qtd === 1 ? singular : plural}`;
+  }
+
+  function recalcularKpisDocumentosCache_() {
+    if (!dadosResumoCache || !Array.isArray(dadosResumoCache.clientes)) return;
+    let pendDocs = 0;
+    dadosResumoCache.clientes.forEach(function(cli) {
+      const concluido = String(cli.documentos || '').trim() === 'Concluído';
+      cli.docsConcluidos = concluido;
+      if (!concluido) pendDocs++;
+    });
+    if (dadosResumoCache.totais) {
+      dadosResumoCache.totais.pendentesDocumentos = pendDocs;
+    }
+    const elKpiDocs = document.getElementById('kpiPendDocs');
+    if (elKpiDocs) {
+      elKpiDocs.innerText = pendDocs;
+    }
+  }
+
+  function aplicarStatusDocumentosNaInterface_(ctx, novoStatus) {
+    if (!ctx || !novoStatus) return;
+    const statusLimpo = String(novoStatus).trim();
+
+    function correspondeAoCliente_(item) {
+      if (!item) return false;
+      if (ctx.idDoc && item.idDoc && String(item.idDoc) === String(ctx.idDoc)) return true;
+      if (ctx.cpfLimpo && item.cpfLimpo && String(item.cpfLimpo).replace(/\D/g, '') === String(ctx.cpfLimpo).replace(/\D/g, '')) return true;
+      return false;
+    }
+
+    if (dadosResumoCache && Array.isArray(dadosResumoCache.clientes)) {
+      dadosResumoCache.clientes.forEach(function(item) {
+        if (correspondeAoCliente_(item)) {
+          item.documentos = statusLimpo;
+          item.docsConcluidos = statusLimpo === 'Concluído';
+        }
+      });
+    }
+
+    if (Array.isArray(listaBaseFiltrada)) {
+      listaBaseFiltrada.forEach(function(item) {
+        if (correspondeAoCliente_(item)) {
+          item.documentos = statusLimpo;
+          item.docsConcluidos = statusLimpo === 'Concluído';
+        }
+      });
+    }
+
+    if (Array.isArray(listaExibidaAtual)) {
+      listaExibidaAtual.forEach(function(item) {
+        if (correspondeAoCliente_(item)) {
+          item.documentos = statusLimpo;
+          item.docsConcluidos = statusLimpo === 'Concluído';
+        }
+      });
+    }
+
+    recalcularKpisDocumentosCache_();
+
+    if (ctx.rowId) {
+      const tr = document.getElementById(ctx.rowId);
+      if (tr) {
+        const selDocs = tr.querySelector('[data-campo="documentos"]');
+        if (selDocs) {
+          let optExists = Array.prototype.some.call(selDocs.options, function(o) {
+            return o.value === statusLimpo;
+          });
+          if (!optExists) {
+            const opt = document.createElement('option');
+            opt.value = statusLimpo;
+            opt.text = statusLimpo;
+            selDocs.add(opt);
+          }
+          selDocs.value = statusLimpo;
+        }
+      }
+    }
   }
 
   function carregarResumoGerencial() {
@@ -1043,7 +1134,7 @@
       if (emEdicao) {
         const botaoChecklistHtml = !isCodex
           ? `<button type="button" class="btn-checklist-docs-inline" title="Conferir documentos enviados e pendentes"
-              onclick="abrirModalChecklistDocumentos('${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}', '${argPastaId}')">
+              onclick="abrirModalChecklistDocumentos('${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}', '${argPastaId}', '${tr.id}')">
               ✓ Conferir Docs
             </button>`
           : '';
@@ -1117,21 +1208,34 @@
   }
 
   // ---------------- JANELA POP-UP: CONFERÊNCIA DE DOCUMENTOS ----------------
-  function abrirModalChecklistDocumentos(origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente, pastaId) {
+  function abrirModalChecklistDocumentos(origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente, pastaId, rowId) {
     const overlay = document.getElementById('modalChecklistDocumentos');
     const tituloEl = document.getElementById('checklistModalTitulo');
     const subEl = document.getElementById('checklistModalSubtitulo');
     const loadingEl = document.getElementById('checklistLoadingBanner');
     const erroEl = document.getElementById('checklistErroBanner');
+    const avisoEl = document.getElementById('checklistSyncAviso');
     const resumoEl = document.getElementById('checklistResumoBar');
     const listaEl = document.getElementById('checklistListaItens');
     const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+
+    contextoChecklistAtivo = {
+      origem: origem,
+      idDoc: idDoc,
+      colecaoFirestore: colecaoFirestore,
+      cpfLimpo: cpfLimpo,
+      nomeCliente: nomeCliente,
+      pastaId: pastaId,
+      rowId: rowId || ''
+    };
 
     tituloEl.innerText = 'Conferência de Documentos — ' + (nomeCliente || 'Cliente');
     subEl.innerText = cpfLimpo ? `CPF: ${cpfLimpo}` : 'Verificando requisitos do cliente';
     loadingEl.style.display = 'block';
     erroEl.style.display = 'none';
     erroEl.innerText = '';
+    avisoEl.style.display = 'none';
+    avisoEl.innerText = '';
     resumoEl.style.display = 'none';
     listaEl.innerHTML = '';
     overlay.style.display = 'flex';
@@ -1156,8 +1260,17 @@
           return;
         }
 
+        if (res.statusCalculado) {
+          aplicarStatusDocumentosNaInterface_(contextoChecklistAtivo, res.statusCalculado);
+        }
+
+        if (res.statusAtualizadoNoFirestore && res.statusCalculado) {
+          avisoEl.style.display = 'block';
+          avisoEl.innerText = `Status de Documentos atualizado automaticamente de "${res.statusAnterior || 'Anterior'}" para "${res.statusCalculado}" no Firestore e na tela.`;
+        }
+
         const r = res.resumo || { total: 0, ok: 0, pendente: 0 };
-        subEl.innerText = `CPF: ${res.cpf || cpfLimpo || 'Não informado'}  •  Perfil: ${res.situacaoTrabalho || 'Não informado'}`;
+        subEl.innerText = `CPF: ${res.cpf || cpfLimpo || 'Não informado'}  •  Perfil: ${res.situacaoTrabalho || 'Não informado'}  •  Status: ${res.statusCalculado || 'Pendente'}`;
         resumoEl.style.display = 'flex';
         resumoEl.innerHTML = `
           <div><strong>Total exigido:</strong> ${r.total}</div>
@@ -1202,6 +1315,7 @@
   function fecharModalChecklistDocumentos() {
     const overlay = document.getElementById('modalChecklistDocumentos');
     if (overlay) overlay.style.display = 'none';
+    contextoChecklistAtivo = null;
   }
 
   // ---------------- JANELA POP-UP GRANDE: FICHA COMPLETA ----------------
