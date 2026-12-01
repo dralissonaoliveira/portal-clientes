@@ -897,4 +897,45 @@
     min-height: 75vh;
     text-align: center;
   }
+
+  /* =========================================
+     MENU RECOLHÍVEL NO CELULAR
+     ========================================= */
+  @media (max-width: 768px) {
+    #appLayout {
+      position: relative;
+      height: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #appLayout .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      max-width: 82vw;
+      z-index: 1000;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    #appLayout .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+
+    #appLayout .main-content {
+      width: 100%;
+      flex: none;
+      margin-left: 0;
+      padding: 20px 16px;
+    }
+
+    .search-box {
+      min-width: 0;
+      width: 100%;
+    }
+  }
 </style>
