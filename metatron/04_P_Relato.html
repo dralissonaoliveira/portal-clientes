@@ -1133,7 +1133,7 @@
     }
 
     const linkHtml = urlRascunhoRelato_
-      ? ' (<a href="' + escaparTexto(urlRascunhoRelato_) + '" target="_blank" rel="noopener noreferrer">Abrir rascunho no Google Docs</a>)'
+      ? ' (<a id="linkRascunhoDocsDireto" href="' + escaparTexto(urlRascunhoRelato_) + '" target="_blank" rel="noopener noreferrer">Abrir rascunho no Google Docs</a>)'
       : '';
 
     box.style.display = 'block';
@@ -1233,6 +1233,23 @@
   }
 
   function revisarBreveRelatoNoDocs() {
+    if (!urlRascunhoRelato_) {
+      const linkEl = document.getElementById('linkRascunhoDocsDireto');
+      if (linkEl && linkEl.href) {
+        urlRascunhoRelato_ = linkEl.href;
+      }
+    }
+
+    if (urlRascunhoRelato_) {
+      window.open(urlRascunhoRelato_, '_blank', 'noopener,noreferrer');
+      mostrarStatus(
+        'statusRelato',
+        'ok',
+        'Rascunho aberto no Google Docs. Edite o que precisar e depois clique em <strong>Salvar no Google Drive</strong>.'
+      );
+      return;
+    }
+
     const payload = montarPayloadRelato_();
     if (!payload.nomeCliente) {
       mostrarStatus('statusRelato', 'err', 'Informe o Nome do Cliente antes de abrir no Google Docs.');
