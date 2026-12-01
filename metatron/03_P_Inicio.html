@@ -574,7 +574,6 @@
             <th>CPF</th>
             <th>Área Jurídica</th>
             <th>Cadastro</th>
-            <th>Envio Portal 01</th>
             <th>Documentos</th>
             <th>Breve Relato</th>
             <th>Ações</th>
@@ -821,10 +820,20 @@
     return `<span class="badge-status badge-neutral">${escaparTexto(valor)}</span>`;
   }
 
-  function formatarDataPortal01Tabela_(valor) {
-    const txt = String(valor || '').trim();
-    if (!txt || txt === '—' || txt === '-') return '—';
-    return txt;
+  function formatarDataCadastroDdMmAaaa_(valor) {
+    const bruto = String(valor || '').trim();
+    if (!bruto || bruto === '—' || bruto === '-') return '';
+
+    const matchBr = bruto.match(/^(\d{2}\/\d{2}\/\d{4})/);
+    if (matchBr && matchBr[1]) return matchBr[1];
+
+    const dt = new Date(bruto);
+    if (isNaN(dt.getTime())) return bruto;
+
+    const dia = String(dt.getDate()).padStart(2, '0');
+    const mes = String(dt.getMonth() + 1).padStart(2, '0');
+    const ano = String(dt.getFullYear());
+    return `${dia}/${mes}/${ano}`;
   }
 
   function renderizarTabelaClientes(lista) {
@@ -833,7 +842,7 @@
     tbody.innerHTML = '';
 
     if (listaExibidaAtual.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhum cliente encontrado neste filtro.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhum cliente encontrado neste filtro.</td></tr>';
       return;
     }
 
@@ -844,7 +853,6 @@
       const chaveLinha = `${c.origem || 'FS'}_${idUnico}`;
       const emEdicao = linhaEmEdicao === chaveLinha;
       const isCodex = c.origem === 'CODEX';
-      const dataPortal01Fmt = formatarDataPortal01Tabela_(c.dataCadastroPortal01);
 
       const tr = document.createElement('tr');
       tr.id = `tr_${idx}_${String(idUnico).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
@@ -868,7 +876,6 @@
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
           <td>${montarSelectHtml('area', areasBase, c.area, false)}</td>
           <td>${montarSelectHtml('cadastro', OPCOES_CADASTRO, c.cadastro, isCodex)}</td>
-          <td style="white-space: nowrap;">${escaparTexto(dataPortal01Fmt)}</td>
           <td>${montarSelectHtml('documentos', OPCOES_DOCUMENTOS, c.documentos, isCodex)}</td>
           <td>${montarSelectHtml('breveRelato', OPCOES_RELATO, c.breveRelato, isCodex)}</td>
           <td>
@@ -890,7 +897,6 @@
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
           <td><span class="badge-area">${escaparTexto(c.area)}</span></td>
           <td>${obterBadgeStatusHtml(c.cadastro, ['concluído', 'concluido'], ['pendente', 'pendente (portal 01)', 'incompleto'])}</td>
-          <td style="white-space: nowrap;">${escaparTexto(dataPortal01Fmt)}</td>
           <td>${obterBadgeStatusHtml(c.documentos, ['enviados', 'concluído', 'concluido'], ['pendente'])}</td>
           <td>${obterBadgeStatusHtml(c.breveRelato, ['concluído', 'concluido'], ['pendente'])}</td>
           <td>
@@ -1004,9 +1010,13 @@
   function preencherModalFichaCompleta_(ficha, fallbackResumo) {
     const d = Object.assign({}, fallbackResumo || {}, ficha || {});
     const nomeFmt = d.nomeCompleto || d.nome || '';
+    const cpfTexto = d.cpf || d.cpfLimpo || 'Não informado';
+    const dataCadastroFmt = formatarDataCadastroDdMmAaaa_(d.dataCadastroPortal01);
 
     document.getElementById('fichaModalTitulo').innerText = 'Ficha Completa — ' + (nomeFmt || 'Cliente');
-    document.getElementById('fichaModalSubtitulo').innerText = 'CPF: ' + (d.cpf || d.cpfLimpo || 'Não informado');
+    document.getElementById('fichaModalSubtitulo').innerText = dataCadastroFmt
+      ? `CPF: ${cpfTexto}  •  Cadastro Portal 01: ${dataCadastroFmt}`
+      : `CPF: ${cpfTexto}`;
 
     document.getElementById('fichaIdDoc').value = d.idDoc || '';
     document.getElementById('fichaColecao').value = d.colecaoFirestore || '';
