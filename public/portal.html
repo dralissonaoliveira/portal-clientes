@@ -893,6 +893,9 @@
         gridBotoes.innerHTML = '';
         registroCartoes = {};
 
+        var cartoesDocumentos = [];
+        var cartoesDeclaracoes = [];
+
         function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, mostrarBadge) {
           var jaEnviado = obterInfoJaEnviado_(id, titulo);
           var classeDestaque = ehDestaque ? ' highlight' : '';
@@ -951,7 +954,7 @@
           gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, false, multiplo, true, false);
         }
 
-        function addCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false, ehDestaque = false) {
+        function addCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false, ehDestaque = false, ehDeclaracao = false) {
           registroCartoes[id] = {
             id: id,
             titulo: titulo,
@@ -960,7 +963,19 @@
             prioritario: false,
             arquivos: []
           };
-          gridDocumentos.innerHTML += buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, true);
+          var itemConfig = {
+            id: id,
+            titulo: titulo,
+            subtitulo: subtitulo,
+            obrigatorio: obrigatorio,
+            multiplo: multiplo,
+            ehDestaque: ehDestaque
+          };
+          if (ehDeclaracao) {
+            cartoesDeclaracoes.push(itemConfig);
+          } else {
+            cartoesDocumentos.push(itemConfig);
+          }
         }
 
         function addDeclaracao(id, titulo, codigoId) {
@@ -973,33 +988,32 @@
 
         addDeclaracao('procuracao', 'PROCURAÇÃO AD JUDICIA', 'Procuracao');
         addDeclaracao('hipossuficiencia', 'DECLARAÇÃO DE HIPOSSUFICIÊNCIA', 'Hipossuficiencia');
-        addCard('hipo-assinada', 'Declaração de Hipossuficiência', 'Anexe o documento gerado acima devidamente assinado', true, false, false);
 
+        // 1. Documentos e comprovantes principais na ordem solicitada
         addCard('rg', 'RG ou CNH', 'Frente e verso legível (ou versão digital)', true, false);
         addCard('endereco', 'Comprovante de Endereço', 'Conta de água, luz ou internet mais recente', true, false);
         addCard('registrato', 'Relatório do Registrato', 'Documento(s) do Banco Central (Meu BC)', true, true);
         addCard('extratos', 'Extratos Bancários', 'Últimos 3 meses (Conta Corrente e Poupança)', true, true);
-        addCard('provas', 'Provas do Caso', 'Contratos, prints, fotos ou recibos relacionados', false, true);
 
         if (perfil.trabalho === 'CLT') {
           addCard('holerites', '3 Últimos Holerites', 'Contracheques recentes', true, true);
         } else if (perfil.trabalho === 'Aposentado') {
           addDeclaracao('dec-aposentadoria', 'DECLARAÇÃO DE APOSENTADORIA', 'Aposentadoria');
-          addCard('dec-aposentadoria-upload', 'Declaração de Aposentadoria', 'Anexe o PDF assinado', true, false);
+          addCard('dec-aposentadoria-upload', 'Declaração de Aposentadoria', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
           addCard('inss', 'Extrato do INSS', 'Comprovante do benefício', true, false);
         } else if (perfil.trabalho === 'Autônomo') {
-          addDeclaracao('dec-autonomo', 'DECLARAÇÃO DE ATIVIDADE E RENDA', 'AtividadeAutonoma');
-          addCard('dec-autonomo-upload', 'Declaração de Atividade Assinada', 'Anexe o PDF assinado', true, false);
+          addDeclaracao('dec-autonomo', 'DECLARAÇÃO DE ATIVIDADE PROFISSIONAL E RENDA', 'AtividadeAutonoma');
+          addCard('dec-autonomo-upload', 'Declaração de Atividade Profissional e Renda', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         } else if (perfil.trabalho === 'Afastado') {
           addDeclaracao('dec-afastamento', 'DECLARAÇÃO DE AFASTAMENTO LABORAL', 'AfastamentoLaboral');
-          addCard('dec-afast-upload', 'Declaração de Afastamento Assinada', 'Anexe o PDF assinado', true, false);
+          addCard('dec-afast-upload', 'Declaração de Afastamento Laboral', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
           addCard('comprovante-afastamento', 'Atestado ou Extrato INSS', 'Opcional, se houver', false, false);
         } else if (perfil.trabalho === 'Benefício Social') {
           addDeclaracao('dec-beneficio', 'DECLARAÇÃO DE BENEFÍCIO SOCIAL', 'BeneficioSocial');
-          addCard('dec-beneficio-upload', 'Declaração de Benefício Assinada', 'Anexe o PDF assinado', true, false);
+          addCard('dec-beneficio-upload', 'Declaração de Benefício Social', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         } else if (perfil.trabalho === 'Sem Renda Fixa') {
           addDeclaracao('dec-semvinculo', 'DECLARAÇÃO DE AUSÊNCIA DE VÍNCULO', 'AusenciaVinculo');
-          addCard('dec-semvinculo-upload', 'Declaração de Ausência de Vínculo', 'Anexe o PDF assinado', true, false);
+          addCard('dec-semvinculo-upload', 'Declaração de Ausência de Vínculo', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         }
 
         if (perfil.ir === 'Declarante') {
@@ -1016,16 +1030,16 @@
         }
 
         if (perfil.patrimonio === 'Nenhum') {
-          addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO INEXISTÊNCIA IMÓVEIS', 'InexistenciaImoveis');
-          addCard('up-inexist-imoveis', 'Inexistência de Imóveis', 'Anexe o PDF assinado', true, false);
-          addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO INEXISTÊNCIA VEÍCULOS', 'InexistenciaVeiculos');
-          addCard('up-inexist-veiculos', 'Inexistência de Veículos', 'Anexe o PDF assinado', true, false);
+          addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO DE INEXISTÊNCIA DE IMÓVEIS', 'InexistenciaImoveis');
+          addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+          addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO DE INEXISTÊNCIA DE VEÍCULOS', 'InexistenciaVeiculos');
+          addCard('up-inexist-veiculos', 'Declaração de Inexistência de Veículos', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         } else if (perfil.patrimonio === 'Apenas Imóveis') {
-          addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO INEXISTÊNCIA VEÍCULOS', 'InexistenciaVeiculos');
-          addCard('up-inexist-veiculos', 'Inexistência de Veículos', 'Anexe o PDF assinado', true, false);
+          addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO DE INEXISTÊNCIA DE VEÍCULOS', 'InexistenciaVeiculos');
+          addCard('up-inexist-veiculos', 'Declaração de Inexistência de Veículos', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         } else if (perfil.patrimonio === 'Apenas Veículos') {
-          addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO INEXISTÊNCIA IMÓVEIS', 'InexistenciaImoveis');
-          addCard('up-inexist-imoveis', 'Inexistência de Imóveis', 'Anexe o PDF assinado', true, false);
+          addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO DE INEXISTÊNCIA DE IMÓVEIS', 'InexistenciaImoveis');
+          addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         }
 
         if (perfil.estadoCivil.indexOf('casado') !== -1 || perfil.estadoCivil.indexOf('estável') !== -1) {
@@ -1033,6 +1047,25 @@
           addCard('rg-conjuge', 'RG ou CNH do Cônjuge', 'Frente e verso legível', true, false, true);
           addCard('registrato-conjuge', 'Relatório do Registrato do Cônjuge', 'Documento(s) do Banco Central (Meu BC)', false, true, true);
           addCard('extrato-conjuge', 'Extratos Bancários do Cônjuge', 'Últimos 3 meses', false, true, true);
+        }
+
+        addCard('provas', 'Provas do Caso', 'Contratos, prints, fotos ou recibos relacionados', false, true);
+
+        // 2. Declarações sempre ao final
+        addCard('hipo-assinada', 'Declaração de Hipossuficiência', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+
+        var listaOrdenadaFinal = cartoesDocumentos.concat(cartoesDeclaracoes);
+        for (var idxCard = 0; idxCard < listaOrdenadaFinal.length; idxCard++) {
+          var itemC = listaOrdenadaFinal[idxCard];
+          gridDocumentos.innerHTML += buildCardHtml(
+            itemC.id,
+            itemC.titulo,
+            itemC.subtitulo,
+            itemC.obrigatorio,
+            itemC.multiplo,
+            itemC.ehDestaque,
+            true
+          );
         }
       }
 
