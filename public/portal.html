@@ -600,6 +600,15 @@
           .replace(/"/g, amp + 'quot;');
       }
 
+      function normalizarStatusPerfil02_(valor) {
+        return String(valor || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
       function urlSegura02_(url, permitidos) {
         var raw = String(url || '').trim();
         if (!raw) return '';
@@ -896,6 +905,12 @@
         var cartoesDocumentos = [];
         var cartoesDeclaracoes = [];
 
+        var p = perfil || {};
+        var trabNorm = normalizarStatusPerfil02_(p.trabalho);
+        var irNorm = normalizarStatusPerfil02_(p.ir);
+        var patNorm = normalizarStatusPerfil02_(p.patrimonio);
+        var ecNorm = normalizarStatusPerfil02_(p.estadoCivil);
+
         function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, mostrarBadge) {
           var jaEnviado = obterInfoJaEnviado_(id, titulo);
           var classeDestaque = ehDestaque ? ' highlight' : '';
@@ -995,54 +1010,58 @@
         addCard('registrato', 'Relatório do Registrato', 'Documento(s) do Banco Central (Meu BC)', true, true);
         addCard('extratos', 'Extratos Bancários', 'Últimos 3 meses (Conta Corrente e Poupança)', true, true);
 
-        if (perfil.trabalho === 'CLT') {
+        if (trabNorm === 'clt') {
+          addCard('carteira-trabalho', 'Carteira de Trabalho', 'CTPS Digital ou páginas de identificação e contratos', true, true, true);
           addCard('holerites', '3 Últimos Holerites', 'Contracheques recentes', true, true);
-        } else if (perfil.trabalho === 'Aposentado') {
+          addCard('contrato-trabalho', 'Contrato de Trabalho', 'Cópia do contrato de trabalho, se possuir', false, false);
+        } else if (trabNorm === 'pj' || trabNorm === 'pessoa juridica') {
+          addCard('contrato-servicos-pj', 'Contrato de Prestação de Serviços', 'Contrato de prestação de serviços vigente ou referente ao caso', true, false, true);
+        } else if (trabNorm === 'aposentado') {
           addDeclaracao('dec-aposentadoria', 'DECLARAÇÃO DE APOSENTADORIA', 'Aposentadoria');
           addCard('dec-aposentadoria-upload', 'Declaração de Aposentadoria', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
           addCard('inss', 'Extrato do INSS', 'Comprovante do benefício', true, false);
-        } else if (perfil.trabalho === 'Autônomo') {
+        } else if (trabNorm === 'autonomo') {
           addDeclaracao('dec-autonomo', 'DECLARAÇÃO DE ATIVIDADE PROFISSIONAL E RENDA', 'AtividadeAutonoma');
           addCard('dec-autonomo-upload', 'Declaração de Atividade Profissional e Renda', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
-        } else if (perfil.trabalho === 'Afastado') {
+        } else if (trabNorm === 'afastado') {
           addDeclaracao('dec-afastamento', 'DECLARAÇÃO DE AFASTAMENTO LABORAL', 'AfastamentoLaboral');
           addCard('dec-afast-upload', 'Declaração de Afastamento Laboral', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
           addCard('comprovante-afastamento', 'Atestado ou Extrato INSS', 'Opcional, se houver', false, false);
-        } else if (perfil.trabalho === 'Benefício Social') {
+        } else if (trabNorm === 'beneficio social') {
           addDeclaracao('dec-beneficio', 'DECLARAÇÃO DE BENEFÍCIO SOCIAL', 'BeneficioSocial');
           addCard('dec-beneficio-upload', 'Declaração de Benefício Social', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
-        } else if (perfil.trabalho === 'Sem Renda Fixa') {
+        } else if (trabNorm === 'sem renda fixa') {
           addDeclaracao('dec-semvinculo', 'DECLARAÇÃO DE AUSÊNCIA DE VÍNCULO', 'AusenciaVinculo');
           addCard('dec-semvinculo-upload', 'Declaração de Ausência de Vínculo', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         }
 
-        if (perfil.ir === 'Declarante') {
+        if (irNorm === 'declarante') {
           addCard('dirpf', 'Imposto de Renda (DIRPF)', 'Declaração Completa + Recibo', true, false);
         } else {
           addCard('certidao-ir', 'Certidão de Regularidade (IR)', 'Emitida no site da Receita', true, false);
         }
 
-        if (perfil.patrimonio === 'Apenas Imóveis' || perfil.patrimonio === 'Ambos') {
+        if (patNorm === 'apenas imoveis' || patNorm === 'ambos') {
           addCard('matricula', 'Matrícula ou Contrato de Imóvel', 'Documentação dos imóveis', true, true);
         }
-        if (perfil.patrimonio === 'Apenas Veículos' || perfil.patrimonio === 'Ambos') {
+        if (patNorm === 'apenas veiculos' || patNorm === 'ambos') {
           addCard('crlv', 'Documento do Veículo (CRLV)', 'CRLV de cada veículo', true, true);
         }
 
-        if (perfil.patrimonio === 'Nenhum') {
+        if (patNorm === 'nenhum') {
           addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO DE INEXISTÊNCIA DE IMÓVEIS', 'InexistenciaImoveis');
           addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
           addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO DE INEXISTÊNCIA DE VEÍCULOS', 'InexistenciaVeiculos');
           addCard('up-inexist-veiculos', 'Declaração de Inexistência de Veículos', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
-        } else if (perfil.patrimonio === 'Apenas Imóveis') {
+        } else if (patNorm === 'apenas imoveis') {
           addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO DE INEXISTÊNCIA DE VEÍCULOS', 'InexistenciaVeiculos');
           addCard('up-inexist-veiculos', 'Declaração de Inexistência de Veículos', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
-        } else if (perfil.patrimonio === 'Apenas Veículos') {
+        } else if (patNorm === 'apenas veiculos') {
           addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO DE INEXISTÊNCIA DE IMÓVEIS', 'InexistenciaImoveis');
           addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         }
 
-        if (perfil.estadoCivil.indexOf('casado') !== -1 || perfil.estadoCivil.indexOf('estável') !== -1) {
+        if (ecNorm.indexOf('casado') !== -1 || ecNorm.indexOf('estavel') !== -1) {
           addCard('casamento', 'Certidão de Casamento', 'Atualizada (ou documento de União Estável)', false, false);
           addCard('rg-conjuge', 'RG ou CNH do Cônjuge', 'Frente e verso legível', true, false, true);
           addCard('registrato-conjuge', 'Relatório do Registrato do Cônjuge', 'Documento(s) do Banco Central (Meu BC)', false, true, true);
@@ -1188,7 +1207,7 @@
         }
       }
 
-      function enviarItemUnicoPromessa_(itemFila) {
+      function enviarItemUnicoPromessa_(itemFila, suprimirEmailPrioritario) {
         return new Promise(function(resolve, reject) {
           var leitor = new FileReader();
           leitor.onload = function(e) {
@@ -1200,7 +1219,8 @@
               tipoDoc: itemFila.tipoDoc,
               idCartao: itemFila.idCartao,
               cpf: cpfLogado,
-              nomeCompleto: nomeLogado
+              nomeCompleto: nomeLogado,
+              suprimirEmailPrioritario: Boolean(suprimirEmailPrioritario)
             };
 
             chamarApiPost({ acao: 'salvarDocumento', dados: payload })
@@ -1258,9 +1278,17 @@
 
         var idx = 0;
         var enviadosSucesso = [];
+        var itensParaNotificar = [];
 
         function proximoPrio() {
           if (idx >= filaPrio.length) {
+            chamarApiPost({
+              acao: 'notificarEnvioPrioritarios',
+              cpf: cpfLogado,
+              itensEnviados: itensParaNotificar,
+              perfilAtual: perfilAtual
+            }).catch(function() {});
+
             envioEmAndamento = false;
             btnPrio.disabled = false;
             btnPrio.innerText = 'ENVIAR PROCURAÇÃO / CONTRATO ASSINADO';
@@ -1286,10 +1314,11 @@
             statusEl.innerText = 'Enviando e substituindo no escritório...';
           }
 
-          enviarItemUnicoPromessa_(atual)
+          enviarItemUnicoPromessa_(atual, true)
             .then(function(res) {
               var nomeSalvo = res.nomeSalvo || atual.tipoDoc;
               enviadosSucesso.push(atual.tipoDoc);
+              itensParaNotificar.push({ tipoDoc: atual.tipoDoc, nomeSalvo: nomeSalvo });
               marcarCartaoComoEnviadoVisual_(atual.idCartao, nomeSalvo);
               idx++;
               proximoPrio();
@@ -1422,7 +1451,7 @@
           statusEl.style.color = 'var(--cor-destaque-hover)';
           statusEl.innerText = 'Enviando para o escritório...';
 
-          enviarItemUnicoPromessa_(itemFila)
+          enviarItemUnicoPromessa_(itemFila, false)
             .then(function(res) {
               var nomeSalvo = res.nomeSalvo || itemFila.tipoDoc;
               arquivosSalvosNomes.push(nomeSalvo);
