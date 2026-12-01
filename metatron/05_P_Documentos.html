@@ -1,6 +1,45 @@
 <!-- ==============================================================
      TELA 3: DOCUMENTOS & CONTRATOS AUTOMATIZADOS (05_P_Documentos.html)
      ============================================================== -->
+<style>
+  .doc-gerar-acoes-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .doc-gerar-acoes-row > button {
+    margin-top: 0 !important;
+  }
+
+  .doc-gerar-acoes-row > .btn-gerar-flex {
+    flex: 1;
+    min-width: 210px;
+  }
+
+  .btn-cancelar-geracao-doc {
+    width: auto !important;
+    padding: 15px 18px !important;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: #fdf2ef;
+    color: var(--error, #89371F);
+    border: 1px solid rgba(137, 55, 31, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .btn-cancelar-geracao-doc:hover:not(:disabled) {
+    background: var(--error, #89371F);
+    color: #fff;
+  }
+</style>
+
 <div id="view-contratos" class="view-section">
   <header class="page-header">
     <h1 class="cinzel">Documentos & Contratos Automatizados</h1>
@@ -42,9 +81,14 @@
         <div class="info-declaracao-box">
           Este documento utiliza automaticamente os dados cadastrais do cliente e do advogado selecionado. Gere o documento abaixo para revisar antes de enviar por e-mail.
         </div>
-        <button id="btnGerarDeclaracaoDireta" class="btn-primary" onclick="gerarContrato()">
-          GERAR DOCUMENTO
-        </button>
+        <div class="doc-gerar-acoes-row">
+          <button id="btnGerarDeclaracaoDireta" class="btn-primary btn-gerar-flex" onclick="gerarContrato()">
+            GERAR DOCUMENTO
+          </button>
+          <button type="button" id="btnCancelarDeclaracaoDireta" class="btn-cancelar-geracao-doc" style="display: none;" onclick="cancelarGeracaoContrato()">
+            ✕ Cancelar
+          </button>
+        </div>
         <div id="statusDeclaracaoDireta" class="status"></div>
       </div>
     </div>
@@ -105,9 +149,14 @@
         </div>
       </div>
 
-      <button id="btnGerarContrato" class="btn-primary" onclick="gerarContrato()">
-        GERAR DOCUMENTO
-      </button>
+      <div class="doc-gerar-acoes-row">
+        <button id="btnGerarContrato" class="btn-primary btn-gerar-flex" onclick="gerarContrato()">
+          GERAR DOCUMENTO
+        </button>
+        <button type="button" id="btnCancelarContrato" class="btn-cancelar-geracao-doc" style="display: none;" onclick="cancelarGeracaoContrato()">
+          ✕ Cancelar
+        </button>
+      </div>
       <div id="statusContrato" class="status"></div>
     </div>
   </div>
@@ -142,6 +191,40 @@
 <script>
   let rascunhoAtivo = null;
   let timerGeracaoDocInterval = null;
+  let geracaoDocEmAndamento = false;
+  let tokenGeracaoDocAtual = 0;
+  let statusIdGeracaoDocAtual = '';
+
+  function alternarBotoesCancelarGeracaoDoc_(visivel) {
+    const btnCancContrato = document.getElementById('btnCancelarContrato');
+    const btnCancDireta = document.getElementById('btnCancelarDeclaracaoDireta');
+    if (btnCancContrato) {
+      btnCancContrato.style.display = visivel ? 'inline-block' : 'none';
+      btnCancContrato.disabled = !visivel;
+    }
+    if (btnCancDireta) {
+      btnCancDireta.style.display = visivel ? 'inline-block' : 'none';
+      btnCancDireta.disabled = !visivel;
+    }
+  }
+
+  function cancelarGeracaoContrato() {
+    if (!geracaoDocEmAndamento) return;
+
+    tokenGeracaoDocAtual++;
+    geracaoDocEmAndamento = false;
+    pararTimerGeracaoDoc();
+    alternarBotoesCancelarGeracaoDoc_(false);
+
+    const btnContrato = document.getElementById('btnGerarContrato');
+    const btnDireta = document.getElementById('btnGerarDeclaracaoDireta');
+    if (btnContrato) btnContrato.disabled = false;
+    if (btnDireta) btnDireta.disabled = false;
+
+    if (statusIdGeracaoDocAtual) {
+      mostrarStatus(statusIdGeracaoDocAtual, 'err', '<div style="text-align:center;width:100%;">Geração do documento cancelada.</div>');
+    }
+  }
 
   function formatarCampoHonorarios_(input) {
     if (!input) return;
@@ -471,6 +554,8 @@
   }
 
   function gerarContrato() {
+    if (geracaoDocEmAndamento) return;
+
     const chaveSel = document.getElementById('selectContratoTipo').value;
     const docObj = (dadosContratosCache && dadosContratosCache.documentos)
       ? dadosContratosCache.documentos.find(d => d.chaveUnica === chaveSel)
@@ -536,13 +621,23 @@
       rascunhoAtivo = null;
     }
 
+    const tokenAtual = ++tokenGeracaoDocAtual;
+    geracaoDocEmAndamento = true;
+    statusIdGeracaoDocAtual = statusId;
+
     const inicioMs = Date.now();
     btn.disabled = true;
+    alternarBotoesCancelarGeracaoDoc_(true);
     iniciarTimerGeracaoDoc(statusId, inicioMs);
 
     metatronChamarBackend("gerarContratoAutomatizado", { payload: payload })
       .withSuccessHandler(function(res) {
+        if (tokenAtual !== tokenGeracaoDocAtual || !geracaoDocEmAndamento) {
+          return;
+        }
+        geracaoDocEmAndamento = false;
         pararTimerGeracaoDoc();
+        alternarBotoesCancelarGeracaoDoc_(false);
         btn.disabled = false;
         const tempoFinal = ((Date.now() - inicioMs) / 1000).toFixed(1);
 
@@ -560,7 +655,12 @@
         exibirPainelRevisao(res);
       })
       .withFailureHandler(function(err) {
+        if (tokenAtual !== tokenGeracaoDocAtual || !geracaoDocEmAndamento) {
+          return;
+        }
+        geracaoDocEmAndamento = false;
         pararTimerGeracaoDoc();
+        alternarBotoesCancelarGeracaoDoc_(false);
         btn.disabled = false;
         const tempoFalha = ((Date.now() - inicioMs) / 1000).toFixed(1);
         mostrarStatus(statusId, 'err', `<div style="text-align:center;width:100%;">Erro após ${tempoFalha}s: ${escaparTexto((err && err.message) || 'Falha de comunicação')}</div>`);
