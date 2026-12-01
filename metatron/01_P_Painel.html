@@ -14,7 +14,7 @@
   <div id="metatron-estilos-container" style="display:none;"></div>
 
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -36,6 +36,46 @@
       flex-shrink: 0;
       display: inline-block;
       fill: currentColor;
+    }
+
+    .mobile-menu-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border, #d5d9e2);
+      border-radius: 10px;
+    }
+
+    .btn-mobile-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--primary, #b38b4d);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-main, #2B2B2B);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 990;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
     }
 
     .modal-overlay {
@@ -210,6 +250,33 @@
       line-height: 1.6;
       color: var(--text-muted, #6b7280);
     }
+
+    @media (max-width: 768px) {
+      .mobile-menu-bar {
+        display: flex;
+      }
+
+      #appLayout .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 270px;
+        max-width: 82vw;
+        z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+
+      #appLayout .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      #appLayout .main-content {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -279,9 +346,10 @@
        SEÇÃO 2: APLICATIVO / DASHBOARD
        ============================================================== -->
   <div id="appLayout">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="fecharMenuLateralMobile_()"></div>
     
     <!-- MENU LATERAL -->
-    <nav class="sidebar">
+    <nav class="sidebar" id="sidebarMenu">
       <div class="sidebar-header">
         <img src="https://lh3.googleusercontent.com/d/15oO1yGYmxzsvLm8WA1nLBPTmN-9-nQjW" alt="OAS">
       </div>
@@ -304,7 +372,7 @@
           Configurações
         </div>
         
-        <div class="nav-item logout-btn" onclick="fazerLogout()">
+        <div class="nav-item logout-btn" onclick="fecharMenuLateralMobile_(); fazerLogout()">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
           Sair do Sistema
         </div>
@@ -318,7 +386,15 @@
 
     <!-- ÁREA DE CONTEÚDO PRINCIPAL (TELAS MODULARES) -->
     <main class="main-content" id="metatron-views-container">
-      <!-- 03_P_Inicio.html, 04_P_Relato.html, 05_P_Documentos.html, 06_P_Envios.html, 08_P_Configuracoes.html, 09_P_Layout.html -->
+      <div class="mobile-menu-bar" id="mobileMenuBar">
+        <button type="button" class="btn-mobile-menu-toggle" onclick="alternarMenuLateralMobile_()">
+          ☰ Menu
+        </button>
+        <span class="cinzel" style="font-size: 0.9rem; font-weight: 700; letter-spacing: 1px;">METATRON</span>
+      </div>
+      <div id="metatron-views-dinamicas">
+        <!-- 03_P_Inicio.html, 04_P_Relato.html, 05_P_Documentos.html, 06_P_Envios.html, 08_P_Configuracoes.html, 09_P_Layout.html -->
+      </div>
     </main>
   </div>
 
@@ -329,6 +405,33 @@
     // Substitua pela URL /exec da implantação Web App do METATRON no Google Apps Script
     const METATRON_API_URL = window.METATRON_API_URL || "https://script.google.com/macros/s/AKfycby_o3K7-0xPGMuxsmd0tOj52Wm6exyEiuzM-SdOU2L6uqXSvmPwh1eSraJPUNh0NPM/exec";
     const CHAVE_SESSAO_SALVA_METATRON_ = "metatron_sessao_ativa";
+
+    function ehTelaCelular_() {
+      return window.innerWidth <= 768;
+    }
+
+    function abrirMenuLateralMobile_() {
+      const side = document.getElementById('sidebarMenu');
+      const back = document.getElementById('sidebarBackdrop');
+      if (side) side.classList.add('mobile-open');
+      if (back) back.classList.add('open');
+    }
+
+    function fecharMenuLateralMobile_() {
+      const side = document.getElementById('sidebarMenu');
+      const back = document.getElementById('sidebarBackdrop');
+      if (side) side.classList.remove('mobile-open');
+      if (back) back.classList.remove('open');
+    }
+
+    function alternarMenuLateralMobile_() {
+      const side = document.getElementById('sidebarMenu');
+      if (side && side.classList.contains('mobile-open')) {
+        fecharMenuLateralMobile_();
+      } else {
+        abrirMenuLateralMobile_();
+      }
+    }
 
     function metatronChamarBackend(acao, payloadObj) {
       const dadosBase = (payloadObj && typeof payloadObj === "object") ? Object.assign({}, payloadObj) : {};
@@ -419,7 +522,7 @@
       });
 
       const pViews = Promise.all(modulosViews.map(carregarFragmentoHtml_)).then(function(listaHtml) {
-        const mainHost = document.getElementById("metatron-views-container");
+        const mainHost = document.getElementById("metatron-views-dinamicas") || document.getElementById("metatron-views-container");
         if (mainHost) {
           mainHost.innerHTML = listaHtml.join("\n");
           executarScriptsEmOrdem_(mainHost);
@@ -509,6 +612,7 @@
 
       atualizarVisibilidadeMenuConfiguracoes_();
       resetarParaTelaInicial_();
+      fecharMenuLateralMobile_();
       iniciarFiscalizacaoManutencao_();
 
       const statusEl = document.getElementById('statusLogin');
@@ -562,6 +666,7 @@
       generoUsuarioLogado = 'NEUTRO';
       atualizarVisibilidadeMenuConfiguracoes_();
       resetarParaTelaInicial_();
+      fecharMenuLateralMobile_();
 
       if (typeof fecharDetalheKpi === 'function') fecharDetalheKpi();
       if (typeof fecharModalConfirmacao === 'function') fecharModalConfirmacao();
@@ -864,6 +969,10 @@
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       const alvoEl = document.getElementById(idAlvo);
       if (alvoEl) alvoEl.classList.add('active');
+
+      if (ehTelaCelular_()) {
+        fecharMenuLateralMobile_();
+      }
       
       if (idAlvo === 'view-welcome') {
         const nomeAdv = document.getElementById('usuarioLogado').getAttribute('data-nome') || '';
@@ -945,6 +1054,7 @@
       generoUsuarioLogado = 'NEUTRO';
       atualizarVisibilidadeMenuConfiguracoes_();
       resetarParaTelaInicial_();
+      fecharMenuLateralMobile_();
 
       if (typeof fecharDetalheKpi === 'function') fecharDetalheKpi();
       
