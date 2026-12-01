@@ -144,9 +144,9 @@
     margin-top: 0 !important;
     padding: 4px 9px !important;
     border-radius: 6px !important;
-    border: 1px solid rgba(137, 55, 31, 0.35) !important;
-    background: #fdf2ef !important;
-    color: #89371F !important;
+    border: 1px solid #b38b4d !important;
+    background: #fcf7ec !important;
+    color: #8a6428 !important;
     font-size: 0.7rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
@@ -157,9 +157,9 @@
   }
 
   .btn-checklist-docs-inline:hover {
-    background: #89371F !important;
-    color: #ffffff !important;
-    border-color: #89371F !important;
+    background: var(--text-main, #121418) !important;
+    color: var(--primary, #f3d28f) !important;
+    border-color: var(--text-main, #121418) !important;
   }
 
   .checklist-modal-box {
@@ -763,7 +763,7 @@
      ============================================================== -->
 <script>
   const OPCOES_CADASTRO = ['Concluído', 'Pendente', 'Em Atualização', 'Incompleto'];
-  const OPCOES_DOCUMENTOS = ['Enviados', 'Pendente', 'Parcial', 'Em Análise', 'Dispensado'];
+  const OPCOES_DOCUMENTOS = ['Pendente', 'Parcial', 'Concluído'];
   const OPCOES_RELATO = ['Concluído', 'Pendente', 'Em Revisão', 'Dispensado'];
 
   const SVG_LAPIS = '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
@@ -1041,8 +1041,7 @@
       const argPastaId = escaparAtributo(c.pastaId || '');
 
       if (emEdicao) {
-        const docsPendente = String(c.documentos || '').trim().toLowerCase() === 'pendente';
-        const botaoChecklistHtml = (!isCodex && docsPendente)
+        const botaoChecklistHtml = !isCodex
           ? `<button type="button" class="btn-checklist-docs-inline" title="Conferir documentos enviados e pendentes"
               onclick="abrirModalChecklistDocumentos('${argOrigem}', '${argIdDoc}', '${argColecao}', '${argCpfLimpo}', '${argNome}', '${argPastaId}')">
               ✓ Conferir Docs
@@ -1086,7 +1085,7 @@
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
           <td><span class="badge-area">${escaparTexto(c.area)}</span></td>
           <td>${obterBadgeStatusHtml(c.cadastro, ['concluído', 'concluido'], ['pendente', 'pendente (portal 01)', 'incompleto'])}</td>
-          <td>${obterBadgeStatusHtml(c.documentos, ['enviados', 'concluído', 'concluido'], ['pendente'])}</td>
+          <td>${obterBadgeStatusHtml(c.documentos, ['concluído', 'concluido'], ['pendente'])}</td>
           <td>${obterBadgeStatusHtml(c.breveRelato, ['concluído', 'concluido'], ['pendente'])}</td>
           <td>
             <div class="action-btns-cell">
