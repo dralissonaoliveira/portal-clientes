@@ -1073,8 +1073,8 @@
         <!-- BLOCO DE CRIAÇÃO DE PASTA / SUBPASTAS NO GOOGLE DRIVE -->
         <div id="fichaBlocoDrivePasta" class="ficha-drive-box">
           <div class="ficha-drive-switch-row">
-            <label id="fichaWrapCriarPastaDrive" class="ficha-drive-switch-label">
-              <input type="checkbox" id="fichaCriarPastaDrive" checked onchange="alternarOpcoesSubpastasFicha_()">
+            <label id="fichaWrapCriarPastaDrive" class="ficha-drive-switch-label" style="display: none;">
+              <input type="checkbox" id="fichaCriarPastaDrive" onchange="alternarOpcoesSubpastasFicha_()">
               <span>Criar pasta do cliente no Drive</span>
             </label>
 
@@ -1263,15 +1263,14 @@
     }
   }
 
-  function configurarBlocoDriveFicha_(pastaIdExistente, ehNovoCadastro) {
+  function configurarBlocoDriveFicha_(_pastaIdExistente, ehNovoCadastro) {
     const wrapCriarPasta = document.getElementById('fichaWrapCriarPastaDrive');
     const chkCriarPasta = document.getElementById('fichaCriarPastaDrive');
     const chkCriarSub = document.getElementById('fichaCriarSubpastasDrive');
 
-    const temPasta = Boolean(String(pastaIdExistente || '').trim());
     renderizarChecksSubpastasFicha_(SUBPASTAS_DISPONIVEIS_FICHA_);
 
-    if (temPasta && !ehNovoCadastro) {
+    if (!ehNovoCadastro) {
       if (wrapCriarPasta) wrapCriarPasta.style.display = 'none';
       if (chkCriarPasta) chkCriarPasta.checked = false;
       if (chkCriarSub) chkCriarSub.checked = false;
@@ -2550,7 +2549,7 @@
     aplicarMascaraProcessoCnjFicha_(procInputEl);
     const numeroProcessoFinal = formatarProcessoCnjFront_(procInputEl.value || '');
     const vinculosFinal = normalizarVinculosArrayFicha_(clientesVinculadosFicha_);
-    const criarPastaDrive = Boolean(document.getElementById('fichaCriarPastaDrive').checked);
+    const criarPastaDrive = modoNovoClienteFicha_ ? Boolean(document.getElementById('fichaCriarPastaDrive').checked) : false;
     const criarSubpastasDrive = Boolean(document.getElementById('fichaCriarSubpastasDrive').checked);
     const subpastasSelecionadas = criarSubpastasDrive ? coletarSubpastasSelecionadasFicha_() : [];
 
