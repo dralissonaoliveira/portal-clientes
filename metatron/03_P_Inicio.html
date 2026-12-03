@@ -478,7 +478,7 @@
   }
 
   .ficha-drive-switch-label {
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     margin: 0 !important;
@@ -1271,12 +1271,16 @@
     renderizarChecksSubpastasFicha_(SUBPASTAS_DISPONIVEIS_FICHA_);
 
     if (!ehNovoCadastro) {
-      if (wrapCriarPasta) wrapCriarPasta.style.display = 'none';
+      if (wrapCriarPasta) {
+        wrapCriarPasta.style.setProperty('display', 'none', 'important');
+      }
       if (chkCriarPasta) chkCriarPasta.checked = false;
       if (chkCriarSub) chkCriarSub.checked = false;
       alternarOpcoesSubpastasFicha_();
     } else {
-      if (wrapCriarPasta) wrapCriarPasta.style.display = 'inline-flex';
+      if (wrapCriarPasta) {
+        wrapCriarPasta.style.setProperty('display', 'inline-flex', 'important');
+      }
       if (chkCriarPasta) chkCriarPasta.checked = true;
       if (chkCriarSub) chkCriarSub.checked = false;
       alternarOpcoesSubpastasFicha_();
