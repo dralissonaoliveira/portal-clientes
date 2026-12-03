@@ -275,6 +275,168 @@
     animation: fadeIn 0.2s ease forwards;
   }
 
+  .vinculo-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 20, 24, 0.72);
+    backdrop-filter: blur(2px);
+    z-index: 10020;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.18s ease forwards;
+  }
+
+  .vinculo-modal-box {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #d5d9e2);
+    border-top: 4px solid var(--primary, #b38b4d);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .ficha-processo-vinculo-box {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #fcf9f2;
+    border: 1.5px solid #e5dcc8;
+  }
+
+  .ficha-processo-vinculo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: end;
+  }
+
+  .btn-vincular-cliente-abrir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100% !important;
+    margin-top: 0 !important;
+    padding: 10px 14px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #b38b4d !important;
+    background: #121418 !important;
+    color: #f3d28f !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-vincular-cliente-abrir:hover {
+    background: #b38b4d !important;
+    color: #ffffff !important;
+  }
+
+  .vinculos-chips-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .vinculo-chip-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #d5d9e2;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .btn-vinculo-chip-remover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+  }
+
+  .btn-vinculo-chip-remover:hover {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+  }
+
+  .vinculo-resultado-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    margin-bottom: 8px;
+  }
+
+  .btn-vinculo-acao {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-vinculo-adicionar {
+    background: #123d32 !important;
+    color: #ffffff !important;
+    border: 1px solid #123d32 !important;
+  }
+
+  .btn-vinculo-adicionar:hover {
+    background: #0a241d !important;
+  }
+
+  .btn-vinculo-remover {
+    background: #fdecea !important;
+    color: #b71c1c !important;
+    border: 1px solid #ef9a9a !important;
+  }
+
+  .btn-vinculo-remover:hover {
+    background: #b71c1c !important;
+    color: #ffffff !important;
+  }
+
+  .tabela-numero-processo-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #4b5563;
+    font-variant-numeric: tabular-nums;
+  }
+
   .ficha-modal-box {
     background: var(--bg-card, #ffffff);
     border: 1px solid var(--border, #d5d9e2);
@@ -462,7 +624,8 @@
     .ficha-grid-2,
     .ficha-grid-3,
     .ficha-grid-end,
-    .ficha-grid-cidade {
+    .ficha-grid-cidade,
+    .ficha-processo-vinculo-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -499,6 +662,36 @@
   </div>
 </div>
 
+<!-- POP-UP SOBREPOSTO: VINCULAR CLIENTES AO MESMO PROCESSO -->
+<div id="modalVincularClienteProcesso" class="vinculo-modal-overlay">
+  <div class="vinculo-modal-box">
+    <div class="ficha-modal-header">
+      <div>
+        <h3 class="ficha-modal-title">Vincular a Outro Cliente</h3>
+        <div id="vinculoModalSubtitulo" class="ficha-modal-sub">Pesquise por Nome ou CPF e adicione ou remova clientes vinculados</div>
+      </div>
+      <button type="button" class="btn-close-drill" onclick="fecharModalVincularCliente()">✕ Fechar</button>
+    </div>
+
+    <div class="ficha-modal-body">
+      <div class="ficha-field">
+        <label for="inputBuscaVincularCliente">Buscar Cliente por Nome ou CPF</label>
+        <input type="text" id="inputBuscaVincularCliente" placeholder="Digite o nome ou CPF do cliente..." oninput="renderizarBuscaVincularClientes_()">
+      </div>
+
+      <div class="ficha-sec-title" style="margin-top: 14px;">Resultados da Base de Clientes</div>
+      <div id="listaResultadosVincularClientes"></div>
+
+      <div class="ficha-sec-title" style="margin-top: 16px;">Clientes Já Vinculados a Este Processo</div>
+      <div id="listaAtualVinculadosPopup"></div>
+    </div>
+
+    <div class="ficha-modal-footer">
+      <button type="button" class="btn-success" onclick="fecharModalVincularCliente()">Concluir</button>
+    </div>
+  </div>
+</div>
+
 <!-- JANELA POP-UP GRANDE: FICHA COMPLETA DO CLIENTE -->
 <div id="modalFichaCompletaCliente" class="ficha-modal-overlay">
   <div class="ficha-modal-box">
@@ -520,6 +713,23 @@
       <div id="fichaErroBanner" class="ficha-status-msg err"></div>
 
       <div id="fichaCamposContainer">
+        <!-- NÚMERO DO PROCESSO E VINCULAÇÃO DE CLIENTES (ANTES DE 1. QUALIFICAÇÃO PESSOAL) -->
+        <div class="ficha-processo-vinculo-box">
+          <div class="ficha-processo-vinculo-grid">
+            <div class="ficha-field">
+              <label for="fichaNumeroProcesso">Número do Processo (Opcional — Padrão CNJ)</label>
+              <input type="text" id="fichaNumeroProcesso" maxlength="25" placeholder="0000000-00.0000.0.00.0000" oninput="aplicarMascaraProcessoCnjFicha_(this)" onblur="aplicarMascaraProcessoCnjFicha_(this)">
+            </div>
+            <div class="ficha-field">
+              <label>Vínculo entre Clientes no Processo</label>
+              <button type="button" class="btn-vincular-cliente-abrir" onclick="abrirModalVincularCliente()">
+                + Vincular a outro cliente
+              </button>
+            </div>
+          </div>
+          <div id="fichaVinculosSelecionadosLista" class="vinculos-chips-lista"></div>
+        </div>
+
         <div class="ficha-sec-title">1. Qualificação Pessoal</div>
         <div class="ficha-grid-2">
           <div class="ficha-field">
@@ -527,16 +737,30 @@
             <input type="text" id="fichaNomeCompleto" placeholder="Nome completo do cliente">
           </div>
           <div class="ficha-field">
-            <label for="fichaCpf">CPF</label>
-            <input type="text" id="fichaCpf" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfFicha_(this)">
+            <label for="fichaDataNascimento">Data de Nascimento</label>
+            <input type="date" id="fichaDataNascimento">
           </div>
         </div>
 
         <div class="ficha-grid-3" style="margin-top: 12px;">
           <div class="ficha-field">
-            <label for="fichaRg">RG</label>
+            <label for="fichaCpf">CPF</label>
+            <input type="text" id="fichaCpf" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfFicha_(this)">
+          </div>
+          <div class="ficha-field">
+            <label for="fichaTipoDocumentoIdentidade">Tipo de Identidade</label>
+            <select id="fichaTipoDocumentoIdentidade" class="form-select">
+              <option value="RG">RG</option>
+              <option value="CIN">CIN</option>
+            </select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaRg">RG / CIN</label>
             <input type="text" id="fichaRg" maxlength="15" placeholder="Ex: 37.798.351-2">
           </div>
+        </div>
+
+        <div class="ficha-grid-3" style="margin-top: 12px;">
           <div class="ficha-field">
             <label for="fichaNacionalidade">Nacionalidade</label>
             <input type="text" id="fichaNacionalidade" placeholder="Ex: brasileiro (a)">
@@ -551,11 +775,55 @@
               <option value="viúvo (a)">Viúvo(a)</option>
               <option value="união estável">União Estável</option>
             </select>
+            <label id="fichaWrapConjugeNaoSeAplica" style="display: none; margin-top: 6px !important; font-size: 0.78rem !important; font-weight: 600; cursor: pointer;">
+              <input type="checkbox" id="fichaConjugeNaoSeAplica" onchange="alternarCamposConjugeFicha_()" style="width: auto; margin-right: 5px;">
+              <span>Não se aplica ao meu processo</span>
+            </label>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaPossuiFilhos">Possui filho(s)?</label>
+            <select id="fichaPossuiFilhos" class="form-select" onchange="alternarCamposFilhosFicha_()">
+              <option value="">Selecione...</option>
+              <option value="Não">Não</option>
+              <option value="Sim">Sim</option>
+            </select>
+            <label id="fichaWrapFilhosNaoSeAplica" style="display: none; margin-top: 6px !important; font-size: 0.78rem !important; font-weight: 600; cursor: pointer;">
+              <input type="checkbox" id="fichaFilhosNaoSeAplica" onchange="alternarCamposFilhosFicha_()" style="width: auto; margin-right: 5px;">
+              <span>Não se aplica ao meu processo</span>
+            </label>
           </div>
         </div>
 
         <div id="fichaBlocoConjuge" style="display: none; margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #fcf9f2; border-left: 3.5px solid var(--primary, #b38b4d);">
           <div class="ficha-grid-2">
+            <div class="ficha-field">
+              <label for="fichaNomeConjuge">Nome Completo do Cônjuge</label>
+              <input type="text" id="fichaNomeConjuge" placeholder="Nome completo do cônjuge">
+            </div>
+            <div class="ficha-field">
+              <label for="fichaDataNascimentoConjuge">Data de Nascimento do Cônjuge</label>
+              <input type="date" id="fichaDataNascimentoConjuge">
+            </div>
+          </div>
+          <div class="ficha-grid-2" style="margin-top: 10px;">
+            <div class="ficha-field">
+              <label for="fichaCpfConjuge">CPF do Cônjuge</label>
+              <input type="text" id="fichaCpfConjuge" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfFicha_(this)">
+              <label style="margin-top: 4px !important; font-size: 0.76rem !important; cursor: pointer;">
+                <input type="checkbox" id="fichaCpfConjugeNaoSei" style="width: auto; margin-right: 5px;">
+                <span>Não sei</span>
+              </label>
+            </div>
+            <div class="ficha-field">
+              <label for="fichaRgConjuge">RG / CIN do Cônjuge</label>
+              <input type="text" id="fichaRgConjuge" maxlength="15" placeholder="Número do RG ou CIN">
+              <label style="margin-top: 4px !important; font-size: 0.76rem !important; cursor: pointer;">
+                <input type="checkbox" id="fichaRgConjugeNaoSei" style="width: auto; margin-right: 5px;">
+                <span>Não sei</span>
+              </label>
+            </div>
+          </div>
+          <div class="ficha-grid-2" style="margin-top: 10px;">
             <div class="ficha-field">
               <label for="fichaProfissaoConjuge">Profissão / Ocupação do Cônjuge</label>
               <input type="text" id="fichaProfissaoConjuge" placeholder="Ex: Vendedor(a), Do lar...">
@@ -573,6 +841,14 @@
               </select>
             </div>
           </div>
+        </div>
+
+        <div id="fichaBlocoFilhos" style="display: none; margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #fcf9f2; border-left: 3.5px solid var(--primary, #b38b4d);">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+            <button type="button" class="btn-ficha-completa-inline" onclick="adicionarFilhoFichaCompleta_()">+ Adicionar filho</button>
+            <button type="button" class="btn-ficha-completa-inline" onclick="removerUltimoFilhoFichaCompleta_()">− Remover último</button>
+          </div>
+          <div id="fichaListaFilhosContainer"></div>
         </div>
 
         <div class="ficha-grid-3" style="margin-top: 12px;">
@@ -672,6 +948,11 @@
               <option value="Nenhum">Nenhum</option>
             </select>
           </div>
+        </div>
+
+        <div class="ficha-field" style="margin-top: 12px; max-width: 340px;">
+          <label for="fichaSenhaGovbr">Senha Gov.br (Facultativa)</label>
+          <input type="text" id="fichaSenhaGovbr" placeholder="Não informada">
         </div>
 
         <div class="ficha-sec-title">4. Área & Status no Painel</div>
@@ -799,6 +1080,269 @@
   const SVG_FECHAR = '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 
   let contextoChecklistAtivo = null;
+  let clientesVinculadosFicha_ = [];
+
+  function formatarProcessoCnjFront_(valor) {
+    const bruto = String(valor || '').trim();
+    if (!bruto) return '';
+    const digitos = bruto.replace(/\D/g, '').slice(0, 20);
+    if (digitos.length === 20) {
+      return digitos.replace(
+        /^(\d{7})(\d{2})(\d{4})(\d{1})(\d{2})(\d{4})$/,
+        '$1-$2.$3.$4.$5.$6'
+      );
+    }
+    return bruto;
+  }
+
+  function aplicarMascaraProcessoCnjFicha_(input) {
+    if (!input) return;
+    const digitos = String(input.value || '').replace(/\D/g, '').slice(0, 20);
+    if (!digitos) {
+      input.value = '';
+      return;
+    }
+    if (digitos.length === 20) {
+      input.value = digitos.replace(
+        /^(\d{7})(\d{2})(\d{4})(\d{1})(\d{2})(\d{4})$/,
+        '$1-$2.$3.$4.$5.$6'
+      );
+    }
+  }
+
+  function normalizarVinculosArrayFicha_(listaBruta) {
+    const cpfProprio = String(document.getElementById('fichaCpf').value || '').replace(/\D/g, '');
+    const itens = Array.isArray(listaBruta) ? listaBruta : [];
+    const vistos = {};
+    const saida = [];
+
+    for (let i = 0; i < itens.length; i++) {
+      const it = itens[i];
+      if (!it) continue;
+      const cpfV = String((typeof it === 'object' ? (it.cpfLimpo || it.cpf) : it) || '').replace(/\D/g, '').slice(0, 11);
+      if (cpfV.length !== 11 || (cpfProprio && cpfV === cpfProprio)) continue;
+      if (!vistos[cpfV]) {
+        vistos[cpfV] = true;
+        const nomeV = (typeof it === 'object' && (it.nome || it.nomeCompleto))
+          ? String(it.nome || it.nomeCompleto).trim()
+          : ('CPF ' + cpfV);
+        saida.push({
+          cpfLimpo: cpfV,
+          cpf: cpfV.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'),
+          nome: nomeV
+        });
+      }
+    }
+    return saida;
+  }
+
+  function renderizarVinculosFicha_() {
+    const cont = document.getElementById('fichaVinculosSelecionadosLista');
+    if (!cont) return;
+
+    if (!clientesVinculadosFicha_.length) {
+      cont.innerHTML = '<span style="font-size:0.76rem;color:#6b7280;">Nenhum outro cliente vinculado neste processo.</span>';
+      return;
+    }
+
+    cont.innerHTML = clientesVinculadosFicha_.map(function(v) {
+      return '<span class="vinculo-chip-item">' +
+        '<span>' + escaparTexto(v.nome) + ' (' + escaparTexto(v.cpf) + ')</span>' +
+        '<button type="button" class="btn-vinculo-chip-remover" title="Remover vínculo" onclick="removerClienteVinculadoFicha_(\'' + escaparAtributo(v.cpfLimpo) + '\')">✕</button>' +
+      '</span>';
+    }).join('');
+  }
+
+  function adicionarClienteVinculadoFicha_(cpfLimpo, nomeCliente) {
+    const cpfAlvo = String(cpfLimpo || '').replace(/\D/g, '');
+    const cpfProprio = String(document.getElementById('fichaCpf').value || '').replace(/\D/g, '');
+    if (cpfAlvo.length !== 11 || (cpfProprio && cpfAlvo === cpfProprio)) return;
+
+    const jaExiste = clientesVinculadosFicha_.some(function(v) { return v.cpfLimpo === cpfAlvo; });
+    if (!jaExiste) {
+      clientesVinculadosFicha_.push({
+        cpfLimpo: cpfAlvo,
+        cpf: cpfAlvo.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'),
+        nome: String(nomeCliente || ('CPF ' + cpfAlvo)).trim()
+      });
+    }
+
+    renderizarVinculosFicha_();
+    renderizarBuscaVincularClientes_();
+    renderizarListaAtualVinculadosPopup_();
+  }
+
+  function removerClienteVinculadoFicha_(cpfLimpo) {
+    const cpfAlvo = String(cpfLimpo || '').replace(/\D/g, '');
+    clientesVinculadosFicha_ = clientesVinculadosFicha_.filter(function(v) {
+      return v.cpfLimpo !== cpfAlvo;
+    });
+    renderizarVinculosFicha_();
+    renderizarBuscaVincularClientes_();
+    renderizarListaAtualVinculadosPopup_();
+  }
+
+  function renderizarListaAtualVinculadosPopup_() {
+    const cont = document.getElementById('listaAtualVinculadosPopup');
+    if (!cont) return;
+
+    if (!clientesVinculadosFicha_.length) {
+      cont.innerHTML = '<div style="font-size:0.82rem;color:#6b7280;">Nenhum cliente vinculado ainda.</div>';
+      return;
+    }
+
+    cont.innerHTML = clientesVinculadosFicha_.map(function(v) {
+      return '<div class="vinculo-resultado-row">' +
+        '<div><strong>' + escaparTexto(v.nome) + '</strong><div style="font-size:0.76rem;color:#6b7280;">CPF: ' + escaparTexto(v.cpf) + '</div></div>' +
+        '<button type="button" class="btn-vinculo-acao btn-vinculo-remover" onclick="removerClienteVinculadoFicha_(\'' + escaparAtributo(v.cpfLimpo) + '\')">Remover</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderizarBuscaVincularClientes_() {
+    const cont = document.getElementById('listaResultadosVincularClientes');
+    const inp = document.getElementById('inputBuscaVincularCliente');
+    if (!cont) return;
+
+    const termo = String((inp && inp.value) || '').trim().toLowerCase();
+    const digitos = termo.replace(/\D/g, '');
+    const cpfProprio = String(document.getElementById('fichaCpf').value || '').replace(/\D/g, '');
+    const base = (dadosResumoCache && Array.isArray(dadosResumoCache.clientes)) ? dadosResumoCache.clientes : [];
+
+    const filtrados = base.filter(function(cli) {
+      const cLimpo = String((cli && (cli.cpfLimpo || cli.cpf)) || '').replace(/\D/g, '');
+      if (!cLimpo || (cpfProprio && cLimpo === cpfProprio)) return false;
+      if (!termo) return true;
+      const nomeLow = String((cli && cli.nome) || '').toLowerCase();
+      const cpfLow = String((cli && cli.cpf) || '').toLowerCase();
+      return nomeLow.indexOf(termo) !== -1 || cpfLow.indexOf(termo) !== -1 || (digitos && cLimpo.indexOf(digitos) !== -1);
+    }).slice(0, 15);
+
+    if (!filtrados.length) {
+      cont.innerHTML = '<div style="font-size:0.82rem;color:#6b7280;">Nenhum cliente encontrado na base.</div>';
+      return;
+    }
+
+    cont.innerHTML = filtrados.map(function(cli) {
+      const cLimpo = String(cli.cpfLimpo || cli.cpf || '').replace(/\D/g, '');
+      const jaVinculado = clientesVinculadosFicha_.some(function(v) { return v.cpfLimpo === cLimpo; });
+      const cpfFmt = cli.cpf || (cLimpo.length === 11 ? cLimpo.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cLimpo);
+
+      const btnHtml = jaVinculado
+        ? '<button type="button" class="btn-vinculo-acao btn-vinculo-remover" onclick="removerClienteVinculadoFicha_(\'' + escaparAtributo(cLimpo) + '\')">Remover</button>'
+        : '<button type="button" class="btn-vinculo-acao btn-vinculo-adicionar" onclick="adicionarClienteVinculadoFicha_(\'' + escaparAtributo(cLimpo) + '\', \'' + escaparAtributo(cli.nome || '') + '\')">Adicionar</button>';
+
+      return '<div class="vinculo-resultado-row">' +
+        '<div><strong>' + escaparTexto(cli.nome || 'Sem nome') + '</strong><div style="font-size:0.76rem;color:#6b7280;">CPF: ' + escaparTexto(cpfFmt) + '</div></div>' +
+        btnHtml +
+      '</div>';
+    }).join('');
+  }
+
+  function abrirModalVincularCliente() {
+    const overlay = document.getElementById('modalVincularClienteProcesso');
+    const inp = document.getElementById('inputBuscaVincularCliente');
+    const sub = document.getElementById('vinculoModalSubtitulo');
+    const nomeAtual = document.getElementById('fichaNomeCompleto').value || 'Cliente';
+    if (sub) sub.innerText = 'Vincular outros clientes ao processo de ' + nomeAtual;
+    if (inp) inp.value = '';
+    renderizarBuscaVincularClientes_();
+    renderizarListaAtualVinculadosPopup_();
+    if (overlay) overlay.style.display = 'flex';
+  }
+
+  function fecharModalVincularCliente() {
+    const overlay = document.getElementById('modalVincularClienteProcesso');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function alternarCamposFilhosFicha_() {
+    const sel = document.getElementById('fichaPossuiFilhos');
+    const wrap = document.getElementById('fichaWrapFilhosNaoSeAplica');
+    const chk = document.getElementById('fichaFilhosNaoSeAplica');
+    const bloco = document.getElementById('fichaBlocoFilhos');
+    const lista = document.getElementById('fichaListaFilhosContainer');
+    if (!sel || !bloco || !lista) return;
+
+    const temFilhos = sel.value === 'Sim';
+    if (wrap) wrap.style.display = temFilhos ? 'block' : 'none';
+    if (!temFilhos) {
+      if (chk) chk.checked = false;
+      bloco.style.display = 'none';
+      lista.innerHTML = '';
+      return;
+    }
+
+    if (chk && chk.checked) {
+      bloco.style.display = 'none';
+    } else {
+      bloco.style.display = 'block';
+      if (lista.children.length === 0) {
+        adicionarFilhoFichaCompleta_();
+      }
+    }
+  }
+
+  function criarCardFilhoFicha_(idx, f) {
+    const dados = f || {};
+    const div = document.createElement('div');
+    div.className = 'ficha-filho-item';
+    div.style.cssText = 'padding:10px 12px;margin-bottom:8px;border-radius:8px;background:#ffffff;border:1px solid #e5dcc8;';
+    const tipoDoc = String(dados.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN' ? 'CIN' : 'RG';
+    const cpfRaw = String(dados.cpf || '').replace(/\D/g, '').slice(0, 11);
+    const cpfFmt = cpfRaw.length === 11 ? cpfRaw.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cpfRaw;
+
+    div.innerHTML =
+      '<div style="font-size:0.75rem;font-weight:700;color:#8a6428;margin-bottom:6px;">Filho(a) ' + idx + '</div>' +
+      '<div class="ficha-grid-2">' +
+        '<div class="ficha-field"><label>Nome Completo</label><input type="text" class="ficha-filho-nome" value="' + escaparTexto(dados.nomeCompleto || dados.nome || '') + '"></div>' +
+        '<div class="ficha-field"><label>Data de Nascimento</label><input type="date" class="ficha-filho-nasc" value="' + escaparTexto(dados.dataNascimento || '') + '"></div>' +
+      '</div>' +
+      '<div class="ficha-grid-2" style="margin-top:8px;">' +
+        '<div class="ficha-field"><label>Identidade (' + tipoDoc + ')</label><input type="text" class="ficha-filho-doc" data-tipo="' + tipoDoc + '" value="' + escaparTexto(dados.numeroIdentidade || dados.rg || '') + '"></div>' +
+        '<div class="ficha-field"><label>CPF</label><input type="text" class="ficha-filho-cpf" maxlength="14" oninput="aplicarMascaraCpfFicha_(this)" value="' + escaparTexto(cpfFmt) + '"></div>' +
+      '</div>';
+    return div;
+  }
+
+  function adicionarFilhoFichaCompleta_(dadosFilho) {
+    const lista = document.getElementById('fichaListaFilhosContainer');
+    if (!lista) return;
+    lista.appendChild(criarCardFilhoFicha_(lista.children.length + 1, dadosFilho));
+  }
+
+  function removerUltimoFilhoFichaCompleta_() {
+    const lista = document.getElementById('fichaListaFilhosContainer');
+    if (!lista || lista.children.length <= 1) return;
+    lista.removeChild(lista.lastElementChild);
+  }
+
+  function coletarFilhosFichaCompleta_() {
+    const sel = document.getElementById('fichaPossuiFilhos');
+    const chk = document.getElementById('fichaFilhosNaoSeAplica');
+    if (!sel || sel.value !== 'Sim' || (chk && chk.checked)) return [];
+
+    const itens = document.querySelectorAll('#fichaListaFilhosContainer .ficha-filho-item');
+    const saida = [];
+    itens.forEach(function(card) {
+      const nome = String((card.querySelector('.ficha-filho-nome') || {}).value || '').trim();
+      const nasc = String((card.querySelector('.ficha-filho-nasc') || {}).value || '').trim();
+      const docEl = card.querySelector('.ficha-filho-doc');
+      const numDoc = String((docEl && docEl.value) || '').trim();
+      const tipoDoc = (docEl && docEl.getAttribute('data-tipo')) || 'RG';
+      const cpf = String((card.querySelector('.ficha-filho-cpf') || {}).value || '').replace(/\D/g, '').slice(0, 11);
+      if (nome || nasc || numDoc || cpf) {
+        saida.push({
+          nomeCompleto: nome,
+          dataNascimento: nasc,
+          tipoDocumentoIdentidade: tipoDoc,
+          numeroIdentidade: numDoc,
+          cpf: cpf
+        });
+      }
+    });
+    return saida;
+  }
 
   function formatarContadorPill(qtd, singular, plural) {
     return `${qtd} ${qtd === 1 ? singular : plural}`;
@@ -1134,6 +1678,10 @@
       const chaveLinha = `${c.origem || 'FS'}_${idUnico}`;
       const emEdicao = linhaEmEdicao === chaveLinha;
       const isCodex = c.origem === 'CODEX';
+      const procFmt = formatarProcessoCnjFront_(c.numeroProcesso || '');
+      const subProcessoHtml = procFmt
+        ? `<span class="tabela-numero-processo-sub">Proc.: ${escaparTexto(procFmt)}</span>`
+        : '';
 
       const tr = document.createElement('tr');
       tr.id = `tr_${idx}_${String(idUnico).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
@@ -1163,7 +1711,7 @@
             </button>
           </td>
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
-          <td>${montarSelectHtml('area', areasBase, c.area, false)}</td>
+          <td>${montarSelectHtml('area', areasBase, c.area, false)}${subProcessoHtml}</td>
           <td>${montarSelectHtml('cadastro', OPCOES_CADASTRO, c.cadastro, isCodex)}</td>
           <td>
             <div class="doc-edit-cell-wrap">
@@ -1189,7 +1737,7 @@
         tr.innerHTML = `
           <td><strong>${escaparTexto(c.nome)}</strong></td>
           <td style="white-space: nowrap;">${escaparTexto(c.cpf)}</td>
-          <td><span class="badge-area">${escaparTexto(c.area)}</span></td>
+          <td><span class="badge-area">${escaparTexto(c.area)}</span>${subProcessoHtml}</td>
           <td>${obterBadgeStatusHtml(c.cadastro, ['concluído', 'concluido'], ['pendente', 'pendente (portal 01)', 'incompleto'])}</td>
           <td>${obterBadgeStatusHtml(c.documentos, ['concluído', 'concluido'], ['pendente'])}</td>
           <td>${obterBadgeStatusHtml(c.breveRelato, ['concluído', 'concluido'], ['pendente'])}</td>
@@ -1336,11 +1884,21 @@
   // ---------------- JANELA POP-UP GRANDE: FICHA COMPLETA ----------------
   function alternarCamposConjugeFicha_() {
     const ec = String(document.getElementById('fichaEstadoCivil').value || '').toLowerCase();
+    const wrapNaoAplica = document.getElementById('fichaWrapConjugeNaoSeAplica');
+    const chkNaoAplica = document.getElementById('fichaConjugeNaoSeAplica');
     const bloco = document.getElementById('fichaBlocoConjuge');
     if (!bloco) return;
-    bloco.style.display = (ec.indexOf('casado') !== -1 || ec.indexOf('estável') !== -1 || ec.indexOf('estavel') !== -1)
-      ? 'block'
-      : 'none';
+
+    const temConjugeEstado = (ec.indexOf('casado') !== -1 || ec.indexOf('estável') !== -1 || ec.indexOf('estavel') !== -1);
+    if (wrapNaoAplica) {
+      wrapNaoAplica.style.display = temConjugeEstado ? 'block' : 'none';
+    }
+    if (!temConjugeEstado) {
+      if (chkNaoAplica) chkNaoAplica.checked = false;
+      bloco.style.display = 'none';
+      return;
+    }
+    bloco.style.display = (chkNaoAplica && chkNaoAplica.checked) ? 'none' : 'block';
   }
 
   function aplicarMascaraCpfFicha_(input) {
@@ -1371,6 +1929,8 @@
     let v = String(input.value || '').replace(/\D/g, '').slice(0, 8);
     if (v.length > 5) {
       v = v.replace(/(\d{5})(\d{1,3})/, '$1-$2');
+    } else {
+      v = v;
     }
     input.value = v;
     if (v.length === 8) {
@@ -1428,8 +1988,14 @@
     document.getElementById('fichaOrigem').value = d.origem || 'BASE';
     document.getElementById('fichaCpfOriginal').value = (d.cpfLimpo || d.cpf || '').replace(/\D/g, '');
 
+    document.getElementById('fichaNumeroProcesso').value = formatarProcessoCnjFront_(d.numeroProcesso || '');
+    clientesVinculadosFicha_ = normalizarVinculosArrayFicha_(d.clientesVinculados);
+    renderizarVinculosFicha_();
+
     document.getElementById('fichaNomeCompleto').value = nomeFmt;
+    document.getElementById('fichaDataNascimento').value = d.dataNascimento || '';
     document.getElementById('fichaCpf').value = d.cpf || '';
+    document.getElementById('fichaTipoDocumentoIdentidade').value = String(d.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN' ? 'CIN' : 'RG';
     document.getElementById('fichaRg').value = d.rg || '';
     document.getElementById('fichaNacionalidade').value = d.nacionalidade || '';
 
@@ -1438,14 +2004,34 @@
       ['', 'solteiro (a)', 'casado (a)', 'divorciado (a)', 'viúvo (a)', 'união estável'],
       d.estadoCivil || ''
     );
+    document.getElementById('fichaConjugeNaoSeAplica').checked = Boolean(d.conjugeNaoSeAplica);
     alternarCamposConjugeFicha_();
 
+    document.getElementById('fichaNomeConjuge').value = d.nomeConjuge || '';
+    document.getElementById('fichaDataNascimentoConjuge').value = d.dataNascimentoConjuge || '';
+    document.getElementById('fichaCpfConjuge').value = d.cpfConjuge || '';
+    document.getElementById('fichaCpfConjugeNaoSei').checked = Boolean(d.cpfConjugeNaoSei);
+    document.getElementById('fichaRgConjuge').value = d.rgConjuge || '';
+    document.getElementById('fichaRgConjugeNaoSei').checked = Boolean(d.rgConjugeNaoSei);
     document.getElementById('fichaProfissaoConjuge').value = d.profissaoConjuge || '';
     popularSelectFicha_(
       'fichaSituacaoTrabalhoConjuge',
       ['', 'CLT', 'PJ', 'Autônomo', 'Aposentado', 'Estudante', 'Sem Renda Fixa'],
       d.situacaoTrabalhoConjuge || ''
     );
+
+    popularSelectFicha_('fichaPossuiFilhos', ['', 'Não', 'Sim'], d.possuiFilhos || '');
+    document.getElementById('fichaFilhosNaoSeAplica').checked = Boolean(d.filhosNaoSeAplica);
+    const listaFilhosEl = document.getElementById('fichaListaFilhosContainer');
+    if (listaFilhosEl) {
+      listaFilhosEl.innerHTML = '';
+      if (Array.isArray(d.filhos) && d.filhos.length > 0) {
+        d.filhos.forEach(function(filho) {
+          adicionarFilhoFichaCompleta_(filho);
+        });
+      }
+    }
+    alternarCamposFilhosFicha_();
 
     document.getElementById('fichaProfissao').value = d.profissao || '';
     popularSelectFicha_(
@@ -1478,6 +2064,7 @@
       ['', 'Apenas Imóveis', 'Apenas Veículos', 'Ambos', 'Nenhum'],
       d.patrimonio || ''
     );
+    document.getElementById('fichaSenhaGovbr').value = d.senhaGovbr || '';
 
     popularSelectFicha_('fichaArea', obterListaAreasDisponiveis_(), d.area || 'Em Triagem');
     popularSelectFicha_('fichaCadastro', OPCOES_CADASTRO, d.cadastro || 'Concluído');
@@ -1547,6 +2134,7 @@
   }
 
   function fecharModalFichaCompleta() {
+    fecharModalVincularCliente();
     const overlay = document.getElementById('modalFichaCompletaCliente');
     if (overlay) overlay.style.display = 'none';
   }
@@ -1565,18 +2153,37 @@
       return;
     }
 
+    const procInputEl = document.getElementById('fichaNumeroProcesso');
+    aplicarMascaraProcessoCnjFicha_(procInputEl);
+    const numeroProcessoFinal = formatarProcessoCnjFront_(procInputEl.value || '');
+    const vinculosFinal = normalizarVinculosArrayFicha_(clientesVinculadosFicha_);
+
     const payload = {
       idDoc: document.getElementById('fichaIdDoc').value,
       colecaoFirestore: document.getElementById('fichaColecao').value,
       origem: document.getElementById('fichaOrigem').value,
       cpfOriginal: document.getElementById('fichaCpfOriginal').value,
+      numeroProcesso: numeroProcessoFinal,
+      clientesVinculados: vinculosFinal,
       nomeCompleto: nomeCompleto,
+      dataNascimento: document.getElementById('fichaDataNascimento').value,
       cpf: document.getElementById('fichaCpf').value,
+      tipoDocumentoIdentidade: document.getElementById('fichaTipoDocumentoIdentidade').value,
       rg: document.getElementById('fichaRg').value,
       nacionalidade: document.getElementById('fichaNacionalidade').value,
       estadoCivil: document.getElementById('fichaEstadoCivil').value,
+      conjugeNaoSeAplica: document.getElementById('fichaConjugeNaoSeAplica').checked,
+      nomeConjuge: document.getElementById('fichaNomeConjuge').value,
+      dataNascimentoConjuge: document.getElementById('fichaDataNascimentoConjuge').value,
+      cpfConjuge: document.getElementById('fichaCpfConjuge').value,
+      cpfConjugeNaoSei: document.getElementById('fichaCpfConjugeNaoSei').checked,
+      rgConjuge: document.getElementById('fichaRgConjuge').value,
+      rgConjugeNaoSei: document.getElementById('fichaRgConjugeNaoSei').checked,
       profissaoConjuge: document.getElementById('fichaProfissaoConjuge').value,
       situacaoTrabalhoConjuge: document.getElementById('fichaSituacaoTrabalhoConjuge').value,
+      possuiFilhos: document.getElementById('fichaPossuiFilhos').value,
+      filhosNaoSeAplica: document.getElementById('fichaFilhosNaoSeAplica').checked,
+      filhos: coletarFilhosFichaCompleta_(),
       profissao: document.getElementById('fichaProfissao').value,
       situacaoTrabalho: document.getElementById('fichaSituacaoTrabalho').value,
       detalheTrabalho: document.getElementById('fichaDetalheTrabalho').value,
@@ -1592,6 +2199,7 @@
       uf: document.getElementById('fichaUf').value,
       impostoRenda: document.getElementById('fichaImpostoRenda').value,
       patrimonio: document.getElementById('fichaPatrimonio').value,
+      senhaGovbr: document.getElementById('fichaSenhaGovbr').value,
       area: document.getElementById('fichaArea').value,
       cadastro: document.getElementById('fichaCadastro').value,
       documentos: document.getElementById('fichaDocumentos').value,
