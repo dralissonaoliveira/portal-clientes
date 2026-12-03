@@ -1084,10 +1084,6 @@
               <input type="checkbox" id="fichaCriarSubpastasDrive" onchange="alternarOpcoesSubpastasFicha_()">
               <span>Criar subpastas (escolher todas ou algumas)</span>
             </label>
-
-            <button type="button" id="btnCriarSubpastasPastaExistente" class="btn-ficha-completa-inline" style="display: none; margin-top: 0 !important;" onclick="executarCriarSubpastasPastaExistente_()">
-              + Criar subpastas na pasta existente
-            </button>
           </div>
 
           <div id="fichaSeletorSubpastasBox" style="display: none; margin-top: 10px;">
@@ -1273,7 +1269,6 @@
     const wrapCriarPasta = document.getElementById('fichaWrapCriarPastaDrive');
     const chkCriarPasta = document.getElementById('fichaCriarPastaDrive');
     const chkCriarSub = document.getElementById('fichaCriarSubpastasDrive');
-    const btnPastaExistente = document.getElementById('btnCriarSubpastasPastaExistente');
 
     const temPasta = Boolean(String(pastaIdExistente || '').trim());
     renderizarChecksSubpastasFicha_(SUBPASTAS_DISPONIVEIS_FICHA_);
@@ -1282,80 +1277,13 @@
       if (wrapCriarPasta) wrapCriarPasta.style.display = 'none';
       if (chkCriarPasta) chkCriarPasta.checked = false;
       if (chkCriarSub) chkCriarSub.checked = false;
-      if (btnPastaExistente) btnPastaExistente.style.display = 'inline-flex';
       alternarOpcoesSubpastasFicha_();
     } else {
       if (wrapCriarPasta) wrapCriarPasta.style.display = 'inline-flex';
       if (chkCriarPasta) chkCriarPasta.checked = true;
       if (chkCriarSub) chkCriarSub.checked = false;
-      if (btnPastaExistente) btnPastaExistente.style.display = 'none';
       alternarOpcoesSubpastasFicha_();
     }
-  }
-
-  function executarCriarSubpastasPastaExistente_() {
-    const erroEl = document.getElementById('fichaErroBanner');
-    const btnSub = document.getElementById('btnCriarSubpastasPastaExistente');
-    const chkSub = document.getElementById('fichaCriarSubpastasDrive');
-    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
-    if (erroEl) erroEl.style.display = 'none';
-
-    if (chkSub && !chkSub.checked) {
-      chkSub.checked = true;
-      alternarOpcoesSubpastasFicha_();
-      return;
-    }
-
-    const selecionadas = coletarSubpastasSelecionadasFicha_();
-    if (!selecionadas.length) {
-      if (erroEl) {
-        erroEl.style.display = 'block';
-        erroEl.innerText = 'Selecione pelo menos uma subpasta para criar na pasta do cliente.';
-      }
-      return;
-    }
-
-    if (btnSub) {
-      btnSub.disabled = true;
-      btnSub.innerText = 'Criando subpastas...';
-    }
-
-    metatronChamarBackend("criarSubpastasClientePainel", {
-      payload: {
-        idDoc: document.getElementById('fichaIdDoc').value,
-        colecaoFirestore: document.getElementById('fichaColecao').value,
-        cpfLimpo: (document.getElementById('fichaCpf').value || '').replace(/\D/g, ''),
-        pastaId: document.getElementById('fichaPastaId').value,
-        area: document.getElementById('fichaArea').value,
-        subpastas: selecionadas,
-        emailSolicitante: emailCtx
-      }
-    })
-      .withSuccessHandler(function(res) {
-        if (btnSub) {
-          btnSub.disabled = false;
-          btnSub.innerText = '+ Criar subpastas na pasta existente';
-        }
-        if (!res || !res.sucesso) {
-          if (erroEl) {
-            erroEl.style.display = 'block';
-            erroEl.innerText = (res && res.erro) ? res.erro : 'Não foi possível criar as subpastas.';
-          }
-          return;
-        }
-        const qtdCriadas = Array.isArray(res.subpastasCriadas) ? res.subpastasCriadas.length : selecionadas.length;
-        mostrarStatus('statusResumo', 'ok', `Subpastas processadas na pasta do cliente (${qtdCriadas} nova(s) criada(s)).`);
-      })
-      .withFailureHandler(function(err) {
-        if (btnSub) {
-          btnSub.disabled = false;
-          btnSub.innerText = '+ Criar subpastas na pasta existente';
-        }
-        if (erroEl) {
-          erroEl.style.display = 'block';
-          erroEl.innerText = 'Erro ao criar subpastas: ' + ((err && err.message) || 'Falha de comunicação');
-        }
-      });
   }
 
   function abrirModalNovoCliente() {
