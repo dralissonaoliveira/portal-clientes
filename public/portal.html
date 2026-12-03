@@ -160,6 +160,7 @@
       .welcome-banner h2 { font-family: 'Cinzel', serif; font-size: 24px; color: var(--cor-texto-principal); margin: 0 0 12px; }
       .welcome-banner h2::after { content: ''; display: block; width: 50px; height: 3px; background-color: var(--cor-destaque); margin: 14px auto 0; border-radius: 2px; }
       .welcome-banner p { margin: 0 auto; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify; }
+      .welcome-banner p + p { margin-top: 12px; }
 
       .section-divider { font-family: 'Cinzel', serif; font-size: 20px; color: var(--cor-texto-principal); font-weight: 700; border-bottom: 2px solid var(--cor-destaque); padding-bottom: 10px; margin: 40px 0 20px; display: flex; align-items: center; gap: 10px; }
 
@@ -278,11 +279,13 @@
       .upload-card.already-sent { border: 2px solid #2e7d32; background-color: #e8f5e9; }
       .upload-card.missing-error { border: 2px solid #c62828; background-color: #fff5f5; }
       .upload-card.highlight { border-color: var(--cor-destaque); background-color: #fcf9f2; }
+      .upload-card.not-applicable { border: 1.5px solid #c2c8d1; background-color: #f1f3f6; opacity: 0.92; }
 
       .badge-req { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px; align-self: center; }
       .badge-obrigatorio { background-color: #faf3e6; color: var(--cor-destaque-hover); border: 1px solid #e0c899; }
       .badge-opcional { background-color: #f0f2f5; color: #656d78; border: 1px solid #d2d6dc; }
       .badge-enviado { background-color: #2e7d32; color: #ffffff; border: 1px solid #1b5e20; }
+      .badge-nao-aplica { background-color: #e2e6ec; color: #49505b; border: 1px solid #b8bfca; }
 
       .upload-card h4 { margin: 0 0 6px; color: var(--cor-texto-principal); font-size: 16px; }
       .upload-card p { margin: 0 0 18px; color: #666; font-size: 13px; line-height: 1.4; }
@@ -290,11 +293,40 @@
       .upload-btn { display: inline-block; background: #f4f6f9; border: 1px solid #c2c8d1; color: var(--cor-texto-principal); padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
       .upload-btn:hover { border-color: var(--cor-destaque); color: var(--cor-destaque); }
       .already-sent .upload-btn { background: #ffffff; border-color: #2e7d32; color: #1b5e20; }
+      .not-applicable .upload-btn { opacity: 0.55; pointer-events: none; }
+
+      .nao-aplica-box {
+        margin-top: 14px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background-color: #fcf9f2;
+        border: 1.5px solid var(--cor-destaque);
+        text-align: center;
+      }
+      .nao-aplica-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--cor-texto-principal);
+        cursor: pointer;
+      }
+      .nao-aplica-check input[type="checkbox"] {
+        width: auto;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        accent-color: var(--cor-destaque);
+      }
 
       .status-text { margin-top: 14px; font-size: 13px; font-weight: 600; color: #8c939d; }
       .loaded .status-text { color: var(--cor-destaque-hover); }
       .success .status-text, .already-sent .status-text { color: #1b5e20; }
       .missing-error .status-text { color: #c62828; }
+      .not-applicable .status-text { color: #49505b; }
 
       .sent-banner {
         margin-top: 10px;
@@ -486,6 +518,7 @@
           <div class="welcome-banner">
             <h2><span id="saudacaoTempo">Olá</span>, Sr.(a) <span id="nomeCliente"></span>!</h2>
             <p>Seja bem-vindo(a) à sua área segura de gestão de documentos. Este ambiente é exclusivo para que você baixe suas declarações e envie sua documentação com total praticidade, sigilo profissional e proteção de dados (LGPD) diretamente para nossa equipe jurídica.</p>
+            <p>Quanto mais documentos você puder enviar, melhor para o andamento do seu processo, evitando pausas desnecessárias; porém, se você identificar que algum detalhe ou documento não tem relação com o seu tipo de processo, basta marcar a opção <strong>"Não se aplica ao meu processo"</strong>.</p>
           </div>
 
           <!-- SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO ASSINADA E CONTRATO ASSINADO -->
@@ -587,9 +620,11 @@
       var primeiroNomeLogado = "";
       var registroCartoes = {};
       var documentosJaEnviadosMap = {};
+      var documentosNaoAplicaveisSet = {};
       var envioEmAndamento = false;
 
       var PRIORITARIOS_IDS = ['proc-assinada', 'contrato-assinado'];
+      var SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA = ['rg', 'endereco'];
 
       function escaparHtml02_(str) {
         var amp = String.fromCharCode(38);
@@ -867,6 +902,12 @@
                 ? res.documentosEnviados
                 : {};
 
+              documentosNaoAplicaveisSet = {};
+              var listaNaoApl = Array.isArray(res.documentosNaoAplicaveis) ? res.documentosNaoAplicaveis : [];
+              for (var n = 0; n < listaNaoApl.length; n++) {
+                documentosNaoAplicaveisSet[normalizarStatusPerfil02_(listaNaoApl[n])] = true;
+              }
+
               desenharCartoes(res.perfil);
 
               document.getElementById('telaLogin').style.display = 'none';
@@ -893,6 +934,99 @@
         return null;
       }
 
+      function cartaoPermiteNaoAplica_(idCartao) {
+        return SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA.indexOf(idCartao) === -1;
+      }
+
+      function cartaoEstaMarcadoNaoAplica_(idCartao, titulo) {
+        if (!cartaoPermiteNaoAplica_(idCartao)) return false;
+        if (documentosNaoAplicaveisSet[normalizarStatusPerfil02_(idCartao)]) return true;
+        if (titulo && documentosNaoAplicaveisSet[normalizarStatusPerfil02_(titulo)]) return true;
+        return false;
+      }
+
+      function coletarDocumentosNaoAplicaveis_() {
+        var lista = [];
+        for (var idCartao in registroCartoes) {
+          if (!Object.prototype.hasOwnProperty.call(registroCartoes, idCartao)) continue;
+          var info = registroCartoes[idCartao];
+          if (!info || info.prioritario || !cartaoPermiteNaoAplica_(idCartao)) continue;
+          var chk = document.getElementById('nao-aplica-' + idCartao);
+          if (chk && chk.checked) {
+            lista.push(idCartao);
+          }
+        }
+        return lista;
+      }
+
+      function alternarNaoAplicavelCartao_(idCartao) {
+        if (envioEmAndamento) return;
+        var info = registroCartoes[idCartao];
+        if (!info || !cartaoPermiteNaoAplica_(idCartao)) return;
+
+        var chk = document.getElementById('nao-aplica-' + idCartao);
+        var marcado = Boolean(chk && chk.checked);
+
+        if (marcado) {
+          documentosNaoAplicaveisSet[normalizarStatusPerfil02_(idCartao)] = true;
+          if (info.titulo) documentosNaoAplicaveisSet[normalizarStatusPerfil02_(info.titulo)] = true;
+          info.arquivos = [];
+        } else {
+          delete documentosNaoAplicaveisSet[normalizarStatusPerfil02_(idCartao)];
+          if (info.titulo) delete documentosNaoAplicaveisSet[normalizarStatusPerfil02_(info.titulo)];
+        }
+
+        atualizarEstadoVisualNaoAplicavel_(idCartao, marcado);
+        document.getElementById('alertaFaltantes').style.display = 'none';
+      }
+
+      function atualizarEstadoVisualNaoAplicavel_(idCartao, marcado) {
+        var info = registroCartoes[idCartao];
+        var jaEnviado = info ? obterInfoJaEnviado_(idCartao, info.titulo) : null;
+        var cardEl = document.getElementById('card-' + idCartao);
+        var badgeEl = document.getElementById('badge-card-' + idCartao);
+        var statusEl = document.getElementById('status-card-' + idCartao);
+        var listEl = document.getElementById('list-card-' + idCartao);
+
+        if (!cardEl) return;
+
+        if (marcado) {
+          if (listEl) listEl.innerHTML = '';
+          cardEl.classList.remove('missing-error', 'loaded', 'success', 'already-sent');
+          cardEl.classList.add('not-applicable');
+          if (badgeEl) {
+            badgeEl.className = 'badge-req badge-nao-aplica';
+            badgeEl.innerText = 'Não se aplica ao meu processo';
+          }
+          if (statusEl) {
+            statusEl.style.color = '#49505b';
+            statusEl.innerText = 'Marcado como "Não se aplica ao meu processo".';
+          }
+        } else {
+          cardEl.classList.remove('not-applicable');
+          if (jaEnviado) {
+            cardEl.classList.add('already-sent');
+            if (badgeEl) {
+              badgeEl.className = 'badge-req badge-enviado';
+              badgeEl.innerText = '✓ Já enviado';
+            }
+            if (statusEl) {
+              statusEl.style.color = '#1b5e20';
+              statusEl.innerText = '✓ Este documento já foi enviado anteriormente.';
+            }
+          } else if (info) {
+            if (badgeEl) {
+              badgeEl.className = info.obrigatorio ? 'badge-req badge-obrigatorio' : 'badge-req badge-opcional';
+              badgeEl.innerText = info.obrigatorio ? 'Obrigatório' : 'Opcional';
+            }
+            if (statusEl) {
+              statusEl.style.color = '#8c939d';
+              statusEl.innerText = 'Aguardando arquivo...';
+            }
+          }
+        }
+      }
+
       function desenharCartoes(perfil) {
         var gridPrioritarios = document.getElementById('grid-prioritarios');
         var gridDocumentos = document.getElementById('grid-documentos');
@@ -910,19 +1044,28 @@
         var irNorm = normalizarStatusPerfil02_(p.ir);
         var patNorm = normalizarStatusPerfil02_(p.patrimonio);
         var ecNorm = normalizarStatusPerfil02_(p.estadoCivil);
+        var conjugeNaoSeAplica = Boolean(p.conjugeNaoSeAplica);
 
-        function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, mostrarBadge) {
+        function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, mostrarBadge, ehPrioritario) {
           var jaEnviado = obterInfoJaEnviado_(id, titulo);
+          var marcadoNaoAplica = !ehPrioritario && cartaoEstaMarcadoNaoAplica_(id, titulo);
+          var permiteNaoAplica = !ehPrioritario && cartaoPermiteNaoAplica_(id);
+
           var classeDestaque = ehDestaque ? ' highlight' : '';
-          var classeEnviado = jaEnviado ? ' already-sent' : '';
+          var classeEnviado = (!marcadoNaoAplica && jaEnviado) ? ' already-sent' : '';
+          var classeNaoAplica = marcadoNaoAplica ? ' not-applicable' : '';
 
           var badgeHtml = '';
           if (mostrarBadge !== false) {
-            badgeHtml = jaEnviado
-              ? '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>'
-              : (obrigatorio
-                  ? '<span class="badge-req badge-obrigatorio" id="badge-card-' + id + '">Obrigatório</span>'
-                  : '<span class="badge-req badge-opcional" id="badge-card-' + id + '">Opcional</span>');
+            if (marcadoNaoAplica) {
+              badgeHtml = '<span class="badge-req badge-nao-aplica" id="badge-card-' + id + '">Não se aplica ao meu processo</span>';
+            } else if (jaEnviado) {
+              badgeHtml = '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>';
+            } else {
+              badgeHtml = obrigatorio
+                ? '<span class="badge-req badge-obrigatorio" id="badge-card-' + id + '">Obrigatório</span>'
+                : '<span class="badge-req badge-opcional" id="badge-card-' + id + '">Opcional</span>';
+            }
           } else if (jaEnviado) {
             badgeHtml = '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>';
           }
@@ -932,9 +1075,11 @@
             ? (multiplo ? 'Reenviar / Selecionar Arquivo(s)' : 'Reenviar / Selecionar Arquivo')
             : (multiplo ? 'Selecionar Arquivo(s)' : 'Selecionar Arquivo');
 
-          var statusInicial = jaEnviado
-            ? '✓ Este documento já foi enviado anteriormente.'
-            : 'Aguardando arquivo...';
+          var statusInicial = marcadoNaoAplica
+            ? 'Marcado como "Não se aplica ao meu processo".'
+            : (jaEnviado
+                ? '✓ Este documento já foi enviado anteriormente.'
+                : 'Aguardando arquivo...');
 
           var bannerEnviadoHtml = jaEnviado
             ? '<div class="sent-banner" id="sent-banner-' + id + '">✓ Documento já enviado ao escritório' +
@@ -942,8 +1087,17 @@
               '. Você pode reenviar para substituir.</div>'
             : '<div class="sent-banner" id="sent-banner-' + id + '" style="display:none;"></div>';
 
+          var naoAplicaHtml = permiteNaoAplica
+            ? '<div class="nao-aplica-box">' +
+                '<label class="nao-aplica-check">' +
+                  '<input type="checkbox" id="nao-aplica-' + id + '"' + (marcadoNaoAplica ? ' checked' : '') + ' onchange="alternarNaoAplicavelCartao_(\'' + id + '\')">' +
+                  '<span>Não se aplica ao meu processo</span>' +
+                '</label>' +
+              '</div>'
+            : '';
+
           return `
-            <div class="upload-card${classeDestaque}${classeEnviado}" id="card-${id}">
+            <div class="upload-card${classeDestaque}${classeEnviado}${classeNaoAplica}" id="card-${id}">
               <div>${badgeHtml}<h4>${escaparHtml02_(titulo)}</h4><p>${escaparHtml02_(subtitulo)}</p></div>
               <div>
                 <label class="upload-btn" id="btn-label-card-${id}">
@@ -953,6 +1107,7 @@
                 <div class="status-text" id="status-card-${id}">${statusInicial}</div>
                 ${bannerEnviadoHtml}
                 <div class="file-list" id="list-card-${id}"></div>
+                ${naoAplicaHtml}
               </div>
             </div>`;
         }
@@ -966,7 +1121,7 @@
             prioritario: true,
             arquivos: []
           };
-          gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, false, multiplo, true, false);
+          gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, false, multiplo, true, false, true);
         }
 
         function addCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false, ehDestaque = false, ehDeclaracao = false) {
@@ -1004,16 +1159,16 @@
         addDeclaracao('procuracao', 'PROCURAÇÃO AD JUDICIA', 'Procuracao');
         addDeclaracao('hipossuficiencia', 'DECLARAÇÃO DE HIPOSSUFICIÊNCIA', 'Hipossuficiencia');
 
-        // 1. Documentos e comprovantes principais na ordem solicitada
-        addCard('rg', 'RG ou CNH', 'Frente e verso legível (ou versão digital)', true, false);
-        addCard('endereco', 'Comprovante de Endereço', 'Conta de água, luz ou internet mais recente', true, false);
-        addCard('registrato', 'Relatório do Registrato', 'Documento(s) do Banco Central (Meu BC)', true, true);
+        // 1. Documentos e comprovantes principais (RG/CNH e Comprovante de Endereço sempre obrigatórios e arquivo único)
+        addCard('rg', 'RG/CNH', 'Frente e verso legível (ou versão digital) — 1 arquivo', true, false);
+        addCard('endereco', 'Comprovante de Endereço', 'Conta de água, luz ou internet mais recente — 1 arquivo', true, false);
+        addCard('registrato', 'Relatório do Registrato (CCS)', 'Documento(s) do Banco Central (Meu BC)', true, true);
         addCard('extratos', 'Extratos Bancários', 'Últimos 3 meses (Conta Corrente e Poupança)', true, true);
 
         if (trabNorm === 'clt') {
           addCard('carteira-trabalho', 'Carteira de Trabalho', 'CTPS Digital ou páginas de identificação e contratos', true, true, false);
           addCard('holerites', '3 Últimos Holerites', 'Contracheques recentes', true, true);
-          addCard('contrato-trabalho', 'Contrato de Trabalho', 'Cópia do contrato de trabalho, se possuir', false, false);
+          addCard('contrato-trabalho', 'Contrato de Trabalho', 'Cópia do contrato de trabalho, se possuir', true, false);
         } else if (trabNorm === 'pj' || trabNorm === 'pessoa juridica') {
           addCard('contrato-servicos-pj', 'Contrato de Prestação de Serviços', 'Contrato de prestação de serviços vigente ou referente ao caso', true, false, true);
         } else if (trabNorm === 'aposentado') {
@@ -1026,7 +1181,7 @@
         } else if (trabNorm === 'afastado') {
           addDeclaracao('dec-afastamento', 'DECLARAÇÃO DE AFASTAMENTO LABORAL', 'AfastamentoLaboral');
           addCard('dec-afast-upload', 'Declaração de Afastamento Laboral', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
-          addCard('comprovante-afastamento', 'Atestado ou Extrato INSS', 'Opcional, se houver', false, false);
+          addCard('comprovante-afastamento', 'Atestado ou Extrato INSS', 'Se houver no caso', true, false);
         } else if (trabNorm === 'beneficio social') {
           addDeclaracao('dec-beneficio', 'DECLARAÇÃO DE BENEFÍCIO SOCIAL', 'BeneficioSocial');
           addCard('dec-beneficio-upload', 'Declaração de Benefício Social', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
@@ -1061,14 +1216,14 @@
           addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
         }
 
-        if (ecNorm.indexOf('casado') !== -1 || ecNorm.indexOf('estavel') !== -1) {
-          addCard('casamento', 'Certidão de Casamento', 'Atualizada (ou documento de União Estável)', false, false);
+        if ((ecNorm.indexOf('casado') !== -1 || ecNorm.indexOf('estavel') !== -1) && !conjugeNaoSeAplica) {
+          addCard('casamento', 'Certidão de Casamento', 'Atualizada (ou documento de União Estável)', true, false);
           addCard('rg-conjuge', 'RG ou CNH do Cônjuge', 'Frente e verso legível', true, false, true);
-          addCard('registrato-conjuge', 'Relatório do Registrato do Cônjuge', 'Documento(s) do Banco Central (Meu BC)', false, true, true);
-          addCard('extrato-conjuge', 'Extratos Bancários do Cônjuge', 'Últimos 3 meses', false, true, true);
+          addCard('registrato-conjuge', 'Relatório do Registrato do Cônjuge', 'Documento(s) do Banco Central (Meu BC)', true, true, true);
+          addCard('extrato-conjuge', 'Extratos Bancários do Cônjuge', 'Últimos 3 meses', true, true, true);
         }
 
-        addCard('provas', 'Provas do Caso', 'Contratos, prints, fotos ou recibos relacionados', false, true);
+        addCard('provas', 'Provas do Caso', 'Contratos, prints, fotos ou recibos relacionados', true, true);
 
         // 2. Declarações sempre ao final
         addCard('hipo-assinada', 'Declaração de Hipossuficiência', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
@@ -1083,7 +1238,8 @@
             itemC.obrigatorio,
             itemC.multiplo,
             itemC.ehDestaque,
-            true
+            true,
+            false
           );
         }
       }
@@ -1091,11 +1247,16 @@
       function carregarNaFila(inputElement, idCartao) {
         if (envioEmAndamento) return;
 
-        var arquivosSelecionados = Array.from(inputElement.files);
-        if (arquivosSelecionados.length === 0) return;
-
         var infoCartao = registroCartoes[idCartao];
         if (!infoCartao) return;
+
+        if (!infoCartao.prioritario && cartaoEstaMarcadoNaoAplica_(idCartao, infoCartao.titulo)) {
+          inputElement.value = "";
+          return;
+        }
+
+        var arquivosSelecionados = Array.from(inputElement.files);
+        if (arquivosSelecionados.length === 0) return;
 
         if (!infoCartao.multiplo) {
           infoCartao.arquivos = [arquivosSelecionados[0]];
@@ -1144,7 +1305,7 @@
           listEl.innerHTML = '';
         }
         if (cardEl) {
-          cardEl.classList.remove('missing-error', 'loaded', 'success');
+          cardEl.classList.remove('missing-error', 'loaded', 'success', 'not-applicable');
           cardEl.classList.add('already-sent');
         }
         if (badgeEl) {
@@ -1176,8 +1337,17 @@
         var statusEl = document.getElementById('status-card-' + idCartao);
         var listEl = document.getElementById('list-card-' + idCartao);
         var jaEnviado = obterInfoJaEnviado_(idCartao, infoCartao ? infoCartao.titulo : '');
+        var marcadoNaoAplica = !infoCartao.prioritario && cartaoEstaMarcadoNaoAplica_(idCartao, infoCartao.titulo);
 
-        cardEl.classList.remove('missing-error', 'loaded', 'success');
+        cardEl.classList.remove('missing-error', 'loaded', 'success', 'not-applicable');
+        if (marcadoNaoAplica) {
+          cardEl.classList.add('not-applicable');
+          listEl.innerHTML = '';
+          statusEl.style.color = '#49505b';
+          statusEl.innerText = 'Marcado como "Não se aplica ao meu processo".';
+          return;
+        }
+
         if (jaEnviado) {
           cardEl.classList.add('already-sent');
         }
@@ -1345,6 +1515,7 @@
         var faltantes = [];
         var filaSecaoBaixo = [];
         var filaPrioritariosAnexados = [];
+        var listaNaoAplicaveis = coletarDocumentosNaoAplicaveis_();
 
         for (var idCartao in registroCartoes) {
           if (Object.prototype.hasOwnProperty.call(registroCartoes, idCartao)) {
@@ -1363,6 +1534,12 @@
 
             var cardEl = document.getElementById('card-' + idCartao);
             var jaEnviado = obterInfoJaEnviado_(idCartao, info.titulo);
+            var marcadoNaoAplica = cartaoEstaMarcadoNaoAplica_(idCartao, info.titulo);
+
+            if (marcadoNaoAplica) {
+              cardEl.classList.remove('missing-error');
+              continue;
+            }
 
             if (info.obrigatorio && info.arquivos.length === 0 && !jaEnviado) {
               faltantes.push(info.titulo);
@@ -1396,8 +1573,8 @@
 
         var filaCompleta = filaPrioritariosAnexados.concat(filaSecaoBaixo);
 
-        if (filaCompleta.length === 0) {
-          alertaEl.innerHTML = '<strong>Atenção:</strong> Selecione pelo menos um novo documento antes de enviar.';
+        if (filaCompleta.length === 0 && listaNaoAplicaveis.length === 0) {
+          alertaEl.innerHTML = '<strong>Atenção:</strong> Selecione pelo menos um novo documento ou marque "Não se aplica ao meu processo" nos itens que não cabem ao seu caso.';
           alertaEl.style.display = 'block';
           return;
         }
@@ -1429,7 +1606,8 @@
               acao: 'finalizarEnvioDocumentos',
               cpf: cpfLogado,
               listaArquivosEnviados: arquivosSalvosNomes,
-              perfilAtual: perfilAtual
+              perfilAtual: perfilAtual,
+              documentosNaoAplicaveis: listaNaoAplicaveis
             })
               .then(function(resFinal) {
                 envioEmAndamento = false;
