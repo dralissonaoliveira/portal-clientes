@@ -103,6 +103,32 @@
     color: #991b1b;
   }
 
+  .btn-adicionar-cliente-lista {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto !important;
+    margin-top: 0 !important;
+    padding: 8px 14px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #b38b4d !important;
+    background: #121418 !important;
+    color: #f3d28f !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .btn-adicionar-cliente-lista:hover {
+    background: #b38b4d !important;
+    color: #ffffff !important;
+  }
+
   .btn-ficha-completa-inline {
     display: inline-flex;
     align-items: center;
@@ -437,6 +463,69 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ficha-drive-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #fcf9f2;
+    border: 1.5px solid #e5dcc8;
+  }
+
+  .ficha-drive-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ficha-drive-switch-label {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    color: #1f2937 !important;
+    cursor: pointer;
+  }
+
+  .ficha-drive-switch-label input[type="checkbox"] {
+    width: auto !important;
+    margin: 0;
+    accent-color: #8a6428;
+    cursor: pointer;
+  }
+
+  .ficha-subpastas-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e5dcc8;
+  }
+
+  .ficha-subpasta-check {
+    display: flex !important;
+    align-items: center;
+    gap: 7px;
+    margin: 0 !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    color: #24282e !important;
+    cursor: pointer;
+  }
+
+  .ficha-subpasta-check input[type="checkbox"] {
+    width: auto !important;
+    margin: 0;
+    accent-color: #8a6428;
+    cursor: pointer;
+  }
+
   .ficha-modal-box {
     background: var(--bg-card, #ffffff);
     border: 1px solid var(--border, #d5d9e2);
@@ -631,7 +720,8 @@
     .ficha-grid-3,
     .ficha-grid-end,
     .ficha-grid-cidade,
-    .ficha-processo-vinculo-grid {
+    .ficha-processo-vinculo-grid,
+    .ficha-subpastas-lista {
       grid-template-columns: 1fr;
     }
   }
@@ -714,6 +804,7 @@
       <input type="hidden" id="fichaColecao">
       <input type="hidden" id="fichaOrigem">
       <input type="hidden" id="fichaCpfOriginal">
+      <input type="hidden" id="fichaPastaId">
 
       <div id="fichaLoadingBanner" class="ficha-status-msg loading">Carregando dados completos do cliente...</div>
       <div id="fichaErroBanner" class="ficha-status-msg err"></div>
@@ -980,6 +1071,33 @@
             <select id="fichaBreveRelato" class="form-select"></select>
           </div>
         </div>
+
+        <!-- BLOCO DE CRIAÇÃO DE PASTA / SUBPASTAS NO GOOGLE DRIVE -->
+        <div id="fichaBlocoDrivePasta" class="ficha-drive-box">
+          <div class="ficha-drive-switch-row">
+            <label id="fichaWrapCriarPastaDrive" class="ficha-drive-switch-label">
+              <input type="checkbox" id="fichaCriarPastaDrive" checked onchange="alternarOpcoesSubpastasFicha_()">
+              <span>Criar pasta do cliente no Drive</span>
+            </label>
+
+            <label class="ficha-drive-switch-label">
+              <input type="checkbox" id="fichaCriarSubpastasDrive" onchange="alternarOpcoesSubpastasFicha_()">
+              <span>Criar subpastas (escolher todas ou algumas)</span>
+            </label>
+
+            <button type="button" id="btnCriarSubpastasPastaExistente" class="btn-ficha-completa-inline" style="display: none; margin-top: 0 !important;" onclick="executarCriarSubpastasPastaExistente_()">
+              + Criar subpastas na pasta existente
+            </button>
+          </div>
+
+          <div id="fichaSeletorSubpastasBox" style="display: none; margin-top: 10px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-ficha-completa-inline" style="margin-top: 0 !important;" onclick="marcarTodasSubpastasFicha_(true)">Marcar todas</button>
+              <button type="button" class="btn-ficha-completa-inline" style="margin-top: 0 !important;" onclick="marcarTodasSubpastasFicha_(false)">Desmarcar todas</button>
+            </div>
+            <div id="fichaListaSubpastasChecks" class="ficha-subpastas-lista"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1041,6 +1159,9 @@
       <div class="drilldown-title-wrap">
         <div class="drilldown-title" id="tituloDetalheKpi">Detalhamento</div>
         <span class="title-count-pill" id="contadorDetalheKpi">0 registros</span>
+        <button type="button" id="btnAdicionarClientePainel" class="btn-adicionar-cliente-lista" style="display: none;" onclick="abrirModalNovoCliente()">
+          + Adicionar Cliente
+        </button>
       </div>
       <div class="drilldown-controls">
         <div class="search-box">
@@ -1085,6 +1206,15 @@
   const OPCOES_DOCUMENTOS = ['Pendente', 'Parcial', 'Concluído'];
   const OPCOES_RELATO = ['Concluído', 'Pendente', 'Em Revisão', 'Dispensado'];
 
+  const SUBPASTAS_DISPONIVEIS_FICHA_ = [
+    '01 - Resumo do Caso',
+    '02 - Procuração e Declarações',
+    '03 - Documentos Pessoais',
+    '04 - Comprovantes Financeiros e Patrimônio',
+    '05 - Provas do Caso',
+    '06 - Documentos do Cônjuge'
+  ];
+
   const SVG_LAPIS = '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
   const SVG_LIXEIRA = '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
   const SVG_CHECK = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
@@ -1092,6 +1222,174 @@
 
   let contextoChecklistAtivo = null;
   let clientesVinculadosFicha_ = [];
+  let modoNovoClienteFicha_ = false;
+
+  function renderizarChecksSubpastasFicha_(selecionadas) {
+    const cont = document.getElementById('fichaListaSubpastasChecks');
+    if (!cont) return;
+    const setSel = {};
+    (Array.isArray(selecionadas) ? selecionadas : []).forEach(function(s) {
+      setSel[String(s || '').trim()] = true;
+    });
+
+    cont.innerHTML = SUBPASTAS_DISPONIVEIS_FICHA_.map(function(nomeSub, idx) {
+      const checked = setSel[nomeSub] ? ' checked' : '';
+      return '<label class="ficha-subpasta-check">' +
+        '<input type="checkbox" class="ficha-subpasta-chk" id="fichaSubpasta_' + idx + '" value="' + escaparTexto(nomeSub) + '"' + checked + '>' +
+        '<span>' + escaparTexto(nomeSub) + '</span>' +
+      '</label>';
+    }).join('');
+  }
+
+  function marcarTodasSubpastasFicha_(marcar) {
+    document.querySelectorAll('#fichaListaSubpastasChecks .ficha-subpasta-chk').forEach(function(chk) {
+      chk.checked = Boolean(marcar);
+    });
+  }
+
+  function coletarSubpastasSelecionadasFicha_() {
+    const selecionadas = [];
+    document.querySelectorAll('#fichaListaSubpastasChecks .ficha-subpasta-chk:checked').forEach(function(chk) {
+      if (chk.value) selecionadas.push(chk.value);
+    });
+    return selecionadas;
+  }
+
+  function alternarOpcoesSubpastasFicha_() {
+    const chkSub = document.getElementById('fichaCriarSubpastasDrive');
+    const boxSub = document.getElementById('fichaSeletorSubpastasBox');
+    if (!chkSub || !boxSub) return;
+
+    boxSub.style.display = chkSub.checked ? 'block' : 'none';
+    if (chkSub.checked) {
+      const jaTemMarcado = document.querySelectorAll('#fichaListaSubpastasChecks .ficha-subpasta-chk:checked').length > 0;
+      if (!jaTemMarcado) {
+        marcarTodasSubpastasFicha_(true);
+      }
+    }
+  }
+
+  function configurarBlocoDriveFicha_(pastaIdExistente, ehNovoCadastro) {
+    const wrapCriarPasta = document.getElementById('fichaWrapCriarPastaDrive');
+    const chkCriarPasta = document.getElementById('fichaCriarPastaDrive');
+    const chkCriarSub = document.getElementById('fichaCriarSubpastasDrive');
+    const btnPastaExistente = document.getElementById('btnCriarSubpastasPastaExistente');
+
+    const temPasta = Boolean(String(pastaIdExistente || '').trim());
+    renderizarChecksSubpastasFicha_(SUBPASTAS_DISPONIVEIS_FICHA_);
+
+    if (temPasta && !ehNovoCadastro) {
+      if (wrapCriarPasta) wrapCriarPasta.style.display = 'none';
+      if (chkCriarPasta) chkCriarPasta.checked = false;
+      if (chkCriarSub) chkCriarSub.checked = false;
+      if (btnPastaExistente) btnPastaExistente.style.display = 'inline-flex';
+      alternarOpcoesSubpastasFicha_();
+    } else {
+      if (wrapCriarPasta) wrapCriarPasta.style.display = 'inline-flex';
+      if (chkCriarPasta) chkCriarPasta.checked = true;
+      if (chkCriarSub) chkCriarSub.checked = false;
+      if (btnPastaExistente) btnPastaExistente.style.display = 'none';
+      alternarOpcoesSubpastasFicha_();
+    }
+  }
+
+  function executarCriarSubpastasPastaExistente_() {
+    const erroEl = document.getElementById('fichaErroBanner');
+    const btnSub = document.getElementById('btnCriarSubpastasPastaExistente');
+    const chkSub = document.getElementById('fichaCriarSubpastasDrive');
+    const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+    if (erroEl) erroEl.style.display = 'none';
+
+    if (chkSub && !chkSub.checked) {
+      chkSub.checked = true;
+      alternarOpcoesSubpastasFicha_();
+      return;
+    }
+
+    const selecionadas = coletarSubpastasSelecionadasFicha_();
+    if (!selecionadas.length) {
+      if (erroEl) {
+        erroEl.style.display = 'block';
+        erroEl.innerText = 'Selecione pelo menos uma subpasta para criar na pasta do cliente.';
+      }
+      return;
+    }
+
+    if (btnSub) {
+      btnSub.disabled = true;
+      btnSub.innerText = 'Criando subpastas...';
+    }
+
+    metatronChamarBackend("criarSubpastasClientePainel", {
+      payload: {
+        idDoc: document.getElementById('fichaIdDoc').value,
+        colecaoFirestore: document.getElementById('fichaColecao').value,
+        cpfLimpo: (document.getElementById('fichaCpf').value || '').replace(/\D/g, ''),
+        pastaId: document.getElementById('fichaPastaId').value,
+        area: document.getElementById('fichaArea').value,
+        subpastas: selecionadas,
+        emailSolicitante: emailCtx
+      }
+    })
+      .withSuccessHandler(function(res) {
+        if (btnSub) {
+          btnSub.disabled = false;
+          btnSub.innerText = '+ Criar subpastas na pasta existente';
+        }
+        if (!res || !res.sucesso) {
+          if (erroEl) {
+            erroEl.style.display = 'block';
+            erroEl.innerText = (res && res.erro) ? res.erro : 'Não foi possível criar as subpastas.';
+          }
+          return;
+        }
+        const qtdCriadas = Array.isArray(res.subpastasCriadas) ? res.subpastasCriadas.length : selecionadas.length;
+        mostrarStatus('statusResumo', 'ok', `Subpastas processadas na pasta do cliente (${qtdCriadas} nova(s) criada(s)).`);
+      })
+      .withFailureHandler(function(err) {
+        if (btnSub) {
+          btnSub.disabled = false;
+          btnSub.innerText = '+ Criar subpastas na pasta existente';
+        }
+        if (erroEl) {
+          erroEl.style.display = 'block';
+          erroEl.innerText = 'Erro ao criar subpastas: ' + ((err && err.message) || 'Falha de comunicação');
+        }
+      });
+  }
+
+  function abrirModalNovoCliente() {
+    modoNovoClienteFicha_ = true;
+    const overlay = document.getElementById('modalFichaCompletaCliente');
+    const loadingEl = document.getElementById('fichaLoadingBanner');
+    const erroEl = document.getElementById('fichaErroBanner');
+    const camposEl = document.getElementById('fichaCamposContainer');
+    const btnSalvar = document.getElementById('btnSalvarFichaCompleta');
+
+    preencherModalFichaCompleta_({
+      origem: 'BASE',
+      area: 'Em Triagem',
+      cadastro: 'Concluído',
+      documentos: 'Pendente',
+      breveRelato: 'Pendente'
+    }, {});
+
+    document.getElementById('fichaModalTitulo').innerText = 'Adicionar Cliente';
+    document.getElementById('fichaModalSubtitulo').innerText = 'Preencha Nome Completo e CPF; os demais campos são opcionais';
+    configurarBlocoDriveFicha_('', true);
+
+    if (erroEl) {
+      erroEl.style.display = 'none';
+      erroEl.innerText = '';
+    }
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (camposEl) camposEl.style.opacity = '1';
+    if (btnSalvar) {
+      btnSalvar.disabled = false;
+      btnSalvar.innerText = 'Salvar e Criar Pasta';
+    }
+    if (overlay) overlay.style.display = 'flex';
+  }
 
   function formatarProcessoCnjFront_(valor) {
     const bruto = String(valor || '').trim();
@@ -1619,8 +1917,12 @@
     const tituloEl = document.getElementById('tituloDetalheKpi');
     const contadorEl = document.getElementById('contadorDetalheKpi');
     const blocoAreas = document.getElementById('blocoAreasDrilldown');
+    const btnAddCliente = document.getElementById('btnAdicionarClientePainel');
 
     painel.style.display = 'block';
+    if (btnAddCliente) {
+      btnAddCliente.style.display = tipo === 'clientes' ? 'inline-flex' : 'none';
+    }
 
     if (tipo === 'processos') {
       if (buscaInp) buscaInp.placeholder = 'Buscar por Processo, Nome ou CPF...';
@@ -1692,6 +1994,8 @@
     linhaEmEdicao = null;
     document.querySelectorAll('.inicio-kpi-card').forEach(c => c.classList.remove('active-card'));
     document.getElementById('painelDetalheKpi').style.display = 'none';
+    const btnAddCliente = document.getElementById('btnAdicionarClientePainel');
+    if (btnAddCliente) btnAddCliente.style.display = 'none';
     atualizarCabecalhoTabelaClientes_('padrao');
   }
 
@@ -2136,6 +2440,7 @@
     document.getElementById('fichaColecao').value = d.colecaoFirestore || '';
     document.getElementById('fichaOrigem').value = d.origem || 'BASE';
     document.getElementById('fichaCpfOriginal').value = (d.cpfLimpo || d.cpf || '').replace(/\D/g, '');
+    document.getElementById('fichaPastaId').value = d.pastaId || '';
 
     document.getElementById('fichaNumeroProcesso').value = formatarProcessoCnjFront_(d.numeroProcesso || '');
     clientesVinculadosFicha_ = normalizarVinculosArrayFicha_(d.clientesVinculados);
@@ -2219,9 +2524,12 @@
     popularSelectFicha_('fichaCadastro', OPCOES_CADASTRO, d.cadastro || 'Concluído');
     popularSelectFicha_('fichaDocumentos', OPCOES_DOCUMENTOS, d.documentos || 'Pendente');
     popularSelectFicha_('fichaBreveRelato', OPCOES_RELATO, d.breveRelato || 'Pendente');
+
+    configurarBlocoDriveFicha_(d.pastaId || '', modoNovoClienteFicha_);
   }
 
   function abrirModalFichaCompleta(origem, idDoc, colecaoFirestore, cpfLimpo, nomeCliente) {
+    modoNovoClienteFicha_ = false;
     const overlay = document.getElementById('modalFichaCompletaCliente');
     const loadingEl = document.getElementById('fichaLoadingBanner');
     const erroEl = document.getElementById('fichaErroBanner');
@@ -2249,6 +2557,7 @@
     loadingEl.innerText = 'Carregando dados completos do cliente no Firestore...';
     camposEl.style.opacity = '0.6';
     btnSalvar.disabled = true;
+    btnSalvar.innerText = 'Salvar Ficha Completa';
     overlay.style.display = 'flex';
 
     metatronChamarBackend("obterFichaCompletaClientePainel", {
@@ -2283,6 +2592,7 @@
   }
 
   function fecharModalFichaCompleta() {
+    modoNovoClienteFicha_ = false;
     fecharModalVincularCliente();
     const overlay = document.getElementById('modalFichaCompletaCliente');
     if (overlay) overlay.style.display = 'none';
@@ -2296,9 +2606,17 @@
     erroEl.innerText = '';
 
     const nomeCompleto = String(document.getElementById('fichaNomeCompleto').value || '').trim();
-    if (!nomeCompleto) {
+    const partesNome = nomeCompleto.split(/\s+/).filter(Boolean);
+    if (partesNome.length < 2) {
       erroEl.style.display = 'block';
-      erroEl.innerText = 'Informe o nome completo do cliente.';
+      erroEl.innerText = 'Informe o nome completo (nome e sobrenome) do cliente.';
+      return;
+    }
+
+    const cpfDigitos = String(document.getElementById('fichaCpf').value || '').replace(/\D/g, '');
+    if (cpfDigitos.length !== 11) {
+      erroEl.style.display = 'block';
+      erroEl.innerText = 'Informe o CPF completo do cliente (11 dígitos).';
       return;
     }
 
@@ -2306,8 +2624,16 @@
     aplicarMascaraProcessoCnjFicha_(procInputEl);
     const numeroProcessoFinal = formatarProcessoCnjFront_(procInputEl.value || '');
     const vinculosFinal = normalizarVinculosArrayFicha_(clientesVinculadosFicha_);
+    const criarPastaDrive = Boolean(document.getElementById('fichaCriarPastaDrive').checked);
+    const criarSubpastasDrive = Boolean(document.getElementById('fichaCriarSubpastasDrive').checked);
+    const subpastasSelecionadas = criarSubpastasDrive ? coletarSubpastasSelecionadasFicha_() : [];
 
     const payload = {
+      ehNovoCadastro: modoNovoClienteFicha_,
+      criarPastaDrive: criarPastaDrive,
+      criarSubpastasDrive: criarSubpastasDrive,
+      subpastasSelecionadas: subpastasSelecionadas,
+      pastaId: document.getElementById('fichaPastaId').value,
       idDoc: document.getElementById('fichaIdDoc').value,
       colecaoFirestore: document.getElementById('fichaColecao').value,
       origem: document.getElementById('fichaOrigem').value,
@@ -2474,3 +2800,8 @@
     });
   }
 </script>
+```[cite: 10]
+
+### Como testar e próximo passo
+* **Como testar:** atualize o **`03_P_Inicio.html`** e recarregue o Metatron (`Ctrl + F5`)[cite: 8, 10]. Clique em **Total de Clientes**, clique em **+ Adicionar Cliente**, preencha ao menos nome completo (nome e sobrenome) e CPF completo, teste criar apenas a pasta principal ou com subpastas selecionadas e confira também a criação de subpastas em um cliente que já possui pasta[cite: 10].
+* Quando quiser, avançamos para o último item da lista: **geração de documento com múltiplos clientes em "Documentos e Contratos"**[cite: 4, 12].
