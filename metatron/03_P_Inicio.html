@@ -437,6 +437,33 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .processo-card-item {
+    background: #faf7f0;
+    border: 1px solid var(--border, #d5d9e2);
+    border-left: 3.5px solid var(--primary, #b38b4d);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .processo-card-num {
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main, #1f2937);
+  }
+
+  .processo-card-clientes {
+    font-size: 0.85rem;
+    color: #374151;
+    margin-top: 3px;
+  }
+
   .ficha-modal-box {
     background: var(--bg-card, #ffffff);
     border: 1px solid var(--border, #d5d9e2);
@@ -1058,6 +1085,8 @@
       <div class="areas-grid" id="gridAreasChips"></div>
     </div>
 
+    <div id="blocoListaProcessos" style="display: none;"></div>
+
     <div class="table-responsive" id="blocoTabelaClientes">
       <table class="clients-table">
         <thead>
@@ -1120,38 +1149,88 @@
     input.value = formatarProcessoCnjFront_(input.value || '');
   }
 
-  function calcularTotalProcessosUnicos_(clientes) {
+  function montarProcessosUnicosLista_(clientes) {
     const lista = Array.isArray(clientes) ? clientes : [];
-    const chavesProcessos = {};
-    let total = 0;
+    const mapa = {};
+    const ordem = [];
 
     for (let i = 0; i < lista.length; i++) {
       const c = lista[i] || {};
-      const procDigits = String(c.numeroProcesso || '').replace(/\D/g, '');
-      const vinculos = Array.isArray(c.clientesVinculados) ? c.clientesVinculados : [];
+      const procFmt = formatarProcessoCnjFront_(c.numeroProcesso || '');
+      const procDigits = procFmt.replace(/\D/g, '');
+      if (!procDigits) continue;
 
-      if (procDigits) {
-        const chaveProc = 'PROC_' + procDigits;
-        if (!chavesProcessos[chaveProc]) {
-          chavesProcessos[chaveProc] = true;
-          total++;
-        }
-      } else if (vinculos.length > 0) {
-        const cpfsGrupo = [String(c.cpfLimpo || c.cpf || '').replace(/\D/g, '')]
-          .concat(vinculos.map(function(v) { return String((v && (v.cpfLimpo || v.cpf)) || '').replace(/\D/g, ''); }))
-          .filter(Boolean)
-          .sort();
-        const chaveGrupo = 'GRP_' + cpfsGrupo.join('_');
-        if (!chavesProcessos[chaveGrupo]) {
-          chavesProcessos[chaveGrupo] = true;
-          total++;
-        }
-      } else {
-        total++;
+      if (!mapa[procDigits]) {
+        mapa[procDigits] = {
+          numeroProcesso: procFmt,
+          procDigits: procDigits,
+          area: c.area || 'Em Triagem',
+          clientes: [],
+          cpfs: []
+        };
+        ordem.push(procDigits);
+      }
+
+      const nomeCli = String(c.nome || 'Sem nome').trim();
+      const cpfCli = String(c.cpf || '').trim();
+      const cpfDig = String(c.cpfLimpo || c.cpf || '').replace(/\D/g, '');
+      if (mapa[procDigits].clientes.indexOf(nomeCli) === -1) {
+        mapa[procDigits].clientes.push(nomeCli);
+      }
+      if (cpfCli && mapa[procDigits].cpfs.indexOf(cpfCli) === -1) {
+        mapa[procDigits].cpfs.push(cpfCli);
+      }
+      if (cpfDig && mapa[procDigits].cpfs.indexOf(cpfDig) === -1) {
+        mapa[procDigits].cpfs.push(cpfDig);
       }
     }
 
-    return total;
+    return ordem.map(function(k) { return mapa[k]; });
+  }
+
+  function calcularTotalProcessosUnicos_(clientes) {
+    return montarProcessosUnicosLista_(clientes).length;
+  }
+
+  function renderizarListaProcessosDrilldown_(termoBruto) {
+    const cont = document.getElementById('blocoListaProcessos');
+    const contadorEl = document.getElementById('contadorDetalheKpi');
+    if (!cont) return;
+
+    const todosProcessos = montarProcessosUnicosLista_(dadosResumoCache && dadosResumoCache.clientes);
+    const termo = String(termoBruto || '').trim().toLowerCase();
+    const digitos = termo.replace(/\D/g, '');
+
+    const filtrados = !termo
+      ? todosProcessos
+      : todosProcessos.filter(function(item) {
+          const procLow = String(item.numeroProcesso || '').toLowerCase();
+          const cliLow = item.clientes.join(' ').toLowerCase();
+          const cpfMatch = digitos && (
+            item.procDigits.indexOf(digitos) !== -1 ||
+            item.cpfs.some(function(cp) { return cp.replace(/\D/g, '').indexOf(digitos) !== -1; })
+          );
+          return procLow.indexOf(termo) !== -1 || cliLow.indexOf(termo) !== -1 || cpfMatch;
+        });
+
+    if (contadorEl) {
+      contadorEl.innerText = formatarContadorPill(filtrados.length, 'processo', 'processos');
+    }
+
+    if (!filtrados.length) {
+      cont.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.88rem;">Nenhum processo encontrado.</div>';
+      return;
+    }
+
+    cont.innerHTML = filtrados.map(function(p) {
+      return '<div class="processo-card-item">' +
+        '<div>' +
+          '<div class="processo-card-num">Processo: ' + escaparTexto(p.numeroProcesso) + '</div>' +
+          '<div class="processo-card-clientes"><strong>Cliente(s):</strong> ' + escaparTexto(p.clientes.join(' • ')) + '</div>' +
+        '</div>' +
+        '<div><span class="badge-area">' + escaparTexto(p.area) + '</span></div>' +
+      '</div>';
+    }).join('');
   }
 
   function normalizarVinculosArrayFicha_(listaBruta) {
@@ -1495,9 +1574,7 @@
         linhaEmEdicao = null;
 
         const clientesLista = Array.isArray(res.clientes) ? res.clientes : [];
-        const totalProcessos = (res.totais && res.totais.processos !== undefined)
-          ? res.totais.processos
-          : calcularTotalProcessosUnicos_(clientesLista);
+        const totalProcessos = calcularTotalProcessosUnicos_(clientesLista);
 
         document.getElementById('kpiTotalProcessos').innerText = totalProcessos;
         document.getElementById('kpiTotalClientes').innerText = res.totais.clientes;
@@ -1526,7 +1603,8 @@
     if (!dadosResumoCache) return;
     modoDetalheAtual = tipo;
     linhaEmEdicao = null;
-    document.getElementById('inputBuscaCliente').value = '';
+    const buscaInp = document.getElementById('inputBuscaCliente');
+    if (buscaInp) buscaInp.value = '';
 
     document.querySelectorAll('.inicio-kpi-card').forEach(c => c.classList.remove('active-card'));
     const cardAlvo = document.getElementById('card-kpi-' + tipo);
@@ -1536,47 +1614,60 @@
     const tituloEl = document.getElementById('tituloDetalheKpi');
     const contadorEl = document.getElementById('contadorDetalheKpi');
     const blocoAreas = document.getElementById('blocoAreasDrilldown');
+    const blocoProcessos = document.getElementById('blocoListaProcessos');
+    const blocoTabela = document.getElementById('blocoTabelaClientes');
 
     painel.style.display = 'block';
 
     if (tipo === 'processos') {
-      const totalProc = calcularTotalProcessosUnicos_(dadosResumoCache.clientes);
+      if (buscaInp) buscaInp.placeholder = 'Buscar por Processo, Nome ou CPF...';
       tituloEl.innerText = 'Processos Cadastrados';
       blocoAreas.style.display = 'none';
-      listaBaseFiltrada = dadosResumoCache.clientes;
-      contadorEl.innerText = formatarContadorPill(totalProc, 'processo', 'processos');
-      renderizarTabelaClientes(listaBaseFiltrada);
-    } else if (tipo === 'clientes') {
-      tituloEl.innerText = 'Clientes Cadastrados';
-      blocoAreas.style.display = 'none';
-      listaBaseFiltrada = dadosResumoCache.clientes;
-      contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'cliente', 'clientes');
-      renderizarTabelaClientes(listaBaseFiltrada);
-    } else if (tipo === 'areas') {
-      tituloEl.innerText = 'Áreas Jurídicas Ativas';
-      blocoAreas.style.display = 'block';
-      listaBaseFiltrada = dadosResumoCache.clientes;
-      contadorEl.innerText = formatarContadorPill(dadosResumoCache.areas.length, 'área', 'áreas');
-      renderizarChipsAreas(dadosResumoCache.areas);
-      renderizarTabelaClientes(listaBaseFiltrada);
-    } else if (tipo === 'docs') {
-      listaBaseFiltrada = dadosResumoCache.clientes.filter(c => !c.docsConcluidos);
-      tituloEl.innerText = 'Documentos Pendentes — Portal 02';
-      contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'pendência', 'pendências');
-      blocoAreas.style.display = 'none';
-      renderizarTabelaClientes(listaBaseFiltrada);
-    } else if (tipo === 'relato') {
-      listaBaseFiltrada = dadosResumoCache.clientes.filter(c => !c.relatoConcluido);
-      tituloEl.innerText = 'Breve Relato Pendente';
-      contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'pendência', 'pendências');
-      blocoAreas.style.display = 'none';
-      renderizarTabelaClientes(listaBaseFiltrada);
+      if (blocoTabela) blocoTabela.style.display = 'none';
+      if (blocoProcessos) blocoProcessos.style.display = 'block';
+      renderizarListaProcessosDrilldown_('');
+    } else {
+      if (buscaInp) buscaInp.placeholder = 'Buscar por Nome ou CPF...';
+      if (blocoProcessos) blocoProcessos.style.display = 'none';
+      if (blocoTabela) blocoTabela.style.display = 'block';
+
+      if (tipo === 'clientes') {
+        tituloEl.innerText = 'Clientes Cadastrados';
+        blocoAreas.style.display = 'none';
+        listaBaseFiltrada = dadosResumoCache.clientes;
+        contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'cliente', 'clientes');
+        renderizarTabelaClientes(listaBaseFiltrada);
+      } else if (tipo === 'areas') {
+        tituloEl.innerText = 'Áreas Jurídicas Ativas';
+        blocoAreas.style.display = 'block';
+        listaBaseFiltrada = dadosResumoCache.clientes;
+        contadorEl.innerText = formatarContadorPill(dadosResumoCache.areas.length, 'área', 'áreas');
+        renderizarChipsAreas(dadosResumoCache.areas);
+        renderizarTabelaClientes(listaBaseFiltrada);
+      } else if (tipo === 'docs') {
+        listaBaseFiltrada = dadosResumoCache.clientes.filter(c => !c.docsConcluidos);
+        tituloEl.innerText = 'Documentos Pendentes — Portal 02';
+        contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'pendência', 'pendências');
+        blocoAreas.style.display = 'none';
+        renderizarTabelaClientes(listaBaseFiltrada);
+      } else if (tipo === 'relato') {
+        listaBaseFiltrada = dadosResumoCache.clientes.filter(c => !c.relatoConcluido);
+        tituloEl.innerText = 'Breve Relato Pendente';
+        contadorEl.innerText = formatarContadorPill(listaBaseFiltrada.length, 'pendência', 'pendências');
+        blocoAreas.style.display = 'none';
+        renderizarTabelaClientes(listaBaseFiltrada);
+      }
     }
   }
 
   function aplicarFiltroBusca() {
-    linhaEmEdicao = null;
     const termo = document.getElementById('inputBuscaCliente').value.trim().toLowerCase();
+    if (modoDetalheAtual === 'processos') {
+      renderizarListaProcessosDrilldown_(termo);
+      return;
+    }
+
+    linhaEmEdicao = null;
     const termoNumeros = termo.replace(/\D/g, '');
 
     if (!termo) {
@@ -1601,6 +1692,10 @@
     linhaEmEdicao = null;
     document.querySelectorAll('.inicio-kpi-card').forEach(c => c.classList.remove('active-card'));
     document.getElementById('painelDetalheKpi').style.display = 'none';
+    const blocoProcessos = document.getElementById('blocoListaProcessos');
+    if (blocoProcessos) blocoProcessos.style.display = 'none';
+    const blocoTabela = document.getElementById('blocoTabelaClientes');
+    if (blocoTabela) blocoTabela.style.display = 'block';
   }
 
   function renderizarChipsAreas(areas) {
