@@ -222,6 +222,74 @@
       .col-small { flex: 0 0 135px; }
       label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #24282e; }
       label span.req { color: var(--cor-destaque); font-weight: 700; }
+
+      .doc-identidade-row {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .doc-identidade-select {
+        flex: 0 0 92px;
+        padding: 13px 10px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .doc-identidade-input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .govbr-optional-box {
+        background-color: #fcf9f2;
+        border: 1.5px dashed var(--cor-destaque);
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+      }
+      .govbr-optional-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .govbr-optional-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--cor-texto-principal);
+        margin: 0;
+      }
+      .govbr-facultative-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background-color: #faf3e6;
+        color: var(--cor-destaque-hover);
+        border: 1px solid #e0c899;
+      }
+      .govbr-aviso-texto {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: #49505b;
+        line-height: 1.55;
+        text-align: left;
+      }
+      .govbr-aviso-lista {
+        margin: 0 0 14px;
+        padding-left: 18px;
+        font-size: 13px;
+        color: #49505b;
+        line-height: 1.55;
+        text-align: left;
+      }
+      .govbr-aviso-lista li {
+        margin-bottom: 5px;
+      }
       
       input, select {
         width: 100%;
@@ -398,8 +466,14 @@
                 <div id="statusCpf" class="cep-hint"></div>
               </div>
               <div class="col">
-                <label>RG (apenas números e dígito) <span class="req">*</span></label>
-                <input type="text" id="rg" required maxlength="12" placeholder="Ex: 377983512">
+                <label id="labelDocIdentidade">RG ou CIN <span class="req">*</span></label>
+                <div class="doc-identidade-row">
+                  <select id="tipoDocumentoIdentidade" class="doc-identidade-select" aria-label="Tipo de documento (RG ou CIN)" onchange="aoMudarTipoDocumentoIdentidade()">
+                    <option value="RG">RG</option>
+                    <option value="CIN">CIN</option>
+                  </select>
+                  <input type="text" id="rg" class="doc-identidade-input" required maxlength="14" placeholder="Ex: 377983512">
+                </div>
               </div>
             </div>
 
@@ -602,6 +676,25 @@
                 </select>
               </div>
             </div>
+          </div>
+
+          <!-- BLOCO FACULTATIVO: CESSÃO TEMPORÁRIA DE SENHA GOV.BR -->
+          <div class="govbr-optional-box" id="blocoSenhaGovbr">
+            <div class="govbr-optional-header">
+              <h4 class="govbr-optional-title">Cessão Temporária de Senha Gov.br</h4>
+              <span class="govbr-facultative-badge">Facultativo</span>
+            </div>
+            <p class="govbr-aviso-texto">
+              Caso você tenha dificuldade para emitir ou levantar alguns documentos por conta própria, ceder temporariamente a senha atual do <strong>Gov.br</strong> pode ajudar nossa equipe no levantamento documental (como já temos o seu CPF na ficha, basta informar apenas a senha atual, se desejar).
+            </p>
+            <ul class="govbr-aviso-lista">
+              <li>A cessão é <strong>totalmente facultativa</strong> — você não é obrigado(a) a preencher.</li>
+              <li>Seus dados ficam protegidos e <strong>apenas os advogados do escritório têm acesso</strong>.</li>
+              <li>Você pode <strong>alterar a sua senha no Gov.br a qualquer momento</strong>, quando bem entender.</li>
+              <li>Para que o escritório consiga acessar caso você opte por ceder, a <strong>autenticação de dois fatores (2FA) deve estar desativada</strong> temporariamente.</li>
+            </ul>
+            <label for="senhaGovbr">Senha Atual do Gov.br (Opcional)</label>
+            <input type="password" id="senhaGovbr" autocomplete="off" placeholder="Opcional — informe apenas se desejar ceder temporariamente">
           </div>
 
           <button type="submit" id="btnSalvar" class="btn-submit">CONCLUIR MEU CADASTRO</button>
@@ -852,6 +945,7 @@
 
       // Carrega configurações do perfil assim que a página abre
       window.addEventListener('DOMContentLoaded', function() {
+        aoMudarTipoDocumentoIdentidade();
         fetch(API_URL + '?acao=config&p=' + encodeURIComponent(perfilAtual))
           .then(function(res) { return res.json(); })
           .then(function(data) {
@@ -899,6 +993,24 @@
         { label: "Venezuelano(a) - Venezuela", value: "venezuelano (a)" },
         { label: "Estrangeiro(a) - Outra Nacionalidade", value: "estrangeiro (a)" }
       ];
+
+      function aoMudarTipoDocumentoIdentidade() {
+        var tipoEl = document.getElementById('tipoDocumentoIdentidade');
+        var labelEl = document.getElementById('labelDocIdentidade');
+        var inputEl = document.getElementById('rg');
+        if (!tipoEl || !labelEl || !inputEl) return;
+
+        var tipo = String(tipoEl.value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
+        if (tipo === 'CIN') {
+          labelEl.innerHTML = 'CIN (Carteira de Identidade Nacional) <span class="req">*</span>';
+          inputEl.placeholder = 'Ex: 000.000.000-00 ou número da CIN';
+          inputEl.maxLength = 14;
+        } else {
+          labelEl.innerHTML = 'RG (apenas números e dígito) <span class="req">*</span>';
+          inputEl.placeholder = 'Ex: 377983512';
+          inputEl.maxLength = 12;
+        }
+      }
 
       function verificarDetalheTrabalho() {
         var sit = document.getElementById('situacaoTrabalho').value;
@@ -1002,7 +1114,9 @@
               document.getElementById('avisoModoEdicao').style.display = 'block';
 
               document.getElementById('nomeCompleto').value = d.nomeCompleto;
-              document.getElementById('rg').value = d.rg;
+              document.getElementById('tipoDocumentoIdentidade').value = (String(d.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN') ? 'CIN' : 'RG';
+              aoMudarTipoDocumentoIdentidade();
+              document.getElementById('rg').value = d.numeroIdentidade || d.rg || '';
               document.getElementById('estadoCivil').value = d.estadoCivil;
               verificarConjuge();
 
@@ -1019,6 +1133,7 @@
               telInput.dispatchEvent(new Event('input'));
 
               document.getElementById('email').value = d.email;
+              document.getElementById('senhaGovbr').value = d.senhaGovbr || '';
 
               var cepInput = document.getElementById('cep');
               cepInput.value = d.cep;
@@ -1145,7 +1260,7 @@
       });
 
       document.getElementById('rg').addEventListener('input', function(e) {
-        e.target.value = e.target.value.replace(/[^0-9xX]/g, '').toUpperCase();
+        e.target.value = e.target.value.replace(/[^0-9xX.-]/g, '').toUpperCase();
       });
 
       document.getElementById('cep').addEventListener('input', function(e) {
@@ -1215,9 +1330,11 @@
         var erroBox = document.getElementById('erroBox');
         erroBox.style.display = 'none';
 
+        var tipoDoc = String(document.getElementById('tipoDocumentoIdentidade').value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
         var rgDigitado = document.getElementById('rg').value.replace(/[^0-9X]/gi, '');
-        if (rgDigitado.length < 7) {
-          erroBox.innerText = 'Por favor, informe um RG válido (mínimo de 7 caracteres).';
+        var minChars = tipoDoc === 'CIN' ? 7 : 7;
+        if (rgDigitado.length < minChars) {
+          erroBox.innerText = 'Por favor, informe um número de ' + tipoDoc + ' válido (mínimo de ' + minChars + ' caracteres).';
           erroBox.style.display = 'block';
           return;
         }
@@ -1246,12 +1363,15 @@
           senhaEdicao: senhaAutenticada,
           nomeCompleto: document.getElementById('nomeCompleto').value,
           cpf: document.getElementById('cpf').value,
+          tipoDocumentoIdentidade: tipoDoc,
+          numeroIdentidade: document.getElementById('rg').value,
           rg: document.getElementById('rg').value,
           nacionalidade: document.getElementById('nacionalidade').value,
           estadoCivil: document.getElementById('estadoCivil').value,
           profissao: document.getElementById('profissao').value,
           telefone: document.getElementById('telefone').value,
           email: emailDigitado,
+          senhaGovbr: document.getElementById('senhaGovbr').value,
           cep: document.getElementById('cep').value,
           logradouro: document.getElementById('logradouro').value,
           numero: document.getElementById('numero').value,
