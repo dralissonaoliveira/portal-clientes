@@ -174,9 +174,6 @@
         line-height: 1.6;
         text-align: justify;
       }
-      .intro p + p {
-        margin-top: 12px;
-      }
 
       .form-body { padding: 10px 24px 32px; }
 
@@ -226,159 +223,28 @@
       label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #24282e; }
       label span.req { color: var(--cor-destaque); font-weight: 700; }
 
-      .doc-identidade-row {
-        display: flex;
-        gap: 8px;
-        align-items: stretch;
-      }
-      .doc-identidade-select {
-        flex: 0 0 92px;
-        padding: 13px 10px;
-        font-size: 14px;
-        font-weight: 700;
-      }
-      .doc-identidade-input {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .nao-sei-label {
+      .btn-nome-social-toggle {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        margin-top: 7px;
-        margin-bottom: 0;
-        font-size: 13px;
-        font-weight: 600;
-        color: #49505b;
-        cursor: pointer;
-      }
-      .nao-sei-label input[type="checkbox"] {
-        width: auto;
-        padding: 0;
-        margin: 0;
-        cursor: pointer;
-        accent-color: var(--cor-destaque);
-      }
-
-      input.campo-nao-sei-bloqueado,
-      select.campo-nao-sei-bloqueado {
-        background-color: #d8dce2 !important;
-        color: #6b7280 !important;
-        border-color: #b8bfca !important;
-        cursor: not-allowed !important;
-      }
-
-      .filhos-toolbar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
         margin-top: 8px;
-        margin-bottom: 14px;
-      }
-      .btn-filho-acao {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 9px 14px;
+        padding: 8px 14px;
         border-radius: 6px;
+        border: 1.5px solid var(--cor-destaque);
+        background-color: #fcf9f2;
+        color: var(--cor-texto-principal);
         font-size: 13px;
         font-weight: 700;
         cursor: pointer;
         transition: all 0.2s ease;
       }
-      .btn-filho-mais {
-        background-color: var(--cor-principal);
-        color: var(--cor-texto-botao);
-        border: 1.5px solid var(--cor-destaque);
-      }
-      .btn-filho-mais:hover {
+      .btn-nome-social-toggle:hover {
         background-color: var(--cor-destaque);
         color: #ffffff;
       }
-      .btn-filho-menos {
-        background-color: #f4f6f9;
-        color: #7f1d1d;
-        border: 1.5px solid #d5d9e2;
-      }
-      .btn-filho-menos:hover:not(:disabled) {
-        background-color: #fee2e2;
-        border-color: #fca5a5;
-      }
-      .btn-filho-menos:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-
-      .filho-item-card {
-        background-color: #ffffff;
-        border: 1px solid #d5d9e2;
-        border-left: 3.5px solid var(--cor-destaque);
-        border-radius: 6px;
-        padding: 14px 14px 4px;
-        margin-bottom: 14px;
-      }
-      .filho-item-titulo {
-        font-size: 13px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        color: var(--cor-destaque-hover);
-        margin-bottom: 12px;
-      }
-
-      .govbr-optional-box {
-        background-color: #fcf9f2;
-        border: 1.5px dashed var(--cor-destaque);
-        border-radius: 8px;
-        padding: 16px 18px;
-        margin-bottom: 16px;
-      }
-      .govbr-optional-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 8px;
-      }
-      .govbr-optional-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--cor-texto-principal);
-        margin: 0;
-      }
-      .govbr-facultative-badge {
-        display: inline-block;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background-color: #faf3e6;
-        color: var(--cor-destaque-hover);
-        border: 1px solid #e0c899;
-      }
-      .govbr-aviso-texto {
-        margin: 0 0 12px;
-        font-size: 13px;
-        color: #49505b;
-        line-height: 1.55;
-        text-align: left;
-      }
-      .govbr-aviso-lista {
-        margin: 0 0 14px;
-        padding-left: 18px;
-        font-size: 13px;
-        color: #49505b;
-        line-height: 1.55;
-        text-align: left;
-      }
-      .govbr-aviso-lista li {
-        margin-bottom: 5px;
+      .btn-nome-social-toggle.ativo {
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
       }
       
       input, select {
@@ -534,7 +400,6 @@
         <div class="intro">
           <h2>Ficha Cadastral do Cliente</h2>
           <p>Seja bem-vindo(a) ao nosso Portal de Cadastro, seu ambiente digital exclusivo. Preencha os dados abaixo com calma e atenção, pois eles serão a base de todos os documentos jurídicos do seu atendimento. Suas informações estão protegidas pelo rigoroso sigilo profissional e pela LGPD.</p>
-          <p>Preencher todas as informações sempre que possível ajuda no andamento do seu caso, porém alguns detalhes podem não ter relação com o seu tipo de processo; caso identifique que algum detalhe é irrelevante para o seu processo, basta marcar a opção <strong>"Não se aplica ao meu processo"</strong>.</p>
         </div>
 
         <form id="formCadastro" class="form-body" onsubmit="enviarFormulario(event)">
@@ -557,14 +422,8 @@
                 <div id="statusCpf" class="cep-hint"></div>
               </div>
               <div class="col">
-                <label id="labelDocIdentidade">RG ou CIN <span class="req">*</span></label>
-                <div class="doc-identidade-row">
-                  <select id="tipoDocumentoIdentidade" class="doc-identidade-select" aria-label="Tipo de documento (RG ou CIN)" onchange="aoMudarTipoDocumentoIdentidade()">
-                    <option value="RG">RG</option>
-                    <option value="CIN">CIN</option>
-                  </select>
-                  <input type="text" id="rg" class="doc-identidade-input" required maxlength="14" placeholder="Ex: 377983512">
-                </div>
+                <label>RG (apenas números e dígito) <span class="req">*</span></label>
+                <input type="text" id="rg" required maxlength="12" placeholder="Ex: 377983512">
               </div>
             </div>
 
@@ -584,14 +443,34 @@
               <div class="col">
                 <label>Nome Completo (sem abreviações) <span class="req">*</span></label>
                 <input type="text" id="nomeCompleto" required placeholder="Ex: Maria da Silva Oliveira">
+                <button type="button" id="btnToggleNomeSocial" class="btn-nome-social-toggle" onclick="alternarBlocoNomeSocial()">
+                  + Inserir Nome Social
+                </button>
               </div>
-              <div class="col" style="max-width: 220px;">
-                <label for="dataNascimento">Data de Nascimento <span class="req">*</span></label>
-                <input type="date" id="dataNascimento" required>
+            </div>
+
+            <!-- CAMPO DINÂMICO DE NOME SOCIAL -->
+            <div id="blocoNomeSocial" class="dynamic-subbox">
+              <div class="row">
+                <div class="col">
+                  <label>Nome Social <span class="req">*</span></label>
+                  <input type="text" id="nomeSocial" placeholder="Como você prefere ser identificado(a) no atendimento">
+                </div>
               </div>
             </div>
 
             <div class="row">
+              <div class="col">
+                <label>Como você se identifica? <span class="req">*</span></label>
+                <select id="identidadeGenero" required>
+                  <option value="">Selecione...</option>
+                  <option value="Homem">Homem</option>
+                  <option value="Mulher">Mulher</option>
+                  <option value="Outro">Outro</option>
+                  <option value="Prefiro não informar">Prefiro não informar</option>
+                </select>
+              </div>
+
               <div class="col" id="campoNacionalidadeWrapper">
                 <label>Nacionalidade <span class="req">*</span></label>
                 <input type="hidden" id="nacionalidade" value="brasileiro (a)">
@@ -606,7 +485,50 @@
                   </div>
                 </div>
               </div>
+            </div>
 
+            <div class="row">
+              <div class="col">
+                <label>Estado Civil <span class="req">*</span></label>
+                <select id="estadoCivil" required onchange="verificarConjuge()">
+                  <option value="">Selecione...</option>
+                  <option value="solteiro (a)">Solteiro(a)</option>
+                  <option value="casado (a)">Casado(a)</option>
+                  <option value="divorciado (a)">Divorciado(a)</option>
+                  <option value="viúvo (a)">Viúvo(a)</option>
+                  <option value="união estável">União Estável</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- CAMPOS DINÂMICOS DO CÔNJUGE -->
+            <div id="blocoConjuge" class="dynamic-subbox">
+              <div class="row">
+                <div class="col">
+                  <label>Profissão / Ocupação do Cônjuge <span class="req">*</span></label>
+                  <input type="text" id="profissaoConjuge" placeholder="Ex: Vendedor(a), Do lar, Motorista...">
+                </div>
+                <div class="col">
+                  <label>Regime / Trabalho do Cônjuge <span class="req">*</span></label>
+                  <select id="situacaoTrabalhoConjuge">
+                    <option value="">Selecione...</option>
+                    <option value="CLT">Carteira Assinada (CLT)</option>
+                    <option value="PJ">Pessoa Jurídica (PJ)</option>
+                    <option value="Autônomo">Autônomo(a) / Profissional Liberal</option>
+                    <option value="Aposentado">Aposentado(a) ou Pensionista</option>
+                    <option value="Estudante">Estudante</option>
+                    <option value="Sem Renda Fixa">Sem renda fixa no momento</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profissão e Situação de Trabalho do Titular -->
+            <div class="row">
+              <div class="col">
+                <label>Sua Profissão / Ocupação <span class="req">*</span></label>
+                <input type="text" id="profissao" required placeholder="Ex: Auxiliar Administrativo, Feirante, etc.">
+              </div>
               <div class="col">
                 <label>Seu Regime / Situação de Trabalho <span class="req">*</span></label>
                 <select id="situacaoTrabalho" required onchange="verificarDetalheTrabalho()">
@@ -630,128 +552,6 @@
                   <label id="labelDetalheTrabalho">Detalhe <span class="req">*</span></label>
                   <input type="text" id="detalheTrabalho" placeholder="">
                 </div>
-              </div>
-            </div>
-
-            <!-- Profissão do Titular -->
-            <div class="row">
-              <div class="col">
-                <label>Sua Profissão / Ocupação <span class="req">*</span></label>
-                <input type="text" id="profissao" required placeholder="Ex: Auxiliar Administrativo, Feirante, etc.">
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="col">
-                <label>Estado Civil <span class="req">*</span></label>
-                <select id="estadoCivil" required onchange="verificarConjuge()">
-                  <option value="">Selecione...</option>
-                  <option value="solteiro (a)">Solteiro(a)</option>
-                  <option value="casado (a)">Casado(a)</option>
-                  <option value="divorciado (a)">Divorciado(a)</option>
-                  <option value="viúvo (a)">Viúvo(a)</option>
-                  <option value="união estável">União Estável</option>
-                </select>
-                <div id="wrapConjugeNaoSeAplica" style="display: none;">
-                  <label class="nao-sei-label">
-                    <input type="checkbox" id="conjugeNaoSeAplica" onchange="alternarConjugeNaoSeAplica_()">
-                    <span>Não se aplica ao meu processo</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="col">
-                <label for="possuiFilhos">Possui filho(s)? <span class="req">*</span></label>
-                <select id="possuiFilhos" required onchange="verificarPossuiFilhos()">
-                  <option value="">Selecione...</option>
-                  <option value="Não">Não</option>
-                  <option value="Sim">Sim</option>
-                </select>
-                <div id="wrapFilhosNaoSeAplica" style="display: none;">
-                  <label class="nao-sei-label">
-                    <input type="checkbox" id="filhosNaoSeAplica" onchange="alternarFilhosNaoSeAplica_()">
-                    <span>Não se aplica ao meu processo</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- CAMPOS DINÂMICOS DO CÔNJUGE -->
-            <div id="blocoConjuge" class="dynamic-subbox">
-              <div class="row">
-                <div class="col">
-                  <label for="nomeConjuge">Nome Completo do Cônjuge <span class="req">*</span></label>
-                  <input type="text" id="nomeConjuge" placeholder="Nome completo do cônjuge">
-                </div>
-                <div class="col" style="max-width: 220px;">
-                  <label for="dataNascimentoConjuge">Data de Nascimento do Cônjuge <span class="req">*</span></label>
-                  <input type="date" id="dataNascimentoConjuge">
-                </div>
-              </div>
-
-              <div class="row">
-                <div class="col">
-                  <label for="cpfConjuge">CPF do Cônjuge <span class="req">*</span></label>
-                  <input type="text" id="cpfConjuge" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfGenerico_(this)">
-                  <label class="nao-sei-label">
-                    <input type="checkbox" id="cpfConjugeNaoSei" onchange="alternarCampoNaoSeiConjuge_('cpf')">
-                    <span>Não sei</span>
-                  </label>
-                </div>
-                <div class="col">
-                  <label id="labelDocConjuge" for="rgConjuge">RG ou CIN do Cônjuge <span class="req">*</span></label>
-                  <div class="doc-identidade-row">
-                    <select id="tipoDocConjuge" class="doc-identidade-select" aria-label="Tipo de documento do cônjuge (RG ou CIN)" onchange="aoMudarTipoDocConjuge()">
-                      <option value="RG">RG</option>
-                      <option value="CIN">CIN</option>
-                    </select>
-                    <input type="text" id="rgConjuge" class="doc-identidade-input" maxlength="14" placeholder="Ex: 377983512">
-                  </div>
-                  <label class="nao-sei-label">
-                    <input type="checkbox" id="rgConjugeNaoSei" onchange="alternarCampoNaoSeiConjuge_('rg')">
-                    <span>Não sei</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="row">
-                <div class="col">
-                  <label>Profissão / Ocupação do Cônjuge <span class="req">*</span></label>
-                  <input type="text" id="profissaoConjuge" placeholder="Ex: Vendedor(a), Do lar, Motorista...">
-                </div>
-                <div class="col">
-                  <label>Regime / Trabalho do Cônjuge <span class="req">*</span></label>
-                  <select id="situacaoTrabalhoConjuge">
-                    <option value="">Selecione...</option>
-                    <option value="CLT">Carteira Assinada (CLT)</option>
-                    <option value="PJ">Pessoa Jurídica (PJ)</option>
-                    <option value="Autônomo">Autônomo(a) / Profissional Liberal</option>
-                    <option value="Aposentado">Aposentado(a) ou Pensionista</option>
-                    <option value="Estudante">Estudante</option>
-                    <option value="Sem Renda Fixa">Sem renda fixa no momento</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- BLOCO DINÂMICO DE FILHO(S) -->
-            <div id="blocoFilhos" class="dynamic-subbox">
-              <div class="filhos-toolbar">
-                <button type="button" class="btn-filho-acao btn-filho-mais" onclick="adicionarCampoFilho()">
-                  + Adicionar filho
-                </button>
-                <button type="button" id="btnRemoverFilho" class="btn-filho-acao btn-filho-menos" onclick="removerUltimoFilho()">
-                  − Remover último campo
-                </button>
-              </div>
-              <div id="listaCamposFilhos"></div>
-            </div>
-
-            <!-- Profissão do Titular -->
-            <div class="row">
-              <div class="col">
-                <label>Sua Profissão / Ocupação <span class="req">*</span></label>
-                <input type="text" id="profissao" required placeholder="Ex: Auxiliar Administrativo, Feirante, etc.">
               </div>
             </div>
           </div>
@@ -854,25 +654,6 @@
             </div>
           </div>
 
-          <!-- BLOCO FACULTATIVO: CESSÃO TEMPORÁRIA DE SENHA GOV.BR -->
-          <div class="govbr-optional-box" id="blocoSenhaGovbr">
-            <div class="govbr-optional-header">
-              <h4 class="govbr-optional-title">Cessão Temporária de Senha Gov.br</h4>
-              <span class="govbr-facultative-badge">Facultativo</span>
-            </div>
-            <p class="govbr-aviso-texto">
-              Caso você tenha dificuldade para emitir ou levantar alguns documentos por conta própria, ceder temporariamente a senha atual do <strong>Gov.br</strong> pode ajudar nossa equipe no levantamento documental (como já temos o seu CPF na ficha, basta informar apenas a senha atual, se desejar).
-            </p>
-            <ul class="govbr-aviso-lista">
-              <li>A cessão é <strong>totalmente facultativa</strong> — você não é obrigado(a) a preencher.</li>
-              <li>Seus dados ficam protegidos e <strong>apenas os advogados do escritório têm acesso</strong>.</li>
-              <li>Você pode <strong>alterar a sua senha no Gov.br a qualquer momento</strong>, quando bem entender.</li>
-              <li>Para que o escritório consiga acessar caso você opte por ceder, a <strong>autenticação de dois fatores (2FA) deve estar desativada</strong> temporariamente.</li>
-            </ul>
-            <label for="senhaGovbr">Senha Atual do Gov.br (Opcional)</label>
-            <input type="password" id="senhaGovbr" autocomplete="off" placeholder="Opcional — informe apenas se desejar ceder temporariamente">
-          </div>
-
           <button type="submit" id="btnSalvar" class="btn-submit">CONCLUIR MEU CADASTRO</button>
           <div id="erroBox"></div>
         </form>
@@ -912,6 +693,33 @@
 
       var emModoEdicao = false;
       var senhaAutenticada = "";
+
+      function alternarBlocoNomeSocial(forcarEstado) {
+        var bloco = document.getElementById('blocoNomeSocial');
+        var btn = document.getElementById('btnToggleNomeSocial');
+        var inp = document.getElementById('nomeSocial');
+        if (!bloco || !btn || !inp) return;
+
+        var abrir = (typeof forcarEstado === 'boolean')
+          ? forcarEstado
+          : (bloco.style.display !== 'block');
+
+        if (abrir) {
+          bloco.style.display = 'block';
+          inp.required = true;
+          btn.classList.add('ativo');
+          btn.innerHTML = '− Ocultar Nome Social';
+          if (typeof forcarEstado !== 'boolean') {
+            setTimeout(function() { inp.focus(); }, 40);
+          }
+        } else {
+          bloco.style.display = 'none';
+          inp.required = false;
+          inp.value = '';
+          btn.classList.remove('ativo');
+          btn.innerHTML = '+ Inserir Nome Social';
+        }
+      }
 
       function urlSegura01_(url, permitidos) {
         var raw = String(url || '').trim();
@@ -1121,10 +929,6 @@
 
       // Carrega configurações do perfil assim que a página abre
       window.addEventListener('DOMContentLoaded', function() {
-        aoMudarTipoDocumentoIdentidade();
-        aoMudarTipoDocConjuge();
-        verificarConjuge();
-        verificarPossuiFilhos();
         fetch(API_URL + '?acao=config&p=' + encodeURIComponent(perfilAtual))
           .then(function(res) { return res.json(); })
           .then(function(data) {
@@ -1172,357 +976,6 @@
         { label: "Venezuelano(a) - Venezuela", value: "venezuelano (a)" },
         { label: "Estrangeiro(a) - Outra Nacionalidade", value: "estrangeiro (a)" }
       ];
-
-      function aplicarMascaraCpfGenerico_(input) {
-        if (!input) return;
-        var v = String(input.value || '').replace(/\D/g, '').slice(0, 11);
-        if (v.length > 9) {
-          v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-        } else if (v.length > 6) {
-          v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
-        } else if (v.length > 3) {
-          v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
-        }
-        input.value = v;
-      }
-
-      function aoMudarTipoDocumentoIdentidade() {
-        var tipoEl = document.getElementById('tipoDocumentoIdentidade');
-        var labelEl = document.getElementById('labelDocIdentidade');
-        var inputEl = document.getElementById('rg');
-        if (!tipoEl || !labelEl || !inputEl) return;
-
-        var tipo = String(tipoEl.value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
-        if (tipo === 'CIN') {
-          labelEl.innerHTML = 'CIN (Carteira de Identidade Nacional) <span class="req">*</span>';
-          inputEl.placeholder = 'Ex: 000.000.000-00 ou número da CIN';
-          inputEl.maxLength = 14;
-        } else {
-          labelEl.innerHTML = 'RG (apenas números e dígito) <span class="req">*</span>';
-          inputEl.placeholder = 'Ex: 377983512';
-          inputEl.maxLength = 12;
-        }
-      }
-
-      function aoMudarTipoDocConjuge() {
-        var tipoEl = document.getElementById('tipoDocConjuge');
-        var labelEl = document.getElementById('labelDocConjuge');
-        var inputEl = document.getElementById('rgConjuge');
-        if (!tipoEl || !labelEl || !inputEl) return;
-
-        var tipo = String(tipoEl.value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
-        if (tipo === 'CIN') {
-          labelEl.innerHTML = 'CIN do Cônjuge <span class="req">*</span>';
-          inputEl.placeholder = 'Número da CIN do cônjuge';
-          inputEl.maxLength = 14;
-        } else {
-          labelEl.innerHTML = 'RG do Cônjuge <span class="req">*</span>';
-          inputEl.placeholder = 'Ex: 377983512';
-          inputEl.maxLength = 12;
-        }
-      }
-
-      function alternarCampoNaoSeiConjuge_(tipoCampo) {
-        var ec = document.getElementById('estadoCivil').value;
-        var naoSeAplica = Boolean(document.getElementById('conjugeNaoSeAplica') && document.getElementById('conjugeNaoSeAplica').checked);
-        var conjugeAtivo = !naoSeAplica && (ec === 'casado (a)' || ec === 'união estável');
-
-        if (tipoCampo === 'cpf') {
-          var chkCpf = document.getElementById('cpfConjugeNaoSei');
-          var inpCpf = document.getElementById('cpfConjuge');
-          var marcadoCpf = Boolean(chkCpf && chkCpf.checked);
-          if (inpCpf) {
-            if (marcadoCpf) inpCpf.value = '';
-            inpCpf.disabled = marcadoCpf;
-            inpCpf.required = conjugeAtivo && !marcadoCpf;
-            inpCpf.classList.toggle('campo-nao-sei-bloqueado', marcadoCpf);
-          }
-        } else if (tipoCampo === 'rg') {
-          var chkRg = document.getElementById('rgConjugeNaoSei');
-          var selRg = document.getElementById('tipoDocConjuge');
-          var inpRg = document.getElementById('rgConjuge');
-          var marcadoRg = Boolean(chkRg && chkRg.checked);
-          if (inpRg) {
-            if (marcadoRg) inpRg.value = '';
-            inpRg.disabled = marcadoRg;
-            inpRg.required = conjugeAtivo && !marcadoRg;
-            inpRg.classList.toggle('campo-nao-sei-bloqueado', marcadoRg);
-          }
-          if (selRg) {
-            selRg.disabled = marcadoRg;
-            selRg.classList.toggle('campo-nao-sei-bloqueado', marcadoRg);
-          }
-        }
-      }
-
-      function limparCamposDetalheConjuge_() {
-        document.getElementById('nomeConjuge').value = '';
-        document.getElementById('dataNascimentoConjuge').value = '';
-        document.getElementById('cpfConjuge').value = '';
-        document.getElementById('rgConjuge').value = '';
-        document.getElementById('profissaoConjuge').value = '';
-        document.getElementById('situacaoTrabalhoConjuge').value = '';
-        document.getElementById('cpfConjugeNaoSei').checked = false;
-        document.getElementById('rgConjugeNaoSei').checked = false;
-        alternarCampoNaoSeiConjuge_('cpf');
-        alternarCampoNaoSeiConjuge_('rg');
-      }
-
-      function alternarConjugeNaoSeAplica_() {
-        var ec = document.getElementById('estadoCivil').value;
-        var temConjuge = (ec === 'casado (a)' || ec === 'união estável');
-        var chk = document.getElementById('conjugeNaoSeAplica');
-        var naoSeAplica = Boolean(temConjuge && chk && chk.checked);
-
-        var bloco = document.getElementById('blocoConjuge');
-        var nomeC = document.getElementById('nomeConjuge');
-        var nascC = document.getElementById('dataNascimentoConjuge');
-        var cpfC = document.getElementById('cpfConjuge');
-        var rgC = document.getElementById('rgConjuge');
-        var profC = document.getElementById('profissaoConjuge');
-        var sitC = document.getElementById('situacaoTrabalhoConjuge');
-
-        if (!temConjuge) {
-          if (bloco) bloco.style.display = 'none';
-          if (chk) chk.checked = false;
-          nomeC.required = false;
-          nascC.required = false;
-          cpfC.required = false;
-          rgC.required = false;
-          profC.required = false;
-          sitC.required = false;
-          limparCamposDetalheConjuge_();
-          return;
-        }
-
-        if (naoSeAplica) {
-          if (bloco) bloco.style.display = 'none';
-          nomeC.required = false;
-          nascC.required = false;
-          cpfC.required = false;
-          rgC.required = false;
-          profC.required = false;
-          sitC.required = false;
-          nomeC.value = '';
-          nascC.value = '';
-          cpfC.value = '';
-          rgC.value = '';
-          profC.value = '';
-          sitC.value = '';
-          document.getElementById('cpfConjugeNaoSei').checked = false;
-          document.getElementById('rgConjugeNaoSei').checked = false;
-          alternarCampoNaoSeiConjuge_('cpf');
-          alternarCampoNaoSeiConjuge_('rg');
-        } else {
-          if (bloco) bloco.style.display = 'block';
-          nomeC.required = true;
-          nascC.required = true;
-          profC.required = true;
-          sitC.required = true;
-          alternarCampoNaoSeiConjuge_('cpf');
-          alternarCampoNaoSeiConjuge_('rg');
-        }
-      }
-
-      function atualizarBotaoRemoverFilho_() {
-        var btnMenos = document.getElementById('btnRemoverFilho');
-        var cards = document.querySelectorAll('#listaCamposFilhos .filho-item-card');
-        if (btnMenos) {
-          btnMenos.disabled = cards.length <= 1;
-        }
-      }
-
-      function renumerarCardsFilhos_() {
-        var cards = document.querySelectorAll('#listaCamposFilhos .filho-item-card');
-        cards.forEach(function(card, idx) {
-          var num = idx + 1;
-          var tituloEl = card.querySelector('.filho-item-titulo');
-          if (tituloEl) {
-            tituloEl.innerText = 'Filho(a) ' + num;
-          }
-        });
-        atualizarBotaoRemoverFilho_();
-      }
-
-      function criarElementoFilho_(indice, dadosFilho) {
-        var f = dadosFilho || {};
-        var ativo = (document.getElementById('possuiFilhos').value === 'Sim') &&
-          !(document.getElementById('filhosNaoSeAplica') && document.getElementById('filhosNaoSeAplica').checked);
-        var tipoDocF = String(f.tipoDocumentoIdentidade || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
-        var docF = String(f.numeroIdentidade !== undefined ? f.numeroIdentidade : (f.rg || '')).trim();
-        var cpfF = String(f.cpf || '').trim();
-        if (cpfF && cpfF.replace(/\D/g, '').length === 11) {
-          var dCpf = cpfF.replace(/\D/g, '');
-          cpfF = dCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-        }
-        var nascF = String(f.dataNascimento || '').trim();
-
-        var card = document.createElement('div');
-        card.className = 'filho-item-card';
-        card.innerHTML =
-          '<div class="filho-item-titulo">Filho(a) ' + indice + '</div>' +
-          '<div class="row">' +
-            '<div class="col">' +
-              '<label>Nome Completo do(a) Filho(a) <span class="req">*</span></label>' +
-              '<input type="text" class="filho-nome" ' + (ativo ? 'required' : '') + ' placeholder="Nome completo" value="' + String(f.nomeCompleto || f.nome || '').replace(/"/g, '"') + '">' +
-            '</div>' +
-            '<div class="col" style="max-width: 210px;">' +
-              '<label>Data de Nascimento <span class="req">*</span></label>' +
-              '<input type="date" class="filho-nasc" ' + (ativo ? 'required' : '') + ' value="' + String(nascF).replace(/"/g, '"') + '">' +
-            '</div>' +
-          '</div>' +
-          '<div class="row">' +
-            '<div class="col">' +
-              '<label class="filho-doc-label">' + (tipoDocF === 'CIN' ? 'CIN do(a) Filho(a)' : 'RG do(a) Filho(a)') + ' <span class="req">*</span></label>' +
-              '<div class="doc-identidade-row">' +
-                '<select class="doc-identidade-select filho-tipo-doc" aria-label="Tipo de documento do filho (RG ou CIN)" onchange="aoMudarTipoDocFilho_(this)">' +
-                  '<option value="RG"' + (tipoDocF === 'RG' ? ' selected' : '') + '>RG</option>' +
-                  '<option value="CIN"' + (tipoDocF === 'CIN' ? ' selected' : '') + '>CIN</option>' +
-                '</select>' +
-                '<input type="text" class="doc-identidade-input filho-num-doc" ' + (ativo ? 'required' : '') + ' maxlength="' + (tipoDocF === 'CIN' ? '14' : '12') + '" placeholder="' + (tipoDocF === 'CIN' ? 'Número da CIN' : 'Ex: 377983512') + '" value="' + String(docF).replace(/"/g, '"') + '">' +
-              '</div>' +
-            '</div>' +
-            '<div class="col">' +
-              '<label>CPF do(a) Filho(a) <span class="req">*</span></label>' +
-              '<input type="text" class="filho-cpf" ' + (ativo ? 'required' : '') + ' maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfGenerico_(this)" value="' + String(cpfF).replace(/"/g, '"') + '">' +
-            '</div>' +
-          '</div>';
-
-        var inpDoc = card.querySelector('.filho-num-doc');
-        if (inpDoc) {
-          inpDoc.addEventListener('input', function(e) {
-            e.target.value = e.target.value.replace(/[^0-9xX.-]/g, '').toUpperCase();
-          });
-        }
-
-        return card;
-      }
-
-      function aoMudarTipoDocFilho_(selectEl) {
-        var card = selectEl && selectEl.closest('.filho-item-card');
-        if (!card) return;
-        var labelEl = card.querySelector('.filho-doc-label');
-        var inputEl = card.querySelector('.filho-num-doc');
-        var tipo = String(selectEl.value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
-        if (labelEl) {
-          labelEl.innerHTML = (tipo === 'CIN' ? 'CIN do(a) Filho(a)' : 'RG do(a) Filho(a)') + ' <span class="req">*</span>';
-        }
-        if (inputEl) {
-          inputEl.placeholder = tipo === 'CIN' ? 'Número da CIN' : 'Ex: 377983512';
-          inputEl.maxLength = tipo === 'CIN' ? 14 : 12;
-        }
-      }
-
-      function adicionarCampoFilho(dadosFilho) {
-        var lista = document.getElementById('listaCamposFilhos');
-        if (!lista) return;
-        var proximoIndice = lista.querySelectorAll('.filho-item-card').length + 1;
-        lista.appendChild(criarElementoFilho_(proximoIndice, dadosFilho));
-        atualizarBotaoRemoverFilho_();
-      }
-
-      function removerUltimoFilho() {
-        var lista = document.getElementById('listaCamposFilhos');
-        if (!lista) return;
-        var cards = lista.querySelectorAll('.filho-item-card');
-        if (cards.length > 1) {
-          cards[cards.length - 1].remove();
-          renumerarCardsFilhos_();
-        }
-      }
-
-      function alternarFilhosNaoSeAplica_() {
-        var sel = document.getElementById('possuiFilhos');
-        var wrap = document.getElementById('wrapFilhosNaoSeAplica');
-        var chk = document.getElementById('filhosNaoSeAplica');
-        var bloco = document.getElementById('blocoFilhos');
-        var lista = document.getElementById('listaCamposFilhos');
-        if (!sel || !bloco || !lista) return;
-
-        var temFilhos = sel.value === 'Sim';
-        if (wrap) wrap.style.display = temFilhos ? 'block' : 'none';
-
-        if (!temFilhos) {
-          if (chk) chk.checked = false;
-          bloco.style.display = 'none';
-          lista.innerHTML = '';
-          return;
-        }
-
-        if (chk && chk.checked) {
-          bloco.style.display = 'none';
-          lista.innerHTML = '';
-        } else {
-          bloco.style.display = 'block';
-          if (lista.querySelectorAll('.filho-item-card').length === 0) {
-            adicionarCampoFilho();
-          } else {
-            lista.querySelectorAll('.filho-item-card input, .filho-item-card select').forEach(function(el) {
-              if (!el.classList.contains('filho-tipo-doc')) el.required = true;
-            });
-            atualizarBotaoRemoverFilho_();
-          }
-        }
-      }
-
-      function verificarPossuiFilhos(listaFilhosInicial) {
-        var sel = document.getElementById('possuiFilhos');
-        var wrap = document.getElementById('wrapFilhosNaoSeAplica');
-        var chk = document.getElementById('filhosNaoSeAplica');
-        var bloco = document.getElementById('blocoFilhos');
-        var lista = document.getElementById('listaCamposFilhos');
-        if (!sel || !bloco || !lista) return;
-
-        if (sel.value === 'Sim') {
-          if (wrap) wrap.style.display = 'block';
-          if (chk && chk.checked) {
-            bloco.style.display = 'none';
-            lista.innerHTML = '';
-            return;
-          }
-          bloco.style.display = 'block';
-          if (Array.isArray(listaFilhosInicial) && listaFilhosInicial.length > 0) {
-            lista.innerHTML = '';
-            for (var i = 0; i < listaFilhosInicial.length; i++) {
-              adicionarCampoFilho(listaFilhosInicial[i]);
-            }
-          } else if (lista.querySelectorAll('.filho-item-card').length === 0) {
-            adicionarCampoFilho();
-          } else {
-            lista.querySelectorAll('.filho-item-card input, .filho-item-card select').forEach(function(el) {
-              if (!el.classList.contains('filho-tipo-doc')) el.required = true;
-            });
-            atualizarBotaoRemoverFilho_();
-          }
-        } else {
-          if (wrap) wrap.style.display = 'none';
-          if (chk) chk.checked = false;
-          bloco.style.display = 'none';
-          lista.innerHTML = '';
-        }
-      }
-
-      function coletarFilhosFormulario_() {
-        if (document.getElementById('possuiFilhos').value !== 'Sim') return [];
-        if (document.getElementById('filhosNaoSeAplica') && document.getElementById('filhosNaoSeAplica').checked) return [];
-        var cards = document.querySelectorAll('#listaCamposFilhos .filho-item-card');
-        var filhos = [];
-        cards.forEach(function(card) {
-          var nome = (card.querySelector('.filho-nome').value || '').trim();
-          var nasc = (card.querySelector('.filho-nasc').value || '').trim();
-          var tipoDoc = (card.querySelector('.filho-tipo-doc').value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
-          var numDoc = (card.querySelector('.filho-num-doc').value || '').trim();
-          var cpf = (card.querySelector('.filho-cpf').value || '').replace(/\D/g, '').slice(0, 11);
-          filhos.push({
-            nomeCompleto: nome,
-            dataNascimento: nasc,
-            tipoDocumentoIdentidade: tipoDoc,
-            numeroIdentidade: numDoc,
-            cpf: cpf
-          });
-        });
-        return filhos;
-      }
 
       function verificarDetalheTrabalho() {
         var sit = document.getElementById('situacaoTrabalho').value;
@@ -1626,38 +1079,19 @@
               document.getElementById('avisoModoEdicao').style.display = 'block';
 
               document.getElementById('nomeCompleto').value = d.nomeCompleto;
-              document.getElementById('dataNascimento').value = d.dataNascimento || '';
-              document.getElementById('tipoDocumentoIdentidade').value = (String(d.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN') ? 'CIN' : 'RG';
-              aoMudarTipoDocumentoIdentidade();
-              document.getElementById('rg').value = d.numeroIdentidade || d.rg || '';
+              if (d.nomeSocial) {
+                alternarBlocoNomeSocial(true);
+                document.getElementById('nomeSocial').value = d.nomeSocial;
+              } else {
+                alternarBlocoNomeSocial(false);
+              }
+              document.getElementById('identidadeGenero').value = d.identidadeGenero || '';
+              document.getElementById('rg').value = d.rg;
               document.getElementById('estadoCivil').value = d.estadoCivil;
-              document.getElementById('conjugeNaoSeAplica').checked = Boolean(d.conjugeNaoSeAplica);
               verificarConjuge();
 
-              if (!d.conjugeNaoSeAplica) {
-                document.getElementById('nomeConjuge').value = d.nomeConjuge || '';
-                document.getElementById('dataNascimentoConjuge').value = d.dataNascimentoConjuge || '';
-                document.getElementById('cpfConjugeNaoSei').checked = Boolean(d.cpfConjugeNaoSei);
-                document.getElementById('cpfConjuge').value = d.cpfConjuge || '';
-                aplicarMascaraCpfGenerico_(document.getElementById('cpfConjuge'));
-                alternarCampoNaoSeiConjuge_('cpf');
-
-                document.getElementById('rgConjugeNaoSei').checked = Boolean(d.rgConjugeNaoSei);
-                document.getElementById('tipoDocConjuge').value = (String(d.tipoDocConjuge || 'RG').toUpperCase() === 'CIN') ? 'CIN' : 'RG';
-                aoMudarTipoDocConjuge();
-                document.getElementById('rgConjuge').value = d.rgConjuge || '';
-                alternarCampoNaoSeiConjuge_('rg');
-
-                document.getElementById('profissaoConjuge').value = d.profissaoConjuge;
-                document.getElementById('situacaoTrabalhoConjuge').value = d.situacaoTrabalhoConjuge;
-              }
-
-              var filhosSalvos = Array.isArray(d.filhos) ? d.filhos : [];
-              var temFilhosVal = d.possuiFilhos || (filhosSalvos.length > 0 ? 'Sim' : '');
-              document.getElementById('possuiFilhos').value = temFilhosVal;
-              document.getElementById('filhosNaoSeAplica').checked = Boolean(d.filhosNaoSeAplica);
-              verificarPossuiFilhos(filhosSalvos);
-
+              document.getElementById('profissaoConjuge').value = d.profissaoConjuge;
+              document.getElementById('situacaoTrabalhoConjuge').value = d.situacaoTrabalhoConjuge;
               document.getElementById('profissao').value = d.profissao;
               
               document.getElementById('situacaoTrabalho').value = d.situacaoTrabalho;
@@ -1669,7 +1103,6 @@
               telInput.dispatchEvent(new Event('input'));
 
               document.getElementById('email').value = d.email;
-              document.getElementById('senhaGovbr').value = d.senhaGovbr || '';
 
               var cepInput = document.getElementById('cep');
               cepInput.value = d.cep;
@@ -1726,46 +1159,20 @@
 
       function verificarConjuge() {
         var ec = document.getElementById('estadoCivil').value;
-        var wrap = document.getElementById('wrapConjugeNaoSeAplica');
-        var chk = document.getElementById('conjugeNaoSeAplica');
         var bloco = document.getElementById('blocoConjuge');
-        var nomeC = document.getElementById('nomeConjuge');
-        var nascC = document.getElementById('dataNascimentoConjuge');
-        var cpfC = document.getElementById('cpfConjuge');
-        var rgC = document.getElementById('rgConjuge');
         var profC = document.getElementById('profissaoConjuge');
         var sitC = document.getElementById('situacaoTrabalhoConjuge');
 
         if (ec === 'casado (a)' || ec === 'união estável') {
-          if (wrap) wrap.style.display = 'block';
-          if (chk && chk.checked) {
-            bloco.style.display = 'none';
-            nomeC.required = false;
-            nascC.required = false;
-            cpfC.required = false;
-            rgC.required = false;
-            profC.required = false;
-            sitC.required = false;
-            return;
-          }
           bloco.style.display = 'block';
-          nomeC.required = true;
-          nascC.required = true;
           profC.required = true;
           sitC.required = true;
-          alternarCampoNaoSeiConjuge_('cpf');
-          alternarCampoNaoSeiConjuge_('rg');
         } else {
-          if (wrap) wrap.style.display = 'none';
-          if (chk) chk.checked = false;
           bloco.style.display = 'none';
-          nomeC.required = false;
-          nascC.required = false;
-          cpfC.required = false;
-          rgC.required = false;
           profC.required = false;
           sitC.required = false;
-          limparCamposDetalheConjuge_();
+          profC.value = '';
+          sitC.value = '';
         }
       }
 
@@ -1822,11 +1229,7 @@
       });
 
       document.getElementById('rg').addEventListener('input', function(e) {
-        e.target.value = e.target.value.replace(/[^0-9xX.-]/g, '').toUpperCase();
-      });
-
-      document.getElementById('rgConjuge').addEventListener('input', function(e) {
-        e.target.value = e.target.value.replace(/[^0-9xX.-]/g, '').toUpperCase();
+        e.target.value = e.target.value.replace(/[^0-9xX]/g, '').toUpperCase();
       });
 
       document.getElementById('cep').addEventListener('input', function(e) {
@@ -1896,17 +1299,12 @@
         var erroBox = document.getElementById('erroBox');
         erroBox.style.display = 'none';
 
-        if (!String(document.getElementById('dataNascimento').value || '').trim()) {
-          erroBox.innerText = 'Por favor, informe a sua data de nascimento.';
-          erroBox.style.display = 'block';
-          return;
-        }
+        var nomeSocialVal = String(document.getElementById('nomeSocial').value || '').trim();
+        var possuiNomeSocialVal = Boolean(nomeSocialVal);
 
-        var tipoDoc = String(document.getElementById('tipoDocumentoIdentidade').value || 'RG').trim().toUpperCase() === 'CIN' ? 'CIN' : 'RG';
         var rgDigitado = document.getElementById('rg').value.replace(/[^0-9X]/gi, '');
-        var minChars = tipoDoc === 'CIN' ? 7 : 7;
-        if (rgDigitado.length < minChars) {
-          erroBox.innerText = 'Por favor, informe um número de ' + tipoDoc + ' válido (mínimo de ' + minChars + ' caracteres).';
+        if (rgDigitado.length < 7) {
+          erroBox.innerText = 'Por favor, informe um RG válido (mínimo de 7 caracteres).';
           erroBox.style.display = 'block';
           return;
         }
@@ -1934,17 +1332,16 @@
           modoEdicao: emModoEdicao,
           senhaEdicao: senhaAutenticada,
           nomeCompleto: document.getElementById('nomeCompleto').value,
-          dataNascimento: document.getElementById('dataNascimento').value,
+          nomeSocial: nomeSocialVal,
+          possuiNomeSocial: possuiNomeSocialVal,
+          identidadeGenero: document.getElementById('identidadeGenero').value,
           cpf: document.getElementById('cpf').value,
-          tipoDocumentoIdentidade: tipoDoc,
-          numeroIdentidade: document.getElementById('rg').value,
           rg: document.getElementById('rg').value,
           nacionalidade: document.getElementById('nacionalidade').value,
           estadoCivil: document.getElementById('estadoCivil').value,
           profissao: document.getElementById('profissao').value,
           telefone: document.getElementById('telefone').value,
           email: emailDigitado,
-          senhaGovbr: document.getElementById('senhaGovbr').value,
           cep: document.getElementById('cep').value,
           logradouro: document.getElementById('logradouro').value,
           numero: document.getElementById('numero').value,
@@ -1955,20 +1352,9 @@
           situacaoTrabalho: document.getElementById('situacaoTrabalho').value,
           impostoRenda: document.getElementById('impostoRenda').value,
           patrimonio: document.getElementById('patrimonio').value,
-          conjugeNaoSeAplica: document.getElementById('conjugeNaoSeAplica').checked,
-          nomeConjuge: document.getElementById('nomeConjuge').value,
-          cpfConjuge: document.getElementById('cpfConjuge').value,
-          cpfConjugeNaoSei: document.getElementById('cpfConjugeNaoSei').checked,
-          tipoDocConjuge: document.getElementById('tipoDocConjuge').value,
-          rgConjuge: document.getElementById('rgConjuge').value,
-          rgConjugeNaoSei: document.getElementById('rgConjugeNaoSei').checked,
-          dataNascimentoConjuge: document.getElementById('dataNascimentoConjuge').value,
           profissaoConjuge: document.getElementById('profissaoConjuge').value,
           situacaoTrabalhoConjuge: document.getElementById('situacaoTrabalhoConjuge').value,
-          detalheTrabalho: document.getElementById('detalheTrabalho').value,
-          possuiFilhos: document.getElementById('possuiFilhos').value,
-          filhosNaoSeAplica: document.getElementById('filhosNaoSeAplica').checked,
-          filhos: coletarFilhosFormulario_()
+          detalheTrabalho: document.getElementById('detalheTrabalho').value
         };
 
         chamarApiPost({ acao: 'registrarCliente', dados: payload })
