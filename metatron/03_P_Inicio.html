@@ -153,6 +153,31 @@
     color: var(--text-main, #2b2b2b) !important;
   }
 
+  .btn-ficha-nome-social-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto !important;
+    margin-top: 6px !important;
+    padding: 5px 11px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--primary, #c7ad7a) !important;
+    background: #fcf9f2 !important;
+    color: var(--text-main, #2b2b2b) !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-ficha-nome-social-toggle:hover,
+  .btn-ficha-nome-social-toggle.ativo {
+    background: var(--primary, #c7ad7a) !important;
+    color: var(--text-main, #2b2b2b) !important;
+  }
+
   .doc-edit-cell-wrap {
     display: flex;
     flex-direction: column;
@@ -830,10 +855,37 @@
           <div class="ficha-field">
             <label for="fichaNomeCompleto">Nome Completo</label>
             <input type="text" id="fichaNomeCompleto" placeholder="Nome completo do cliente">
+            <button type="button" id="btnFichaToggleNomeSocial" class="btn-ficha-nome-social-toggle" onclick="alternarCampoNomeSocialFicha_()">
+              + Inserir Nome Social
+            </button>
           </div>
           <div class="ficha-field">
             <label for="fichaDataNascimento">Data de Nascimento</label>
             <input type="date" id="fichaDataNascimento">
+          </div>
+        </div>
+
+        <div id="fichaBlocoNomeSocial" style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fcf9f2; border-left: 3.5px solid var(--primary, #b38b4d);">
+          <div class="ficha-field">
+            <label for="fichaNomeSocial">Nome Social</label>
+            <input type="text" id="fichaNomeSocial" placeholder="Como o cliente prefere ser identificado(a) no atendimento">
+          </div>
+        </div>
+
+        <div class="ficha-grid-2" style="margin-top: 12px;">
+          <div class="ficha-field">
+            <label for="fichaIdentidadeGenero">Como você se identifica?</label>
+            <select id="fichaIdentidadeGenero" class="form-select">
+              <option value="">Selecione...</option>
+              <option value="Homem">Homem</option>
+              <option value="Mulher">Mulher</option>
+              <option value="Outro">Outro</option>
+              <option value="Prefiro não informar">Prefiro não informar</option>
+            </select>
+          </div>
+          <div class="ficha-field">
+            <label for="fichaNacionalidade">Nacionalidade</label>
+            <input type="text" id="fichaNacionalidade" placeholder="Ex: brasileiro (a)">
           </div>
         </div>
 
@@ -855,11 +907,7 @@
           </div>
         </div>
 
-        <div class="ficha-grid-3" style="margin-top: 12px;">
-          <div class="ficha-field">
-            <label for="fichaNacionalidade">Nacionalidade</label>
-            <input type="text" id="fichaNacionalidade" placeholder="Ex: brasileiro (a)">
-          </div>
+        <div class="ficha-grid-2" style="margin-top: 12px;">
           <div class="ficha-field">
             <label for="fichaEstadoCivil">Estado Civil</label>
             <select id="fichaEstadoCivil" class="form-select" onchange="alternarCamposConjugeFicha_()">
@@ -1217,6 +1265,28 @@
   let contextoChecklistAtivo = null;
   let clientesVinculadosFicha_ = [];
   let modoNovoClienteFicha_ = false;
+
+  function alternarCampoNomeSocialFicha_(forcarEstado) {
+    const bloco = document.getElementById('fichaBlocoNomeSocial');
+    const btn = document.getElementById('btnFichaToggleNomeSocial');
+    const inp = document.getElementById('fichaNomeSocial');
+    if (!bloco || !btn || !inp) return;
+
+    const abrir = (typeof forcarEstado === 'boolean')
+      ? forcarEstado
+      : (bloco.style.display !== 'block');
+
+    if (abrir) {
+      bloco.style.display = 'block';
+      btn.classList.add('ativo');
+      btn.innerText = '− Ocultar Nome Social';
+    } else {
+      bloco.style.display = 'none';
+      inp.value = '';
+      btn.classList.remove('ativo');
+      btn.innerText = '+ Inserir Nome Social';
+    }
+  }
 
   function renderizarChecksSubpastasFicha_(selecionadas) {
     const cont = document.getElementById('fichaListaSubpastasChecks');
@@ -1646,6 +1716,7 @@
     const tipoDoc = String(dados.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN' ? 'CIN' : 'RG';
     const cpfRaw = String(dados.cpf || '').replace(/\D/g, '').slice(0, 11);
     const cpfFmt = cpfRaw.length === 11 ? cpfRaw.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cpfRaw;
+    const sexoVal = String(dados.sexo || '').trim();
 
     div.innerHTML =
       '<div style="font-size:0.75rem;font-weight:700;color:#8a6428;margin-bottom:6px;">Filho(a) ' + idx + '</div>' +
@@ -1653,9 +1724,15 @@
         '<div class="ficha-field"><label>Nome Completo</label><input type="text" class="ficha-filho-nome" value="' + escaparTexto(dados.nomeCompleto || dados.nome || '') + '"></div>' +
         '<div class="ficha-field"><label>Data de Nascimento</label><input type="date" class="ficha-filho-nasc" value="' + escaparTexto(dados.dataNascimento || '') + '"></div>' +
       '</div>' +
-      '<div class="ficha-grid-2" style="margin-top:8px;">' +
+      '<div class="ficha-grid-3" style="margin-top:8px;">' +
         '<div class="ficha-field"><label>Identidade (' + tipoDoc + ')</label><input type="text" class="ficha-filho-doc" data-tipo="' + tipoDoc + '" value="' + escaparTexto(dados.numeroIdentidade || dados.rg || '') + '"></div>' +
         '<div class="ficha-field"><label>CPF</label><input type="text" class="ficha-filho-cpf" maxlength="14" oninput="aplicarMascaraCpfFicha_(this)" value="' + escaparTexto(cpfFmt) + '"></div>' +
+        '<div class="ficha-field"><label>Sexo</label><select class="ficha-filho-sexo form-select">' +
+          '<option value="">Selecione...</option>' +
+          '<option value="Masculino"' + (sexoVal === 'Masculino' ? ' selected' : '') + '>Masculino</option>' +
+          '<option value="Feminino"' + (sexoVal === 'Feminino' ? ' selected' : '') + '>Feminino</option>' +
+          '<option value="Outro"' + (sexoVal === 'Outro' ? ' selected' : '') + '>Outro</option>' +
+        '</select></div>' +
       '</div>';
     return div;
   }
@@ -1686,13 +1763,15 @@
       const numDoc = String((docEl && docEl.value) || '').trim();
       const tipoDoc = (docEl && docEl.getAttribute('data-tipo')) || 'RG';
       const cpf = String((card.querySelector('.ficha-filho-cpf') || {}).value || '').replace(/\D/g, '').slice(0, 11);
-      if (nome || nasc || numDoc || cpf) {
+      const sexo = String((card.querySelector('.ficha-filho-sexo') || {}).value || '').trim();
+      if (nome || nasc || numDoc || cpf || sexo) {
         saida.push({
           nomeCompleto: nome,
           dataNascimento: nasc,
           tipoDocumentoIdentidade: tipoDoc,
           numeroIdentidade: numDoc,
-          cpf: cpf
+          cpf: cpf,
+          sexo: sexo
         });
       }
     });
@@ -2357,10 +2436,11 @@
   function preencherModalFichaCompleta_(ficha, fallbackResumo) {
     const d = Object.assign({}, fallbackResumo || {}, ficha || {});
     const nomeFmt = d.nomeCompleto || d.nome || '';
+    const nomeSocialFmt = String(d.nomeSocial || '').trim();
     const cpfTexto = d.cpf || d.cpfLimpo || 'Não informado';
     const dataCadastroFmt = formatarDataCadastroDdMmAaaa_(d.dataCadastroPortal01);
 
-    document.getElementById('fichaModalTitulo').innerText = 'Ficha Completa — ' + (nomeFmt || 'Cliente');
+    document.getElementById('fichaModalTitulo').innerText = 'Ficha Completa — ' + (nomeSocialFmt || nomeFmt || 'Cliente');
     document.getElementById('fichaModalSubtitulo').innerText = dataCadastroFmt
       ? `CPF: ${cpfTexto}  •  Cadastro Portal 01: ${dataCadastroFmt}`
       : `CPF: ${cpfTexto}`;
@@ -2376,6 +2456,14 @@
     renderizarVinculosFicha_();
 
     document.getElementById('fichaNomeCompleto').value = nomeFmt;
+    document.getElementById('fichaNomeSocial').value = nomeSocialFmt;
+    alternarCampoNomeSocialFicha_(Boolean(d.possuiNomeSocial || nomeSocialFmt));
+
+    popularSelectFicha_(
+      'fichaIdentidadeGenero',
+      ['', 'Homem', 'Mulher', 'Outro', 'Prefiro não informar'],
+      d.identidadeGenero || ''
+    );
     document.getElementById('fichaDataNascimento').value = d.dataNascimento || '';
     document.getElementById('fichaCpf').value = d.cpf || '';
     document.getElementById('fichaTipoDocumentoIdentidade').value = String(d.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN' ? 'CIN' : 'RG';
@@ -2556,6 +2644,9 @@
     const criarPastaDrive = modoNovoClienteFicha_ ? Boolean(document.getElementById('fichaCriarPastaDrive').checked) : false;
     const criarSubpastasDrive = Boolean(document.getElementById('fichaCriarSubpastasDrive').checked);
     const subpastasSelecionadas = criarSubpastasDrive ? coletarSubpastasSelecionadasFicha_() : [];
+    const nomeSocialFinal = String(document.getElementById('fichaNomeSocial').value || '').trim();
+    const possuiNomeSocialFinal = Boolean(nomeSocialFinal);
+    const identidadeGeneroFinal = String(document.getElementById('fichaIdentidadeGenero').value || '').trim();
 
     const payload = {
       ehNovoCadastro: modoNovoClienteFicha_,
@@ -2570,6 +2661,9 @@
       numeroProcesso: numeroProcessoFinal,
       clientesVinculados: vinculosFinal,
       nomeCompleto: nomeCompleto,
+      nomeSocial: nomeSocialFinal,
+      possuiNomeSocial: possuiNomeSocialFinal,
+      identidadeGenero: identidadeGeneroFinal,
       dataNascimento: document.getElementById('fichaDataNascimento').value,
       cpf: document.getElementById('fichaCpf').value,
       tipoDocumentoIdentidade: document.getElementById('fichaTipoDocumentoIdentidade').value,
