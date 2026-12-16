@@ -223,6 +223,17 @@
       label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #24282e; }
       label span.req { color: var(--cor-destaque); font-weight: 700; }
 
+      .govbr-aviso-box {
+        background-color: #fcf9f2;
+        border-left: 3.5px solid var(--cor-destaque);
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 13.5px;
+        color: #49505b;
+        line-height: 1.55;
+      }
+
       .btn-nome-social-toggle {
         display: inline-flex;
         align-items: center;
@@ -724,12 +735,23 @@
                 </select>
               </div>
             </div>
+          </div>
+
+          <!-- SEÇÃO 5: SENHA GOV.BR (SEPARADA COM MENSAGEM) -->
+          <div class="section-card">
+            <div class="section-header">
+              <span class="section-badge">5</span>
+              <h3 class="section-title">Acesso Gov.br (Opcional)</h3>
+            </div>
+
+            <div class="govbr-aviso-box">
+              O preenchimento da <strong>Senha Gov.br</strong> é <strong>opcional</strong>. Caso deseje informar, ela será utilizada exclusivamente no seu atendimento para consulta e emissão de documentos necessários, sob sigilo profissional e proteção da LGPD. Se preferir, você pode deixar este campo em branco.
+            </div>
 
             <div class="row">
               <div class="col">
                 <label>Senha Gov.br (Opcional)</label>
                 <input type="text" id="senhaGovbr" placeholder="Deixe em branco caso não deseje informar">
-                <div class="cep-hint">Facultativo — utilizado apenas se autorizado para consulta e emissão de documentos (sigilo profissional e LGPD).</div>
               </div>
             </div>
           </div>
