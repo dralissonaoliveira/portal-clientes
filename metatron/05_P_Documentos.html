@@ -35,6 +35,83 @@
     color: #fff;
   }
 
+  .doc-parte-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 16px 0 6px 0;
+  }
+
+  .doc-parte-label-row label {
+    margin: 0 !important;
+    flex: 1;
+  }
+
+  .doc-btn-add-parte {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-transform: none !important;
+    background: #FAF7F0 !important;
+    color: var(--text-main, #2B2B2B) !important;
+    border: 1px solid var(--primary, #C7AD7A) !important;
+    cursor: pointer;
+  }
+
+  .doc-btn-add-parte:hover:not(:disabled) {
+    background: var(--primary, #C7AD7A) !important;
+    color: var(--text-main, #2B2B2B) !important;
+  }
+
+  .doc-parte-extra-item {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #FCF9F2;
+    border: 1px solid var(--border, #EDE4D6);
+  }
+
+  .doc-parte-extra-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .doc-parte-extra-titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-dark, #b39a66);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .doc-btn-remover-parte {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-transform: none !important;
+    background: #fdf2ef !important;
+    color: var(--error, #89371F) !important;
+    border: 1px solid rgba(137, 55, 31, 0.3) !important;
+    cursor: pointer;
+  }
+
+  .doc-btn-remover-parte:hover:not(:disabled) {
+    background: var(--error, #89371F) !important;
+    color: #fff !important;
+  }
+
   #view-contratos .advogado-preview-box .badge-status {
     display: inline-block;
     max-width: 100%;
@@ -117,20 +194,30 @@
         <option value="">— Selecione o documento ou contrato —</option>
       </select>
 
-      <label for="selectContratoAdvogado">Advogado Responsável (Qualificação no Texto):</label>
+      <div class="doc-parte-label-row">
+        <label for="selectContratoAdvogado">Advogado Responsável (Qualificação no Texto):</label>
+        <button type="button" class="doc-btn-add-parte" title="Adicionar outro advogado responsável" onclick="adicionarBlocoAdvogadoContrato_()">+ Advogado</button>
+      </div>
       <select id="selectContratoAdvogado" class="form-select" onchange="atualizarPreviewAdvogado()"></select>
 
       <div class="advogado-preview-box" id="previewAdvogadoBox">
         Carregando dados profissionais...
       </div>
 
-      <label for="buscaClienteContrato">Filtrar Cliente (Nome ou CPF):</label>
+      <div id="listaAdvogadosExtrasContrato"></div>
+
+      <div class="doc-parte-label-row">
+        <label for="buscaClienteContrato">Filtrar Cliente (Nome ou CPF):</label>
+        <button type="button" class="doc-btn-add-parte" title="Adicionar outro cliente" onclick="adicionarBlocoClienteContrato_()">+ Cliente</button>
+      </div>
       <input type="text" id="buscaClienteContrato" placeholder="Digite para filtrar a lista abaixo..." oninput="filtrarSelectClientesContrato()">
 
       <label for="selectContratoCliente">Cliente:</label>
       <select id="selectContratoCliente" class="form-select">
         <option value="">— Selecione o cliente —</option>
       </select>
+
+      <div id="listaClientesExtrasContrato"></div>
 
       <!-- Ação direta exibida quando o documento NÃO precisa da Parte 2 (Procuração e Declarações) -->
       <div id="blocoAcaoDiretaDeclaracao" style="display: none;">
@@ -250,6 +337,8 @@
   let geracaoDocEmAndamento = false;
   let tokenGeracaoDocAtual = 0;
   let statusIdGeracaoDocAtual = '';
+  let contadorBlocosAdvogadoExtra_ = 0;
+  let contadorBlocosClienteExtra_ = 0;
 
   function alternarBotoesCancelarGeracaoDoc_(visivel) {
     const btnCancContrato = document.getElementById('btnCancelarContrato');
@@ -336,6 +425,207 @@
     }
   }
 
+  function preencherSelectAdvogadoComDados_(selectEl, valorDesejado) {
+    if (!selectEl || !dadosContratosCache || !Array.isArray(dadosContratosCache.advogados)) return;
+    const alvo = valorDesejado !== undefined ? valorDesejado : selectEl.value;
+    selectEl.innerHTML = '';
+
+    const optPadrao = document.createElement('option');
+    optPadrao.value = '';
+    optPadrao.textContent = '— Selecione o advogado —';
+    selectEl.appendChild(optPadrao);
+
+    dadosContratosCache.advogados.forEach(function(adv) {
+      const opt = document.createElement('option');
+      opt.value = adv.id;
+      opt.textContent = `${adv.nomeCurto} (OAB ${adv.oabFormatada || '—'})`;
+      if (alvo && adv.id === alvo) {
+        opt.selected = true;
+      }
+      selectEl.appendChild(opt);
+    });
+  }
+
+  function atualizarPreviewElementoAdvogado_(idAdv, boxEl) {
+    if (!boxEl) return;
+    if (!dadosContratosCache || !dadosContratosCache.advogados) {
+      boxEl.innerText = 'Carregando dados profissionais...';
+      return;
+    }
+    const adv = dadosContratosCache.advogados.find(function(a) { return a.id === idAdv; });
+    if (!adv) {
+      boxEl.innerText = 'Selecione um advogado com dados profissionais cadastrados no sistema.';
+      return;
+    }
+    boxEl.innerHTML = `
+      <strong>Profissional:</strong> ${escaparTexto(adv.nomeCompletoCaixaAlta)}<br>
+      <strong>OAB:</strong> ${escaparTexto(adv.oabFormatada || 'Não preenchida')}  | 
+      <strong>Tel:</strong> ${escaparTexto(adv.telefoneFormatado || 'Não preenchido')}<br>
+      <strong>E-mail:</strong> ${escaparTexto(adv.emailMinusculo || 'Não preenchido')}<br>
+      <strong>Endereço:</strong> ${escaparTexto(adv.endereco || 'Não preenchido')}<br>
+      <strong>Chave PIX:</strong> ${escaparTexto(adv.pix || 'Não preenchida')}
+    `;
+  }
+
+  function renumerarBlocosExtrasContrato_() {
+    document.querySelectorAll('#listaAdvogadosExtrasContrato .doc-parte-extra-item').forEach(function(bloco, idx) {
+      const tit = bloco.querySelector('.doc-parte-extra-titulo');
+      if (tit) tit.textContent = 'Advogado Adicional ' + (idx + 2);
+    });
+    document.querySelectorAll('#listaClientesExtrasContrato .doc-parte-extra-item').forEach(function(bloco, idx) {
+      const tit = bloco.querySelector('.doc-parte-extra-titulo');
+      if (tit) tit.textContent = 'Cliente Adicional ' + (idx + 2);
+    });
+  }
+
+  function adicionarBlocoAdvogadoContrato_() {
+    const cont = document.getElementById('listaAdvogadosExtrasContrato');
+    if (!cont) return;
+
+    const idNum = ++contadorBlocosAdvogadoExtra_;
+    const selectId = 'selectContratoAdvogadoExtra_' + idNum;
+    const previewId = 'previewAdvogadoExtraBox_' + idNum;
+
+    const div = document.createElement('div');
+    div.className = 'doc-parte-extra-item';
+    div.innerHTML = `
+      <div class="doc-parte-extra-topo">
+        <span class="doc-parte-extra-titulo">Advogado Adicional</span>
+        <button type="button" class="doc-btn-remover-parte" onclick="removerBlocoExtraContrato_(this, 'advogado')">Remover</button>
+      </div>
+      <select id="${selectId}" class="form-select" onchange="atualizarPreviewAdvogadoExtra_('${selectId}', '${previewId}')"></select>
+      <div class="advogado-preview-box" id="${previewId}">Selecione um advogado...</div>
+    `;
+    cont.appendChild(div);
+    renumerarBlocosExtrasContrato_();
+
+    const selNovo = document.getElementById(selectId);
+    preencherSelectAdvogadoComDados_(selNovo, '');
+    atualizarPreviewAdvogadoExtra_(selectId, previewId);
+  }
+
+  function atualizarPreviewAdvogadoExtra_(selectId, previewId) {
+    const sel = document.getElementById(selectId);
+    const box = document.getElementById(previewId);
+    atualizarPreviewElementoAdvogado_(sel ? sel.value : '', box);
+  }
+
+  function adicionarBlocoClienteContrato_() {
+    const cont = document.getElementById('listaClientesExtrasContrato');
+    if (!cont) return;
+
+    const idNum = ++contadorBlocosClienteExtra_;
+    const buscaId = 'buscaClienteContratoExtra_' + idNum;
+    const selectId = 'selectContratoClienteExtra_' + idNum;
+
+    const div = document.createElement('div');
+    div.className = 'doc-parte-extra-item';
+    div.innerHTML = `
+      <div class="doc-parte-extra-topo">
+        <span class="doc-parte-extra-titulo">Cliente Adicional</span>
+        <button type="button" class="doc-btn-remover-parte" onclick="removerBlocoExtraContrato_(this, 'cliente')">Remover</button>
+      </div>
+      <label for="${buscaId}" style="margin-top:4px;">Filtrar Cliente (Nome ou CPF):</label>
+      <input type="text" id="${buscaId}" placeholder="Digite para filtrar a lista abaixo..." oninput="preencherSelectClienteComFiltro_('${buscaId}', '${selectId}')">
+      <label for="${selectId}">Cliente:</label>
+      <select id="${selectId}" class="form-select"></select>
+    `;
+    cont.appendChild(div);
+    renumerarBlocosExtrasContrato_();
+    preencherSelectClienteComFiltro_(buscaId, selectId);
+  }
+
+  function removerBlocoExtraContrato_(btnEl, tipo) {
+    const item = btnEl ? btnEl.closest('.doc-parte-extra-item') : null;
+    if (item && item.parentElement) {
+      item.parentElement.removeChild(item);
+    }
+    renumerarBlocosExtrasContrato_();
+    if (tipo === 'advogado') {
+      atualizarPreviewAdvogado();
+    }
+  }
+
+  function preencherSelectClienteComFiltro_(buscaId, selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const valorAtual = sel.value;
+    const buscaEl = document.getElementById(buscaId);
+    const termo = (buscaEl ? buscaEl.value : '').trim().toLowerCase();
+    const termoNum = termo.replace(/\D/g, '');
+
+    sel.innerHTML = '';
+
+    const optInicial = document.createElement('option');
+    optInicial.value = '';
+    if (!dadosResumoCache || !dadosResumoCache.clientes) {
+      optInicial.textContent = 'Carregando base de clientes...';
+      sel.appendChild(optInicial);
+      return;
+    }
+
+    optInicial.textContent = '— Selecione o cliente —';
+    optInicial.disabled = true;
+    if (!valorAtual) {
+      optInicial.selected = true;
+    }
+    sel.appendChild(optInicial);
+
+    const baseClientes = dadosResumoCache.clientes.filter(c => c.origem === 'BASE');
+    const filtrados = !termo ? baseClientes : baseClientes.filter(function(c) {
+      return c.nome.toLowerCase().includes(termo) ||
+        c.cpf.includes(termo) ||
+        (termoNum.length > 0 && (c.cpfLimpo || '').includes(termoNum));
+    });
+
+    if (filtrados.length === 0) {
+      const optVazio = document.createElement('option');
+      optVazio.value = '';
+      optVazio.textContent = 'Nenhum cliente cadastrado encontrado';
+      optVazio.disabled = true;
+      sel.appendChild(optVazio);
+      return;
+    }
+
+    filtrados.forEach(function(c) {
+      const opt = document.createElement('option');
+      opt.value = c.cpfLimpo;
+      opt.textContent = `${c.nome} — ${c.cpf}`;
+      if (valorAtual && c.cpfLimpo === valorAtual) {
+        opt.selected = true;
+      }
+      sel.appendChild(opt);
+    });
+  }
+
+  function obterIdsAdvogadosSelecionados_() {
+    const ids = [];
+    const selPrincipal = document.getElementById('selectContratoAdvogado');
+    if (selPrincipal && selPrincipal.value) {
+      ids.push(selPrincipal.value);
+    }
+    document.querySelectorAll('#listaAdvogadosExtrasContrato select').forEach(function(selExtra) {
+      if (selExtra && selExtra.value) {
+        ids.push(selExtra.value);
+      }
+    });
+    return ids;
+  }
+
+  function obterCpfsClientesSelecionados_() {
+    const cpfs = [];
+    const selPrincipal = document.getElementById('selectContratoCliente');
+    if (selPrincipal && selPrincipal.value) {
+      cpfs.push(selPrincipal.value);
+    }
+    document.querySelectorAll('#listaClientesExtrasContrato select').forEach(function(selExtra) {
+      if (selExtra && selExtra.value) {
+        cpfs.push(selExtra.value);
+      }
+    });
+    return cpfs;
+  }
+
   function carregarDadosAbaContratos() {
     filtrarSelectClientesContrato();
 
@@ -369,15 +659,15 @@
         });
 
         const selAdv = document.getElementById('selectContratoAdvogado');
-        selAdv.innerHTML = '';
-        (res.advogados || []).forEach(function(adv) {
-          const opt = document.createElement('option');
-          opt.value = adv.id;
-          opt.textContent = `${adv.nomeCurto} (OAB ${adv.oabFormatada || '—'})`;
-          if (adv.id === res.advogadoSelecionadoPadrao) {
-            opt.selected = true;
+        preencherSelectAdvogadoComDados_(selAdv, res.advogadoSelecionadoPadrao);
+
+        document.querySelectorAll('#listaAdvogadosExtrasContrato .doc-parte-extra-item').forEach(function(bloco) {
+          const selEx = bloco.querySelector('select');
+          const boxEx = bloco.querySelector('.advogado-preview-box');
+          if (selEx) {
+            preencherSelectAdvogadoComDados_(selEx, selEx.value);
+            atualizarPreviewElementoAdvogado_(selEx.value, boxEx);
           }
-          selAdv.appendChild(opt);
         });
 
         atualizarListaDocumentosPorTimbrado();
@@ -502,73 +792,18 @@
 
   function atualizarPreviewAdvogado() {
     const box = document.getElementById('previewAdvogadoBox');
-    if (!dadosContratosCache || !dadosContratosCache.advogados) return;
-
     const idSel = document.getElementById('selectContratoAdvogado').value;
-    const adv = dadosContratosCache.advogados.find(a => a.id === idSel);
-
-    if (!adv) {
-      box.innerText = 'Selecione um advogado com dados profissionais cadastrados no sistema.';
-      return;
-    }
-
-    box.innerHTML = `
-      <strong>Profissional:</strong> ${escaparTexto(adv.nomeCompletoCaixaAlta)}<br>
-      <strong>OAB:</strong> ${escaparTexto(adv.oabFormatada || 'Não preenchida')}  | 
-      <strong>Tel:</strong> ${escaparTexto(adv.telefoneFormatado || 'Não preenchido')}<br>
-      <strong>E-mail:</strong> ${escaparTexto(adv.emailMinusculo || 'Não preenchido')}<br>
-      <strong>Endereço:</strong> ${escaparTexto(adv.endereco || 'Não preenchido')}<br>
-      <strong>Chave PIX:</strong> ${escaparTexto(adv.pix || 'Não preenchida')}
-    `;
+    atualizarPreviewElementoAdvogado_(idSel, box);
   }
 
   function filtrarSelectClientesContrato() {
-    const sel = document.getElementById('selectContratoCliente');
-    const valorAtual = sel.value;
-    const termo = (document.getElementById('buscaClienteContrato').value || '').trim().toLowerCase();
-    const termoNum = termo.replace(/\D/g, '');
-
-    sel.innerHTML = '';
-
-    const optInicial = document.createElement('option');
-    optInicial.value = '';
-    if (!dadosResumoCache || !dadosResumoCache.clientes) {
-      optInicial.textContent = 'Carregando base de clientes...';
-      sel.appendChild(optInicial);
-      return;
-    }
-
-    optInicial.textContent = '— Selecione o cliente —';
-    optInicial.disabled = true;
-    if (!valorAtual) {
-      optInicial.selected = true;
-    }
-    sel.appendChild(optInicial);
-
-    const baseClientes = dadosResumoCache.clientes.filter(c => c.origem === 'BASE');
-    const filtrados = !termo ? baseClientes : baseClientes.filter(function(c) {
-      return c.nome.toLowerCase().includes(termo) ||
-        c.cpf.includes(termo) ||
-        (termoNum.length > 0 && (c.cpfLimpo || '').includes(termoNum));
-    });
-
-    if (filtrados.length === 0) {
-      const optVazio = document.createElement('option');
-      optVazio.value = '';
-      optVazio.textContent = 'Nenhum cliente cadastrado encontrado';
-      optVazio.disabled = true;
-      sel.appendChild(optVazio);
-      return;
-    }
-
-    filtrados.forEach(function(c) {
-      const opt = document.createElement('option');
-      opt.value = c.cpfLimpo;
-      opt.textContent = `${c.nome} — ${c.cpf}`;
-      if (valorAtual && c.cpfLimpo === valorAtual) {
-        opt.selected = true;
+    preencherSelectClienteComFiltro_('buscaClienteContrato', 'selectContratoCliente');
+    document.querySelectorAll('#listaClientesExtrasContrato .doc-parte-extra-item').forEach(function(bloco) {
+      const inp = bloco.querySelector('input[type="text"]');
+      const sel = bloco.querySelector('select');
+      if (inp && sel) {
+        preencherSelectClienteComFiltro_(inp.id, sel.id);
       }
-      sel.appendChild(opt);
     });
   }
 
@@ -639,12 +874,16 @@
     }
 
     const emailCtx = (typeof emailUsuarioLogado !== 'undefined') ? emailUsuarioLogado : '';
+    const advogadosSelecionados = obterIdsAdvogadosSelecionados_();
+    const clientesSelecionados = obterCpfsClientesSelecionados_();
 
     const payload = {
       chaveDocumento: chaveSel,
       perfilTimbrado: document.getElementById('selectContratoTimbrado').value,
-      advogadoId: document.getElementById('selectContratoAdvogado').value,
-      cpfCliente: document.getElementById('selectContratoCliente').value,
+      advogadoId: advogadosSelecionados[0] || document.getElementById('selectContratoAdvogado').value,
+      advogadosIds: advogadosSelecionados,
+      cpfCliente: clientesSelecionados[0] || document.getElementById('selectContratoCliente').value,
+      cpfsClientes: clientesSelecionados,
       nomeAcao: reqs.precisaAcao ? document.getElementById('contratoNomeAcao').value : '',
       outraParte: reqs.precisaOutraParte ? document.getElementById('contratoOutraParte').value : '',
       tipoHonorarios: tipoHon,
