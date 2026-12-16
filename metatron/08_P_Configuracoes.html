@@ -592,6 +592,7 @@
       <button type="button" id="btnCatLayout" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('layout')">
         Layout & Identidade
       </button>
+      <button type="button" id="btnCatErros" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('erros')">Relatório de erros</button>
     </div>
 
     <div id="statusConfiguracoesEnderecamento" class="status"></div>
@@ -1012,6 +1013,24 @@
 
     <!-- OPÇÃO 5: ALVO DO MÓDULO 09_P_Layout.html -->
     <div id="cfgSecaoLayout" style="display: none;"></div>
+    <div id="cfgSecaoErros" class="cfg-card" style="display:none;">
+      <h3 class="cfg-section-title">Relatório de erros</h3>
+      <p>Diagnóstico do Breve Relato e falhas de comunicação desta sessão.</p>
+      <div class="cfg-grid-2">
+        <div><label for="cfgDiagDias">Período</label><select id="cfgDiagDias"><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></div>
+        <div><label for="cfgDiagResultado">Resultado</label><select id="cfgDiagResultado"><option value="TODOS">Todos</option><option value="ERRO">Erro</option><option value="SUCESSO">Sucesso</option><option value="HTTP_OK">HTTP OK</option><option value="LIMITE_INTERNO">Limite interno</option><option value="INFORMATIVO">Informativo</option><option value="TIMEOUT_NAVEGADOR">Timeout do navegador</option><option value="FALHA_COMUNICACAO">Falha de comunicação</option></select></div>
+        <div><label for="cfgDiagModelo">Motor Gemini (opcional)</label><input id="cfgDiagModelo" type="text" placeholder="Todos os motores"></div>
+        <div><label for="cfgDiagModulo">Origem</label><select id="cfgDiagModulo"><option value="TODOS">Todas</option><option value="BREVE_RELATO_DESEMPENHO">Breve Relato — servidor</option><option value="NAVEGADOR">Navegador — sessão atual</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;">
+        <button type="button" class="cfg-btn-mini cfg-btn-add" onclick="carregarRelatorioErrosCfg_()">Atualizar</button>
+        <button type="button" id="cfgDiagExportar" class="cfg-btn-mini cfg-btn-add" disabled onclick="exportarRelatorioErrosCfg_()">Exportar relatório (JSON)</button>
+      </div>
+      <p id="cfgDiagStatus" role="status" aria-live="polite"></p>
+      <p id="cfgDiagResumo" style="margin:12px 0;font-weight:600;"></p>
+      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;" id="cfgDiagTabela"><thead><tr><th>Data/hora</th><th>Origem / evento</th><th>Motor</th><th>HTTP</th><th>Tempo</th><th>Resultado</th><th>Detalhes</th></tr></thead><tbody id="cfgDiagLinhas"></tbody></table></div>
+      <p style="font-size:.78rem;margin-top:12px;">Até 500 eventos recentes do servidor, filtrados dentro dessa janela. Falhas do navegador são temporárias e não comprovam interrupção do servidor. Horários locais do navegador.</p>
+    </div>
   </div>
 </div>
 
@@ -1139,6 +1158,7 @@
 
   function prepararTelaConfiguracoes() {
     cfgCategoriaAtiva = '';
+    limparRelatorioErrosCfg_();
 
     const isAdmin = cfgEhAdmin_();
     const isSocio = cfgEhSocio_();
@@ -1158,13 +1178,14 @@
     if (btnEmails) btnEmails.style.display = displayAdmin;
     if (btnCodex) btnCodex.style.display = displayAdmin;
     if (btnLay) btnLay.style.display = displayLayout;
+    document.getElementById('btnCatErros').style.display = displayAdmin;
 
-    ['btnCatEnderecamento', 'btnCatModelos', 'btnCatUsuarios', 'btnCatEmails', 'btnCatCodex', 'btnCatLayout'].forEach(function(id) {
+    ['btnCatEnderecamento', 'btnCatModelos', 'btnCatUsuarios', 'btnCatEmails', 'btnCatCodex', 'btnCatLayout', 'btnCatErros'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
 
-    ['cfgSecaoEnderecamento', 'cfgSecaoModelos', 'cfgSecaoUsuarios', 'cfgSecaoEmails', 'cfgSecaoCodex', 'cfgSecaoLayout'].forEach(function(id) {
+    ['cfgSecaoEnderecamento', 'cfgSecaoModelos', 'cfgSecaoUsuarios', 'cfgSecaoEmails', 'cfgSecaoCodex', 'cfgSecaoLayout', 'cfgSecaoErros'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
@@ -1368,6 +1389,7 @@
       return;
     }
 
+    limparRelatorioErrosCfg_();
     cfgCategoriaAtiva = cat;
     const st = document.getElementById('statusConfiguracoesEnderecamento');
     if (st) st.style.display = 'none';
@@ -1382,6 +1404,8 @@
     if (btnEmails) btnEmails.classList.toggle('active', cat === 'emails');
     if (btnCodex) btnCodex.classList.toggle('active', cat === 'codex');
     if (btnLay) btnLay.classList.toggle('active', cat === 'layout');
+    document.getElementById('btnCatErros').classList.toggle('active', cat === 'erros');
+    document.getElementById('cfgSecaoErros').style.display = cat === 'erros' ? 'block' : 'none';
 
     document.getElementById('cfgSecaoEnderecamento').style.display = cat === 'enderecamento' ? 'block' : 'none';
     document.getElementById('cfgSecaoModelos').style.display = cat === 'modelos' ? 'block' : 'none';
@@ -1392,7 +1416,8 @@
 
     const acoesTopo = document.getElementById('cfgAcoesContexto');
     const btnTopo = document.getElementById('btnSalvarCfgTopo');
-    if (acoesTopo) acoesTopo.style.display = 'flex';
+    if (acoesTopo) acoesTopo.style.display = cat === 'erros' ? 'none' : 'flex';
+    if (cat === 'erros') { carregarRelatorioErrosCfg_(); return; }
 
     if (btnTopo) {
       if (cat === 'modelos') {
@@ -1429,7 +1454,9 @@
 
   function recarregarCategoriaConfiguracoes() {
     if (!cfgPodeAcessarCategoria_(cfgCategoriaAtiva)) return;
-    if (cfgCategoriaAtiva === 'modelos') {
+    if (cfgCategoriaAtiva === 'erros') {
+      carregarRelatorioErrosCfg_();
+    } else if (cfgCategoriaAtiva === 'modelos') {
       carregarModelosDocumentosCfg();
     } else if (cfgCategoriaAtiva === 'usuarios') {
       carregarUsuariosCfg();
@@ -2724,4 +2751,60 @@
         mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar usuário: ' + ((err && err.message) || 'Falha de comunicação'));
       });
   }
+
+  let cfgDiagSequencia_ = 0;
+  let cfgDiagExportacao_ = null;
+  function limparRelatorioErrosCfg_() {
+    cfgDiagSequencia_++;
+    cfgDiagExportacao_ = null;
+    ['cfgDiagStatus','cfgDiagResumo','cfgDiagLinhas'].forEach(function(id) {
+      const el = document.getElementById(id); if (el) el.textContent = '';
+    });
+    const b = document.getElementById('cfgDiagExportar'); if (b) b.disabled = true;
+  }
+  function carregarRelatorioErrosCfg_() {
+    limparRelatorioErrosCfg_();
+    if (!cfgEhAdmin_() || cfgCategoriaAtiva !== 'erros') return;
+    const seq = cfgDiagSequencia_;
+    const status = document.getElementById('cfgDiagStatus');
+    const dias = Number(document.getElementById('cfgDiagDias').value);
+    const resultado = document.getElementById('cfgDiagResultado').value;
+    const modelo = document.getElementById('cfgDiagModelo').value.trim();
+    const modulo = document.getElementById('cfgDiagModulo').value;
+    const token = typeof tokenDiagnosticoMetatron_ !== 'undefined' ? tokenDiagnosticoMetatron_ : '';
+    if (!token) { status.textContent = 'Faça logout e entre novamente como ADM para consultar o relatório.'; return; }
+    const vigente = function() { return seq === cfgDiagSequencia_ && cfgEhAdmin_() && cfgCategoriaAtiva === 'erros' && token === tokenDiagnosticoMetatron_; };
+    status.textContent = 'Consultando registros técnicos...';
+    metatronChamarBackend('obterRelatorioErrosMetatron', {filtros:{dias:dias,limite:500}})
+      .withSuccessHandler(function(res) {
+        if (!vigente()) return;
+        if (!res || !res.sucesso || !Array.isArray(res.registros)) { status.textContent = 'Consulta indisponível. Verifique a implantação ou entre novamente como ADM.'; return; }
+        const servidor = res.registros.filter(function(r) { return modulo !== 'NAVEGADOR' && (!modelo || r.modelo === modelo) && (resultado === 'TODOS' || r.resultado === resultado); });
+        const locais = typeof obterFalhasComunicacaoDiagnosticoMetatron_ === 'function' ? obterFalhasComunicacaoDiagnosticoMetatron_() : [];
+        const navegador = locais.filter(function(r) { return modulo !== 'BREVE_RELATO_DESEMPENHO' && !modelo && Date.parse(r.criadoEm) >= Date.now()-dias*86400000 && (resultado === 'TODOS' || r.resultado === resultado); });
+        const campos = ['criadoEm','modulo','id','evento','acao','modelo','http','resultado','totalMs','duracaoMs','tentativa','tentativas','quantidadeMotores','caracteresTranscricao','tokensEntrada','tokensSaida','tokensRaciocinio','tokensTotal','etapa','motivoFinalizacao','sucesso'];
+        const registros = servidor.concat(navegador).map(function(r) { const d={}; campos.forEach(function(k){ if (r[k] !== undefined && r[k] !== null) d[k]=r[k]; }); return d; }).sort(function(a,b){return Date.parse(b.criadoEm)-Date.parse(a.criadoEm);});
+        const finais = servidor.filter(function(r){return r.evento === 'fim';});
+        const tempos = finais.filter(function(r){return typeof r.totalMs === 'number';});
+        const media = tempos.length ? (tempos.reduce(function(s,r){return s+r.totalMs;},0)/tempos.length/1000).toFixed(2)+' s' : '—';
+        document.getElementById('cfgDiagResumo').textContent = 'Eventos: '+registros.length+' | Erros do servidor: '+servidor.filter(function(r){return r.resultado==='ERRO';}).length+' | Operações concluídas: '+finais.length+' | Tempo médio das concluídas: '+media+' | Falhas locais: '+navegador.length;
+        const tbody = document.getElementById('cfgDiagLinhas');
+        registros.forEach(function(r){
+          const tr=document.createElement('tr');
+          const ms=typeof r.duracaoMs==='number'?r.duracaoMs:r.totalMs;
+          const detalhes=campos.filter(function(k){return ['criadoEm','modulo','evento','acao','modelo','http','resultado'].indexOf(k)<0 && r[k]!==undefined;}).map(function(k){return k+': '+r[k];}).join(' | ');
+          [new Date(r.criadoEm).toLocaleString('pt-BR'),r.evento?'Servidor / '+r.evento:'Navegador / '+r.acao,r.modelo||'—',r.http||'—',typeof ms==='number'?(ms/1000).toFixed(2)+' s':'—',r.resultado,detalhes].forEach(function(v){const td=document.createElement('td');td.textContent=v;td.style.cssText='padding:8px;border-bottom:1px solid #e5e7eb;vertical-align:top;overflow-wrap:anywhere;';tr.appendChild(td);});
+          tbody.appendChild(tr);
+        });
+        status.textContent = (registros.length?'Consulta concluída.':'Nenhum evento encontrado.')+(res.truncado?' Janela limitada aos 500 eventos mais recentes.':'');
+        cfgDiagExportacao_ = {geradoEm:new Date().toISOString(),dias:dias,truncado:!!res.truncado,filtros:{resultado:resultado,modelo:modelo,modulo:modulo},registros:registros};
+        document.getElementById('cfgDiagExportar').disabled = !registros.length;
+      }).withFailureHandler(function(){if(vigente()) status.textContent='Falha de comunicação ao consultar o relatório.';});
+  }
+  function exportarRelatorioErrosCfg_() {
+    if (!cfgEhAdmin_() || cfgCategoriaAtiva !== 'erros' || !cfgDiagExportacao_ || !tokenDiagnosticoMetatron_) return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(cfgDiagExportacao_,null,2)],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download='METATRON_relatorio_erros.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  }
+
 </script>
