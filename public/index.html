@@ -724,6 +724,14 @@
                 </select>
               </div>
             </div>
+
+            <div class="row">
+              <div class="col">
+                <label>Senha Gov.br (Opcional)</label>
+                <input type="text" id="senhaGovbr" placeholder="Deixe em branco caso não deseje informar">
+                <div class="cep-hint">Facultativo — utilizado apenas se autorizado para consulta e emissão de documentos (sigilo profissional e LGPD).</div>
+              </div>
+            </div>
           </div>
 
           <button type="submit" id="btnSalvar" class="btn-submit">CONCLUIR MEU CADASTRO</button>
@@ -1324,6 +1332,7 @@
 
               document.getElementById('impostoRenda').value = d.impostoRenda;
               document.getElementById('patrimonio').value = d.patrimonio;
+              document.getElementById('senhaGovbr').value = d.senhaGovbr || '';
 
               document.getElementById('nacionalidade').value = d.nacionalidade;
               var nacEncontrada = nacionalidades.find(function(n) { return n.value === d.nacionalidade; });
@@ -1563,6 +1572,7 @@
           situacaoTrabalho: document.getElementById('situacaoTrabalho').value,
           impostoRenda: document.getElementById('impostoRenda').value,
           patrimonio: document.getElementById('patrimonio').value,
+          senhaGovbr: document.getElementById('senhaGovbr').value,
           profissaoConjuge: document.getElementById('profissaoConjuge').value,
           situacaoTrabalhoConjuge: document.getElementById('situacaoTrabalhoConjuge').value,
           detalheTrabalho: document.getElementById('detalheTrabalho').value
