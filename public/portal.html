@@ -371,6 +371,21 @@
       .btn-gerar:hover { background-color: var(--cor-destaque); color: #fff; }
       .btn-gerar:disabled { background-color: #555; border-color: #555; color: #aaa; cursor: not-allowed; }
 
+      /* SEÇÃO OUTROS DOCUMENTOS (FINAL) */
+      .outros-docs-box {
+        margin-top: 32px;
+        background: #fcfaf5;
+        border: 1.5px solid var(--cor-destaque);
+        border-radius: 10px;
+        padding: 22px 20px;
+      }
+      .outros-docs-box .outros-docs-desc {
+        margin: 0 0 16px;
+        font-size: 14px;
+        color: #49505b;
+        line-height: 1.55;
+      }
+
       /* PAINEL DE ENVIO FINAL E BARRA DE PROGRESSO */
       .submit-panel {
         margin-top: 38px;
@@ -558,6 +573,19 @@
           </div>
 
           <div class="upload-grid" id="grid-documentos"></div>
+
+          <!-- SEÇÃO FINAL: OUTROS DOCUMENTOS -->
+          <div class="outros-docs-box" id="secaoOutrosDocumentos">
+            <div class="priority-header">
+              <h3 class="priority-title">
+                <span style="color: var(--cor-destaque);">📎</span> Outros Documentos
+              </h3>
+            </div>
+            <p class="outros-docs-desc">
+              Use este espaço para enviar todos os outros documentos que você quiser e que não tenham um campo específico acima.
+            </p>
+            <div id="grid-outros-documentos"></div>
+          </div>
 
           <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
           <div class="submit-panel" id="painelEnvioFinal">
@@ -935,7 +963,7 @@
       }
 
       function cartaoPermiteNaoAplica_(idCartao) {
-        return SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA.indexOf(idCartao) === -1;
+        return SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA.indexOf(idCartao) === -1 && idCartao !== 'outros-documentos';
       }
 
       function cartaoEstaMarcadoNaoAplica_(idCartao, titulo) {
@@ -1030,9 +1058,11 @@
       function desenharCartoes(perfil) {
         var gridPrioritarios = document.getElementById('grid-prioritarios');
         var gridDocumentos = document.getElementById('grid-documentos');
+        var gridOutros = document.getElementById('grid-outros-documentos');
         var gridBotoes = document.getElementById('grid-botoes-declaracao');
         gridPrioritarios.innerHTML = '';
         gridDocumentos.innerHTML = '';
+        gridOutros.innerHTML = '';
         gridBotoes.innerHTML = '';
         registroCartoes = {};
 
@@ -1242,6 +1272,26 @@
             false
           );
         }
+
+        // 3. Seção final opcional: Outros Documentos
+        registroCartoes['outros-documentos'] = {
+          id: 'outros-documentos',
+          titulo: 'Outros Documentos',
+          obrigatorio: false,
+          multiplo: true,
+          prioritario: false,
+          arquivos: []
+        };
+        gridOutros.innerHTML = buildCardHtml(
+          'outros-documentos',
+          'Outros Documentos',
+          'Você pode selecionar um ou mais arquivos sem destino específico',
+          false,
+          true,
+          false,
+          true,
+          false
+        );
       }
 
       function carregarNaFila(inputElement, idCartao) {
