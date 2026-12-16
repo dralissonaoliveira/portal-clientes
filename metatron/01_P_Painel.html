@@ -412,6 +412,17 @@
     ).trim();
     const CHAVE_SESSAO_SALVA_METATRON_ = "metatron_sessao_ativa";
 
+    // Diagnóstico: credencial mantida apenas em memória; nunca no localStorage.
+    let tokenDiagnosticoMetatron_ = "";
+    const falhasComunicacaoDiagnosticoMetatron_ = [];
+    const acoesDiagnosticoComunicacao_ = ["gerarBreveRelatoIA", "transcreverAudioUnicoParaRelato"];
+
+    function obterFalhasComunicacaoDiagnosticoMetatron_() {
+      return usuarioEhAdmin ? falhasComunicacaoDiagnosticoMetatron_.map(function(r) {
+        return Object.assign({}, r);
+      }) : [];
+    }
+
     function ehTelaCelular_() {
       return window.innerWidth <= 768;
     }
@@ -453,6 +464,13 @@
     function metatronChamarBackend(acao, payloadObj) {
       const dadosBase = (payloadObj && typeof payloadObj === "object") ? Object.assign({}, payloadObj) : {};
       dadosBase.acao = acao;
+      if (acao === "obterRelatorioErrosMetatron" || acao === "encerrarSessaoMetatron") {
+        dadosBase.tokenDiagnostico = tokenDiagnosticoMetatron_;
+      }
+      const inicioComunicacao = Date.now();
+      const tokenInicio = tokenDiagnosticoMetatron_;
+      let httpComunicacao = null;
+      let respostaInterpretada = false;
 
       let onSuccess = null;
       let onFailure = null;
@@ -486,6 +504,7 @@
         body: JSON.stringify(dadosBase)
       })
         .then(function(resp) {
+          httpComunicacao = resp.status;
           if (!resp.ok) {
             throw new Error("HTTP " + resp.status);
           }
@@ -494,6 +513,7 @@
         .then(function(texto) {
           clearTimeout(timerId);
           const json = texto ? JSON.parse(texto) : {};
+          respostaInterpretada = true;
           if (onSuccess) onSuccess(json);
         })
         .catch(function(err) {
@@ -501,6 +521,15 @@
           const msgErro = (err && err.name === "AbortError")
             ? "Tempo limite excedido ao aguardar resposta do servidor."
             : ((err && err.message) || "Erro de conexão com o servidor do Google.");
+          if (!respostaInterpretada && tokenInicio && tokenInicio === tokenDiagnosticoMetatron_ &&
+              usuarioEhAdmin && acoesDiagnosticoComunicacao_.indexOf(acao) >= 0) {
+            falhasComunicacaoDiagnosticoMetatron_.unshift({
+              criadoEm: new Date().toISOString(), acao: acao,
+              duracaoMs: Date.now() - inicioComunicacao, http: httpComunicacao,
+              resultado: err && err.name === "AbortError" ? "TIMEOUT_NAVEGADOR" : "FALHA_COMUNICACAO"
+            });
+            if (falhasComunicacaoDiagnosticoMetatron_.length > 100) falhasComunicacaoDiagnosticoMetatron_.pop();
+          }
           if (onFailure) onFailure(new Error(msgErro));
         });
 
@@ -623,6 +652,8 @@
     }
 
     function limparSessaoPersistenteMetatron_() {
+      tokenDiagnosticoMetatron_ = "";
+      falhasComunicacaoDiagnosticoMetatron_.length = 0;
       try {
         localStorage.removeItem(CHAVE_SESSAO_SALVA_METATRON_);
       } catch (e) {}
@@ -631,6 +662,9 @@
     function ativarSessaoNaInterface_(res, emailFallback, persistirSessao) {
       emailUsuarioLogado = String((res && res.email) || emailFallback || '').trim().toLowerCase();
       usuarioEhAdmin = Boolean(res && res.isAdmin);
+      tokenDiagnosticoMetatron_ = usuarioEhAdmin && /^[a-f0-9]{64}$/i.test(String(res && res.tokenDiagnostico || ""))
+        ? res.tokenDiagnostico : "";
+      falhasComunicacaoDiagnosticoMetatron_.length = 0;
       nivelUsuarioLogado = normalizarNivelPainel_(res && res.nivelAcesso, usuarioEhAdmin);
       identidadeUsuarioLogado = String((res && res.identidade) || '').trim();
       nomeCompletoUsuarioLogado = String((res && res.nomeCompleto) || '').trim();
