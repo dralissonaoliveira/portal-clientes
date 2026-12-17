@@ -948,7 +948,7 @@
               <input type="date" id="fichaDataNascimentoConjuge">
             </div>
           </div>
-          <div class="ficha-grid-2" style="margin-top: 10px;">
+          <div class="ficha-grid-3" style="margin-top: 10px;">
             <div class="ficha-field">
               <label for="fichaCpfConjuge">CPF do Cônjuge</label>
               <input type="text" id="fichaCpfConjuge" maxlength="14" placeholder="000.000.000-00" oninput="aplicarMascaraCpfFicha_(this)">
@@ -958,8 +958,16 @@
               </label>
             </div>
             <div class="ficha-field">
-              <label for="fichaRgConjuge">RG / CIN do Cônjuge</label>
-              <input type="text" id="fichaRgConjuge" maxlength="15" placeholder="Número do RG ou CIN">
+              <label for="fichaTipoDocConjuge">Doc. Cônjuge</label>
+              <select id="fichaTipoDocConjuge" class="form-select">
+                <option value="RG">RG</option>
+                <option value="CIN">CIN</option>
+                <option value="CNH">CNH</option>
+              </select>
+            </div>
+            <div class="ficha-field">
+              <label for="fichaRgConjuge">Nº Doc. do Cônjuge</label>
+              <input type="text" id="fichaRgConjuge" maxlength="15" placeholder="Número do RG, CIN ou CNH">
               <label style="margin-top: 4px !important; font-size: 0.76rem !important; cursor: pointer;">
                 <input type="checkbox" id="fichaRgConjugeNaoSei" style="width: auto; margin-right: 5px;">
                 <span>Não sei</span>
@@ -1254,7 +1262,8 @@
     '03 - Documentos Pessoais',
     '04 - Comprovantes Financeiros e Patrimônio',
     '05 - Provas do Caso',
-    '06 - Documentos do Cônjuge'
+    '06 - Documentos do Cônjuge',
+    '07 - Outros Documentos'
   ];
 
   const SVG_LAPIS = '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
@@ -1713,9 +1722,11 @@
     const div = document.createElement('div');
     div.className = 'ficha-filho-item';
     div.style.cssText = 'padding:10px 12px;margin-bottom:8px;border-radius:8px;background:#ffffff;border:1px solid #e5dcc8;';
-    const tipoDoc = String(dados.tipoDocumentoIdentidade || 'RG').toUpperCase() === 'CIN' ? 'CIN' : 'RG';
-    const cpfRaw = String(dados.cpf || '').replace(/\D/g, '').slice(0, 11);
-    const cpfFmt = cpfRaw.length === 11 ? cpfRaw.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : cpfRaw;
+    let tipoDoc = String(dados.tipoDocumentoIdentidade || 'CPF').trim().toUpperCase();
+    if (['CPF', 'RG', 'CIN', 'CNH'].indexOf(tipoDoc) === -1) tipoDoc = 'CPF';
+    const numBruto = (dados.numeroIdentidade !== undefined && String(dados.numeroIdentidade).trim() !== '')
+      ? dados.numeroIdentidade
+      : (tipoDoc === 'CPF' ? (dados.cpf || '') : (dados.rg || ''));
     const sexoVal = String(dados.sexo || '').trim();
 
     div.innerHTML =
@@ -1725,13 +1736,17 @@
         '<div class="ficha-field"><label>Data de Nascimento</label><input type="date" class="ficha-filho-nasc" value="' + escaparTexto(dados.dataNascimento || '') + '"></div>' +
       '</div>' +
       '<div class="ficha-grid-3" style="margin-top:8px;">' +
-        '<div class="ficha-field"><label>Identidade (' + tipoDoc + ')</label><input type="text" class="ficha-filho-doc" data-tipo="' + tipoDoc + '" value="' + escaparTexto(dados.numeroIdentidade || dados.rg || '') + '"></div>' +
-        '<div class="ficha-field"><label>CPF</label><input type="text" class="ficha-filho-cpf" maxlength="14" oninput="aplicarMascaraCpfFicha_(this)" value="' + escaparTexto(cpfFmt) + '"></div>' +
+        '<div class="ficha-field"><label>Tipo de Documento</label><select class="ficha-filho-doc-tipo form-select">' +
+          '<option value="CPF"' + (tipoDoc === 'CPF' ? ' selected' : '') + '>CPF</option>' +
+          '<option value="RG"' + (tipoDoc === 'RG' ? ' selected' : '') + '>RG</option>' +
+          '<option value="CIN"' + (tipoDoc === 'CIN' ? ' selected' : '') + '>CIN</option>' +
+          '<option value="CNH"' + (tipoDoc === 'CNH' ? ' selected' : '') + '>CNH</option>' +
+        '</select></div>' +
+        '<div class="ficha-field"><label>Número do Documento</label><input type="text" class="ficha-filho-doc" value="' + escaparTexto(numBruto || '') + '"></div>' +
         '<div class="ficha-field"><label>Sexo</label><select class="ficha-filho-sexo form-select">' +
           '<option value="">Selecione...</option>' +
           '<option value="Masculino"' + (sexoVal === 'Masculino' ? ' selected' : '') + '>Masculino</option>' +
           '<option value="Feminino"' + (sexoVal === 'Feminino' ? ' selected' : '') + '>Feminino</option>' +
-          '<option value="Outro"' + (sexoVal === 'Outro' ? ' selected' : '') + '>Outro</option>' +
         '</select></div>' +
       '</div>';
     return div;
@@ -1759,10 +1774,11 @@
     itens.forEach(function(card) {
       const nome = String((card.querySelector('.ficha-filho-nome') || {}).value || '').trim();
       const nasc = String((card.querySelector('.ficha-filho-nasc') || {}).value || '').trim();
+      const tipoDocEl = card.querySelector('.ficha-filho-doc-tipo');
+      const tipoDoc = String((tipoDocEl && tipoDocEl.value) || 'CPF').trim().toUpperCase();
       const docEl = card.querySelector('.ficha-filho-doc');
       const numDoc = String((docEl && docEl.value) || '').trim();
-      const tipoDoc = (docEl && docEl.getAttribute('data-tipo')) || 'RG';
-      const cpf = String((card.querySelector('.ficha-filho-cpf') || {}).value || '').replace(/\D/g, '').slice(0, 11);
+      const cpf = tipoDoc === 'CPF' ? numDoc.replace(/\D/g, '').slice(0, 11) : '';
       const sexo = String((card.querySelector('.ficha-filho-sexo') || {}).value || '').trim();
       if (nome || nasc || numDoc || cpf || sexo) {
         saida.push({
@@ -2482,6 +2498,8 @@
     document.getElementById('fichaDataNascimentoConjuge').value = d.dataNascimentoConjuge || '';
     document.getElementById('fichaCpfConjuge').value = d.cpfConjuge || '';
     document.getElementById('fichaCpfConjugeNaoSei').checked = Boolean(d.cpfConjugeNaoSei);
+    const tipoDocConj = String(d.tipoDocConjuge || 'RG').trim().toUpperCase();
+    document.getElementById('fichaTipoDocConjuge').value = (['RG', 'CIN', 'CNH'].indexOf(tipoDocConj) !== -1) ? tipoDocConj : 'RG';
     document.getElementById('fichaRgConjuge').value = d.rgConjuge || '';
     document.getElementById('fichaRgConjugeNaoSei').checked = Boolean(d.rgConjugeNaoSei);
     document.getElementById('fichaProfissaoConjuge').value = d.profissaoConjuge || '';
@@ -2675,6 +2693,7 @@
       dataNascimentoConjuge: document.getElementById('fichaDataNascimentoConjuge').value,
       cpfConjuge: document.getElementById('fichaCpfConjuge').value,
       cpfConjugeNaoSei: document.getElementById('fichaCpfConjugeNaoSei').checked,
+      tipoDocConjuge: document.getElementById('fichaTipoDocConjuge').value,
       rgConjuge: document.getElementById('fichaRgConjuge').value,
       rgConjugeNaoSei: document.getElementById('fichaRgConjugeNaoSei').checked,
       profissaoConjuge: document.getElementById('fichaProfissaoConjuge').value,
