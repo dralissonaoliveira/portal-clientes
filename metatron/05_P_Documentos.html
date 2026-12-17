@@ -400,7 +400,7 @@
 
     <div class="row-equal">
       <button type="button" id="btnAbrirRascunhoDocs" class="btn-primary" style="margin-top: 0;" onclick="abrirRascunhoParaEdicao()">
-        📄 Revisar / Editar Documento
+        📄 Editar Documento / Download
       </button>
       <button type="button" id="btnDispararEmailCliente" class="btn-success" style="margin-top: 0;" onclick="confirmarEnvioDocumentoEmail()">
         ✉️ Enviar para o E-mail do Cliente
@@ -411,7 +411,7 @@
     <div id="blocoUploadPdfAssinadoContrato" class="doc-upload-assinado-box" style="display: none;">
       <div class="doc-upload-assinado-titulo">Upload de Contrato Assinado pelo Advogado</div>
       <div class="doc-upload-assinado-desc">
-        Baixe o contrato, assine e anexe aqui na plataforma. Sem PDF anexado, o envio segue ao cliente sem assinatura das partes; com PDF anexado, o arquivo assinado será enviado no lugar do rascunho.
+        Revise e faça o download do contrato, assine-o e suba o arquivo aqui na plataforma. Se o envio for feito sem o PDF assinado anexado, o e-mail seguirá ao cliente sem assinatura das partes; se o PDF assinado for anexado aqui na plataforma, será enviado ao cliente exatamente o arquivo assinado por você.
       </div>
       <input type="file" id="inputPdfAssinadoContrato" accept="application/pdf,.pdf" style="display: none;" onchange="aoSelecionarPdfAssinadoContrato_(this)">
       <div class="doc-upload-assinado-acoes">
@@ -475,7 +475,7 @@
     if (btnRevisar) {
       btnRevisar.disabled = temPdfAnexado;
       btnRevisar.title = temPdfAnexado
-        ? 'Remova o PDF anexado para voltar a editar o rascunho'
+        ? 'Remova o PDF assinado anexado para utilizar Editar Documento / Download'
         : '';
     }
 
@@ -645,7 +645,7 @@
         pdfAssinadoContratoAtual_ = null;
         if (stEl) {
           stEl.style.color = 'var(--text-muted, #737373)';
-          stEl.textContent = 'PDF removido.';
+          stEl.textContent = 'PDF removido. Botão Editar Documento / Download liberado.';
         }
         atualizarEstadoUploadPdfAssinadoContrato_();
       })
@@ -653,7 +653,7 @@
         pdfAssinadoContratoAtual_ = null;
         if (stEl) {
           stEl.style.color = 'var(--text-muted, #737373)';
-          stEl.textContent = 'PDF removido.';
+          stEl.textContent = 'PDF removido. Botão Editar Documento / Download liberado.';
         }
         atualizarEstadoUploadPdfAssinadoContrato_();
       });
@@ -1316,7 +1316,7 @@
       <strong>E-mail do Cliente:</strong> ${emailExibicao}<br>
       <strong>Regra Automática do E-mail:</strong> ${infoDestinoPortal}<br>
       <span style="font-size: 0.8rem; color: var(--text-muted);">
-        Dica: Se clicar em "Revisar / Editar Documento" e alterar o texto no Google Docs, aguarde o salvamento automático no topo da aba antes de clicar em "Enviar para o E-mail do Cliente".
+        Dica: Se clicar em "Editar Documento / Download" e alterar o texto no Google Docs, aguarde o salvamento automático no topo da aba antes de clicar em "Enviar para o E-mail do Cliente".
       </span>
     `;
 
