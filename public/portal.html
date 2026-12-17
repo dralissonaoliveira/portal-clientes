@@ -147,8 +147,8 @@
       #telaLogin h2 { font-family: 'Cinzel', serif; text-align: center; margin: 0 0 20px; color: var(--cor-texto-principal); }
       .form-group { margin-bottom: 18px; }
       label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #24282e; }
-      input { width: 100%; padding: 13px 14px; border: 1.5px solid #c2c8d1; border-radius: 6px; font-size: 16px; background-color: #fbfcfd; color: #141414; transition: all 0.2s ease; }
-      input:focus { outline: none; border-color: var(--cor-destaque); box-shadow: 0 0 0 3px rgba(179, 139, 77, 0.18); }
+      input, select { width: 100%; padding: 13px 14px; border: 1.5px solid #c2c8d1; border-radius: 6px; font-size: 16px; background-color: #fbfcfd; color: #141414; transition: all 0.2s ease; }
+      input:focus, select:focus { outline: none; border-color: var(--cor-destaque); box-shadow: 0 0 0 3px rgba(179, 139, 77, 0.18); }
       .btn-gold { width: 100%; padding: 16px; background-color: var(--cor-principal); color: var(--cor-texto-botao); border: 1.5px solid var(--cor-destaque); border-radius: 8px; font-size: 16px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.25s ease; }
       .btn-gold:hover { background-color: var(--cor-destaque); color: #ffffff; }
       .btn-gold:disabled { background: #8c939d; border-color: #8c939d; color: #fff; cursor: not-allowed; }
@@ -399,6 +399,94 @@
         margin: 0 auto;
       }
 
+      /* MODAL: ESCOLHER ADVOGADO PARA PROCURAÇÃO */
+      .modal-overlay-adv {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(17, 19, 23, 0.65);
+        backdrop-filter: blur(2px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modal-box-adv {
+        background: #ffffff;
+        border: 1px solid #cbd1da;
+        border-top: 4px solid var(--cor-destaque);
+        border-radius: 12px;
+        width: 100%;
+        max-width: 440px;
+        padding: 26px 24px 22px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        text-align: center;
+      }
+      .modal-box-adv h3 {
+        font-family: 'Cinzel', serif;
+        font-size: 20px;
+        color: var(--cor-texto-principal);
+        margin: 0 0 8px;
+      }
+      .modal-box-adv p {
+        font-size: 14px;
+        color: #49505b;
+        margin: 0 0 18px;
+        line-height: 1.5;
+      }
+      .modal-adv-erro {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: #fdecea;
+        border: 1px solid #e57373;
+        color: #b71c1c;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .modal-adv-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .btn-modal-cancel {
+        flex: 1;
+        padding: 13px 16px;
+        border-radius: 8px;
+        border: 1.5px solid #c2c8d1;
+        background: #f4f6f9;
+        color: #374151;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-modal-cancel:hover {
+        background: #e5e7eb;
+      }
+      .btn-modal-confirm {
+        flex: 1.4;
+        padding: 13px 16px;
+        border-radius: 8px;
+        border: 1.5px solid var(--cor-destaque);
+        background: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-modal-confirm:hover {
+        background: var(--cor-destaque);
+        color: #ffffff;
+      }
+      .btn-modal-confirm:disabled {
+        background: #8c939d;
+        border-color: #8c939d;
+        color: #fff;
+        cursor: not-allowed;
+      }
+
       /* PAINEL DE ENVIO FINAL E BARRA DE PROGRESSO */
       .submit-panel {
         margin-top: 38px;
@@ -645,6 +733,22 @@
       </div>
     </div>
 
+    <!-- MODAL: QUAL ADVOGADO TE ATENDEU? -->
+    <div id="modalAdvogadoProcuracao" class="modal-overlay-adv">
+      <div class="modal-box-adv">
+        <h3>Qual advogado te atendeu?</h3>
+        <p>Selecione o advogado responsável pelo seu atendimento para preencher corretamente a sua procuração.</p>
+        <select id="selectAdvogadoProcuracao">
+          <option value="">Carregando advogados...</option>
+        </select>
+        <div id="erroModalAdvogado" class="modal-adv-erro"></div>
+        <div class="modal-adv-actions">
+          <button type="button" class="btn-modal-cancel" onclick="fecharModalAdvogadoProcuracao()">Cancelar</button>
+          <button type="button" id="btnConfirmarProcuracao" class="btn-modal-confirm" onclick="confirmarGerarProcuracao()">Gerar Procuração</button>
+        </div>
+      </div>
+    </div>
+
     <!-- LOADER INICIAL -->
     <div id="telaCarregando">
       <div class="spinner"></div>
@@ -662,6 +766,8 @@
       var registroCartoes = {};
       var documentosJaEnviadosMap = {};
       var documentosNaoAplicaveisSet = {};
+      var advogadosProcuracaoCache = [];
+      var procuracaoBtnIdPendente = "";
       var envioEmAndamento = false;
 
       var PRIORITARIOS_IDS = ['proc-assinada', 'contrato-assinado'];
@@ -942,6 +1048,9 @@
               documentosJaEnviadosMap = (res.documentosEnviados && typeof res.documentosEnviados === 'object')
                 ? res.documentosEnviados
                 : {};
+              advogadosProcuracaoCache = Array.isArray(res.advogadosProcuracao)
+                ? res.advogadosProcuracao
+                : [];
 
               documentosNaoAplicaveisSet = {};
               var listaNaoApl = Array.isArray(res.documentosNaoAplicaveis) ? res.documentosNaoAplicaveis : [];
@@ -1734,38 +1843,138 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function gerarDeclaracao(codigoDoc, btnId) {
-        var btn = document.getElementById(btnId);
-        var textoOriginal = btn.innerText;
-        btn.disabled = true;
-        btn.innerText = "⏳ GERANDO PDF...";
+      function popularSelectAdvogadosProcuracao_(lista) {
+        var sel = document.getElementById('selectAdvogadoProcuracao');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">Selecione o advogado...</option>';
+        for (var i = 0; i < lista.length; i++) {
+          var adv = lista[i];
+          var opt = document.createElement('option');
+          opt.value = adv.id || adv.nome;
+          opt.textContent = adv.nome;
+          sel.appendChild(opt);
+        }
+      }
+
+      function abrirModalAdvogadoProcuracao_(btnId) {
+        procuracaoBtnIdPendente = btnId || '';
+        var overlay = document.getElementById('modalAdvogadoProcuracao');
+        var erroEl = document.getElementById('erroModalAdvogado');
+        var btnConfirmar = document.getElementById('btnConfirmarProcuracao');
+        if (erroEl) { erroEl.style.display = 'none'; erroEl.innerText = ''; }
+        if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerText = 'Gerar Procuração'; }
+
+        if (advogadosProcuracaoCache && advogadosProcuracaoCache.length > 0) {
+          popularSelectAdvogadosProcuracao_(advogadosProcuracaoCache);
+        } else {
+          var sel = document.getElementById('selectAdvogadoProcuracao');
+          if (sel) sel.innerHTML = '<option value="">Carregando advogados...</option>';
+          chamarApiPost({ acao: 'listarAdvogadosProcuracao' })
+            .then(function(res) {
+              if (res && res.sucesso && Array.isArray(res.advogados) && res.advogados.length > 0) {
+                advogadosProcuracaoCache = res.advogados;
+                popularSelectAdvogadosProcuracao_(advogadosProcuracaoCache);
+              } else if (erroEl) {
+                erroEl.innerText = 'Não foi possível carregar a lista de advogados.';
+                erroEl.style.display = 'block';
+              }
+            })
+            .catch(function() {
+              if (erroEl) {
+                erroEl.innerText = 'Falha ao buscar advogados no servidor.';
+                erroEl.style.display = 'block';
+              }
+            });
+        }
+
+        if (overlay) overlay.style.display = 'flex';
+      }
+
+      function fecharModalAdvogadoProcuracao() {
+        var overlay = document.getElementById('modalAdvogadoProcuracao');
+        if (overlay) overlay.style.display = 'none';
+      }
+
+      function confirmarGerarProcuracao() {
+        var sel = document.getElementById('selectAdvogadoProcuracao');
+        var erroEl = document.getElementById('erroModalAdvogado');
+        var btnConfirmar = document.getElementById('btnConfirmarProcuracao');
+        var advogadoId = sel ? String(sel.value || '').trim() : '';
+
+        if (!advogadoId) {
+          if (erroEl) {
+            erroEl.innerText = 'Por favor, selecione o advogado que te atendeu.';
+            erroEl.style.display = 'block';
+          }
+          return;
+        }
+
+        if (erroEl) { erroEl.style.display = 'none'; erroEl.innerText = ''; }
+        if (btnConfirmar) { btnConfirmar.disabled = true; btnConfirmar.innerText = 'GERANDO PDF...'; }
+
+        executarGeracaoPDFDeclaracao_('Procuracao', procuracaoBtnIdPendente, advogadoId, function() {
+          if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerText = 'Gerar Procuração'; }
+          fecharModalAdvogadoProcuracao();
+        }, function(msgErro) {
+          if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerText = 'Gerar Procuração'; }
+          if (erroEl) {
+            erroEl.innerText = msgErro;
+            erroEl.style.display = 'block';
+          }
+        });
+      }
+
+      function executarGeracaoPDFDeclaracao_(codigoDoc, btnId, advogadoId, onOk, onErr) {
+        var btn = btnId ? document.getElementById(btnId) : null;
+        var textoOriginal = btn ? btn.innerText : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "⏳ GERANDO PDF...";
+        }
 
         chamarApiPost({
           acao: 'gerarPDFDeclaracao',
           codigoDoc: codigoDoc,
           cpf: cpfLogado,
-          perfilAtual: perfilAtual
+          perfilAtual: perfilAtual,
+          advogadoId: advogadoId || ''
         })
           .then(function(res) {
-            btn.disabled = false;
-            btn.innerText = textoOriginal;
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = textoOriginal;
+            }
 
-            if (res.sucesso) {
+            if (res && res.sucesso) {
               var link = document.createElement('a');
               link.href = 'data:application/pdf;base64,' + res.base64;
               link.download = res.nomeArquivo;
               document.body.appendChild(link);
               link.click();
               document.body.removeChild(link);
+              if (typeof onOk === 'function') onOk();
             } else {
-              alert("Erro ao gerar documento: " + res.mensagem);
+              var msg = (res && res.mensagem) ? res.mensagem : 'Erro desconhecido ao gerar documento.';
+              if (typeof onErr === 'function') onErr(msg);
+              else alert("Erro ao gerar documento: " + msg);
             }
           })
           .catch(function() {
-            btn.disabled = false;
-            btn.innerText = textoOriginal;
-            alert("Falha ao comunicar com o servidor.");
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = textoOriginal;
+            }
+            if (typeof onErr === 'function') onErr("Falha ao comunicar com o servidor.");
+            else alert("Falha ao comunicar com o servidor.");
           });
+      }
+
+      function gerarDeclaracao(codigoDoc, btnId) {
+        if (codigoDoc === 'Procuracao') {
+          abrirModalAdvogadoProcuracao_(btnId);
+          return;
+        }
+        executarGeracaoPDFDeclaracao_(codigoDoc, btnId, '');
       }
     </script>
   </body>
