@@ -114,51 +114,57 @@
 
   .doc-upload-assinado-box {
     margin-top: 18px;
-    padding: 16px;
+    padding: 18px;
     border-radius: 10px;
-    background: #FCF9F2;
-    border: 1.5px solid var(--border, #EDE4D6);
-    border-left: 4px solid var(--primary, #C7AD7A);
+    background: #fdf8ef;
+    border: 1.5px solid var(--primary, #C7AD7A);
+    border-left: 5px solid var(--primary-dark, #b39a66);
+    box-shadow: 0 4px 14px rgba(199, 173, 122, 0.16);
   }
 
   .doc-upload-assinado-titulo {
-    font-size: 0.84rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: var(--text-main, #2B2B2B);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
+    letter-spacing: 0.2px;
   }
 
   .doc-upload-assinado-desc {
-    font-size: 0.78rem;
-    color: var(--text-muted, #737373);
-    margin-bottom: 10px;
-    line-height: 1.45;
+    font-size: 0.81rem;
+    color: var(--text-main, #2B2B2B);
+    margin-bottom: 12px;
+    line-height: 1.5;
   }
 
   .doc-upload-assinado-acoes {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
   .doc-btn-escolher-pdf {
     width: auto !important;
     margin: 0 !important;
-    padding: 9px 14px !important;
+    padding: 11px 18px !important;
     border-radius: 8px !important;
-    font-size: 0.78rem !important;
+    font-size: 0.8rem !important;
     font-weight: 700 !important;
+    letter-spacing: 0.5px;
     text-transform: uppercase !important;
     background: var(--text-main, #2B2B2B) !important;
-    color: #fff !important;
-    border: 1px solid var(--primary, #C7AD7A) !important;
+    color: #f3d28f !important;
+    border: 1.5px solid var(--primary, #C7AD7A) !important;
+    box-shadow: 0 3px 10px rgba(43, 43, 43, 0.16) !important;
     cursor: pointer;
+    transition: all 0.2s ease;
   }
 
   .doc-btn-escolher-pdf:hover:not(:disabled) {
     background: var(--primary, #C7AD7A) !important;
     color: var(--text-main, #2B2B2B) !important;
+    transform: translateY(-1px);
   }
 
   .doc-anexo-carregado-card {
@@ -403,9 +409,9 @@
 
     <!-- UPLOAD DO PDF ASSINADO PELO ADVOGADO (EXCLUSIVO PARA CATEGORIA CONTRATO) -->
     <div id="blocoUploadPdfAssinadoContrato" class="doc-upload-assinado-box" style="display: none;">
-      <div class="doc-upload-assinado-titulo">Upload do Contrato Assinado pelo Advogado (PDF)</div>
+      <div class="doc-upload-assinado-titulo">Upload de Contrato Assinado pelo Advogado</div>
       <div class="doc-upload-assinado-desc">
-        Permitido <strong>1 PDF por vez</strong> na pasta de rascunho. Enquanto um PDF assinado estiver anexado, o botão <strong>Revisar / Editar Documento</strong> fica bloqueado e o envio ao cliente utilizará este PDF assinado. Para trocar o arquivo ou voltar a editar o rascunho, remova o PDF anexado.
+        Baixe o contrato, assine e anexe aqui na plataforma. Sem PDF anexado, o envio segue ao cliente sem assinatura das partes; com PDF anexado, o arquivo assinado será enviado no lugar do rascunho.
       </div>
       <input type="file" id="inputPdfAssinadoContrato" accept="application/pdf,.pdf" style="display: none;" onchange="aoSelecionarPdfAssinadoContrato_(this)">
       <div class="doc-upload-assinado-acoes">
@@ -469,7 +475,7 @@
     if (btnRevisar) {
       btnRevisar.disabled = temPdfAnexado;
       btnRevisar.title = temPdfAnexado
-        ? 'Remova o PDF assinado anexado para voltar a revisar/editar o rascunho'
+        ? 'Remova o PDF anexado para voltar a editar o rascunho'
         : '';
     }
 
@@ -483,7 +489,7 @@
 
     if (nomePdfEl) {
       nomePdfEl.textContent = temPdfAnexado
-        ? ('✓ ' + (pdfAssinadoContratoAtual_.nomeArquivo || 'PDF Assinado.pdf') + ' (carregado na pasta de rascunho)')
+        ? ('PDF anexado: ' + (pdfAssinadoContratoAtual_.nomeArquivo || 'Contrato Assinado.pdf'))
         : '';
     }
 
@@ -500,7 +506,7 @@
       const stEl = document.getElementById('statusUploadPdfAssinadoContrato');
       if (stEl) {
         stEl.style.color = 'var(--error, #89371F)';
-        stEl.textContent = 'Apenas 1 PDF por vez é permitido. Remova o PDF atual antes de subir outro.';
+        stEl.textContent = 'Limite de 1 PDF anexado. Remova o atual para anexar outro.';
       }
       return;
     }
@@ -521,7 +527,7 @@
     if (!rascunhoAtivo || !ehContratoRascunho_(rascunhoAtivo)) {
       if (stEl) {
         stEl.style.color = 'var(--error, #89371F)';
-        stEl.textContent = 'Disponível apenas para documentos da categoria Contrato.';
+        stEl.textContent = 'Disponível apenas para a categoria Contrato.';
       }
       return;
     }
@@ -529,7 +535,7 @@
     if (pdfAssinadoContratoAtual_ && pdfAssinadoContratoAtual_.fileId) {
       if (stEl) {
         stEl.style.color = 'var(--error, #89371F)';
-        stEl.textContent = 'Já existe 1 PDF anexado. Remova-o primeiro para subir outro.';
+        stEl.textContent = 'Já existe 1 PDF anexado. Remova-o antes de anexar outro.';
       }
       return;
     }
@@ -538,7 +544,7 @@
     if (!ehPdf) {
       if (stEl) {
         stEl.style.color = 'var(--error, #89371F)';
-        stEl.textContent = 'Selecione um arquivo válido no formato PDF (.pdf).';
+        stEl.textContent = 'Formato inválido. Selecione um arquivo .pdf.';
       }
       return;
     }
@@ -547,7 +553,7 @@
     if (btnSelecionar) btnSelecionar.disabled = true;
     if (stEl) {
       stEl.style.color = 'var(--text-main, #2B2B2B)';
-      stEl.textContent = 'Enviando PDF assinado para a pasta de rascunho...';
+      stEl.textContent = 'Anexando PDF...';
     }
 
     const leitor = new FileReader();
@@ -577,7 +583,7 @@
             if (btnSelecionar) btnSelecionar.disabled = false;
             if (stEl) {
               stEl.style.color = 'var(--error, #89371F)';
-              stEl.textContent = (res && res.erro) ? res.erro : 'Falha ao anexar o PDF assinado.';
+              stEl.textContent = (res && res.erro) ? res.erro : 'Falha ao anexar PDF.';
             }
             return;
           }
@@ -589,7 +595,7 @@
 
           if (stEl) {
             stEl.style.color = 'var(--success, #123D32)';
-            stEl.textContent = 'PDF assinado carregado na pasta de rascunho e pronto para envio ao cliente.';
+            stEl.textContent = 'PDF anexado.';
           }
           atualizarEstadoUploadPdfAssinadoContrato_();
         })
@@ -597,7 +603,7 @@
           if (btnSelecionar) btnSelecionar.disabled = false;
           if (stEl) {
             stEl.style.color = 'var(--error, #89371F)';
-            stEl.textContent = 'Erro ao enviar PDF: ' + ((err && err.message) || 'Falha de comunicação');
+            stEl.textContent = 'Erro ao anexar PDF: ' + ((err && err.message) || 'Falha de comunicação');
           }
         });
     };
@@ -605,7 +611,7 @@
       if (btnSelecionar) btnSelecionar.disabled = false;
       if (stEl) {
         stEl.style.color = 'var(--error, #89371F)';
-        stEl.textContent = 'Não foi possível ler o arquivo PDF selecionado.';
+        stEl.textContent = 'Falha ao ler o arquivo PDF.';
       }
     };
     leitor.readAsDataURL(arquivo);
@@ -626,7 +632,7 @@
     if (btnRemover) btnRemover.disabled = true;
     if (stEl) {
       stEl.style.color = 'var(--text-main, #2B2B2B)';
-      stEl.textContent = 'Removendo PDF assinado...';
+      stEl.textContent = 'Removendo PDF...';
     }
 
     metatronChamarBackend("removerPdfAssinadoContratoRascunho", {
@@ -639,7 +645,7 @@
         pdfAssinadoContratoAtual_ = null;
         if (stEl) {
           stEl.style.color = 'var(--text-muted, #737373)';
-          stEl.textContent = 'PDF removido. Botão Revisar / Editar liberado novamente.';
+          stEl.textContent = 'PDF removido.';
         }
         atualizarEstadoUploadPdfAssinadoContrato_();
       })
@@ -647,7 +653,7 @@
         pdfAssinadoContratoAtual_ = null;
         if (stEl) {
           stEl.style.color = 'var(--text-muted, #737373)';
-          stEl.textContent = 'PDF removido. Botão Revisar / Editar liberado novamente.';
+          stEl.textContent = 'PDF removido.';
         }
         atualizarEstadoUploadPdfAssinadoContrato_();
       });
@@ -1344,14 +1350,14 @@
 
     const temPdfAssinado = Boolean(ehContratoRascunho_(rascunhoAtivo) && pdfAssinadoContratoAtual_ && pdfAssinadoContratoAtual_.fileId);
     const descricaoEnvio = temPdfAssinado
-      ? `Deseja enviar o <strong>PDF assinado pelo advogado</strong> para o e-mail de <strong>${escaparTexto(rascunhoAtivo.nomeCliente)}</strong> e remover os arquivos temporários da pasta de rascunho?`
+      ? `Deseja enviar o <strong>PDF anexado</strong> para o e-mail de <strong>${escaparTexto(rascunhoAtivo.nomeCliente)}</strong> e remover os arquivos temporários da pasta de rascunho?`
       : `Deseja converter o documento revisado em PDF, enviá-lo para o e-mail de <strong>${escaparTexto(rascunhoAtivo.nomeCliente)}</strong> e excluir o rascunho temporário do Drive?`;
 
     abrirModalConfirmacao({
       titulo: 'Confirmar Envio por E-mail',
       mensagem: descricaoEnvio,
       resumoHtml: `
-        <strong>Documento:</strong> ${escaparTexto(rascunhoAtivo.nomeArquivo)}.pdf${temPdfAssinado ? ' <em>(PDF Assinado)</em>' : ''}<br>
+        <strong>Documento:</strong> ${escaparTexto(rascunhoAtivo.nomeArquivo)}.pdf${temPdfAssinado ? ' <em>(PDF Anexado)</em>' : ''}<br>
         <strong>Destinatário:</strong> ${escaparTexto(rascunhoAtivo.emailCliente)}<br>
         <strong>Direcionamento no E-mail:</strong> ${portalPrevisto}
       `,
