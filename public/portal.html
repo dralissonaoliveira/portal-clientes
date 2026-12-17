@@ -378,12 +378,25 @@
         border: 1.5px solid var(--cor-destaque);
         border-radius: 10px;
         padding: 22px 20px;
+        text-align: center;
+      }
+      .outros-docs-box .outros-docs-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
       }
       .outros-docs-box .outros-docs-desc {
-        margin: 0 0 16px;
+        margin: 0 auto 18px;
+        max-width: 620px;
         font-size: 14px;
         color: #49505b;
         line-height: 1.55;
+        text-align: center;
+      }
+      #grid-outros-documentos {
+        max-width: 420px;
+        margin: 0 auto;
       }
 
       /* PAINEL DE ENVIO FINAL E BARRA DE PROGRESSO */
@@ -576,13 +589,13 @@
 
           <!-- SEÇÃO FINAL: OUTROS DOCUMENTOS -->
           <div class="outros-docs-box" id="secaoOutrosDocumentos">
-            <div class="priority-header">
+            <div class="outros-docs-header">
               <h3 class="priority-title">
                 <span style="color: var(--cor-destaque);">📎</span> Outros Documentos
               </h3>
             </div>
             <p class="outros-docs-desc">
-              Use este espaço para enviar todos os outros documentos que você quiser e que não tenham um campo específico acima.
+              Utilize este espaço para enviar documentos complementares ou adicionais que não se enquadrem nas categorias específicas anteriores.
             </p>
             <div id="grid-outros-documentos"></div>
           </div>
