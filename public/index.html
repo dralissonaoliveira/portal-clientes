@@ -518,12 +518,11 @@
                 <select id="tipoDocumentoIdentidade" onchange="atualizarPlaceholderDocTitular()">
                   <option value="RG">RG</option>
                   <option value="CIN">CIN</option>
-                  <option value="CNH">CNH</option>
                 </select>
               </div>
               <div class="col">
                 <label id="labelDocTitular">RG (apenas números e dígito) <span class="req">*</span></label>
-                <input type="text" id="rg" required maxlength="15" placeholder="Ex: 377983512">
+                <input type="text" id="rg" required maxlength="14" placeholder="Ex: 377983512">
               </div>
             </div>
 
@@ -901,19 +900,17 @@
         var inp = document.getElementById('rg');
         if (!sel || !lbl || !inp) return;
 
-        var tipo = sel.value;
+        var tipo = sel.value === 'CIN' ? 'CIN' : 'RG';
         if (tipo === 'CIN') {
           lbl.innerHTML = 'CIN (Carteira de Identidade Nacional) <span class="req">*</span>';
           inp.placeholder = '000.000.000-00';
           inp.maxLength = 14;
-        } else if (tipo === 'CNH') {
-          lbl.innerHTML = 'CNH (número de registro) <span class="req">*</span>';
-          inp.placeholder = 'Ex: 01234567890';
-          inp.maxLength = 15;
+          aplicarMascaraCpfGenerica01_(inp);
         } else {
           lbl.innerHTML = 'RG (apenas números e dígito) <span class="req">*</span>';
           inp.placeholder = 'Ex: 377983512';
           inp.maxLength = 12;
+          inp.value = String(inp.value || '').replace(/[^0-9xX]/g, '').toUpperCase();
         }
       }
 
@@ -1064,7 +1061,6 @@
                 '<option value="">Selecione...</option>' +
                 '<option value="Masculino"' + (sexoVal === 'Masculino' ? ' selected' : '') + '>Masculino</option>' +
                 '<option value="Feminino"' + (sexoVal === 'Feminino' ? ' selected' : '') + '>Feminino</option>' +
-                '<option value="Outro"' + (sexoVal === 'Outro' ? ' selected' : '') + '>Outro</option>' +
               '</select>' +
             '</div>' +
           '</div>';
@@ -1539,7 +1535,7 @@
               }
               document.getElementById('identidadeGenero').value = d.identidadeGenero || '';
               document.getElementById('dataNascimento').value = d.dataNascimento || '';
-              document.getElementById('tipoDocumentoIdentidade').value = d.tipoDocumentoIdentidade || 'RG';
+              document.getElementById('tipoDocumentoIdentidade').value = d.tipoDocumentoIdentidade === 'CIN' ? 'CIN' : 'RG';
               atualizarPlaceholderDocTitular();
               document.getElementById('rg').value = d.numeroIdentidade || d.rg || '';
 
@@ -1724,8 +1720,6 @@
         var tipo = document.getElementById('tipoDocumentoIdentidade').value;
         if (tipo === 'CIN') {
           aplicarMascaraCpfGenerica01_(e.target);
-        } else if (tipo === 'CNH') {
-          e.target.value = e.target.value.replace(/\D/g, '');
         } else {
           e.target.value = e.target.value.replace(/[^0-9xX]/g, '').toUpperCase();
         }
@@ -1804,7 +1798,7 @@
         var filhosNaoSeAplicaVal = Boolean(document.getElementById('filhosNaoSeAplica').checked);
         var filhosVal = (possuiFilhosVal === 'Sim' && !filhosNaoSeAplicaVal) ? coletarFilhosPortal01_() : [];
 
-        var tipoDocTit = document.getElementById('tipoDocumentoIdentidade').value || 'RG';
+        var tipoDocTit = document.getElementById('tipoDocumentoIdentidade').value === 'CIN' ? 'CIN' : 'RG';
         var docTitDigitado = document.getElementById('rg').value.replace(/[^0-9X]/gi, '');
         if (docTitDigitado.length < 7) {
           erroBox.innerText = 'Por favor, informe um número de ' + tipoDocTit + ' válido (mínimo de 7 caracteres).';
