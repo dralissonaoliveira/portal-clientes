@@ -156,11 +156,25 @@
 
       /* PORTAL */
       #telaPortal { display: none; }
-      .welcome-banner { text-align: center; margin-bottom: 35px; padding: 0 10px; }
+      .welcome-banner { text-align: center; margin-bottom: 30px; padding: 0 10px; }
       .welcome-banner h2 { font-family: 'Cinzel', serif; font-size: 24px; color: var(--cor-texto-principal); margin: 0 0 12px; }
       .welcome-banner h2::after { content: ''; display: block; width: 50px; height: 3px; background-color: var(--cor-destaque); margin: 14px auto 0; border-radius: 2px; }
       .welcome-banner p { margin: 0 auto; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify; }
       .welcome-banner p + p { margin-top: 12px; }
+
+      .docs-intro-note {
+        max-width: 650px;
+        margin: 0 auto 26px;
+        padding: 14px 18px;
+        background: #fcfaf5;
+        border: 1px solid #e0c899;
+        border-left: 4px solid var(--cor-destaque);
+        border-radius: 8px;
+        color: #49505b;
+        font-size: 14.5px;
+        line-height: 1.6;
+        text-align: justify;
+      }
 
       /* ABAS PÓS-LOGIN: ENVIAR DOCUMENTOS / CONSULTAR PROCESSOS */
       .portal-nav-tabs {
@@ -667,13 +681,12 @@
 
           <div class="welcome-banner">
             <h2><span id="saudacaoTempo">Olá</span>, Sr.(a) <span id="nomeCliente"></span>!</h2>
-            <p>Seja bem-vindo(a) à sua área segura de gestão de documentos. Este ambiente é exclusivo para que você baixe suas declarações, envie sua documentação e acompanhe seus processos com total praticidade, sigilo profissional e proteção de dados (LGPD) diretamente para nossa equipe jurídica.</p>
-            <p>Escolha abaixo se deseja <strong>Enviar Documentos</strong> ou <strong>Consultar Processos</strong>. Na aba de documentos, quanto mais arquivos você puder enviar, melhor para o andamento do seu caso; se algum item não couber ao seu processo, basta marcar <strong>"Não se aplica ao meu processo"</strong>.</p>
+            <p>Seja bem-vindo(a) à sua área segura. Escolha abaixo se deseja <strong>Enviar Documentos</strong> (para baixar suas declarações e encaminhar sua documentação ao escritório) ou <strong>Consultar Processos</strong> (para acompanhar seus processos e movimentações) com total sigilo e proteção de dados (LGPD).</p>
           </div>
 
           <!-- BARRA DE ABAS PÓS-LOGIN -->
           <div class="portal-nav-tabs">
-            <button type="button" id="tabBtnDocs" class="portal-tab-btn active" onclick="alternarAbaPortal02('documentos')">
+            <button type="button" id="tabBtnDocs" class="portal-tab-btn" onclick="alternarAbaPortal02('documentos')">
               Enviar Documentos
             </button>
             <button type="button" id="tabBtnProcessos" class="portal-tab-btn" onclick="alternarAbaPortal02('processos')">
@@ -682,7 +695,11 @@
           </div>
 
           <!-- ABA 1: ENVIAR DOCUMENTOS -->
-          <div id="abaEnviarDocumentos">
+          <div id="abaEnviarDocumentos" style="display: none;">
+
+            <div class="docs-intro-note">
+              Na aba de documentos, quanto mais arquivos você puder enviar, melhor para o andamento do seu caso, evitando pausas desnecessárias; porém, se você identificar que algum detalhe ou documento não tem relação com o seu tipo de processo, basta marcar a opção <strong>"Não se aplica ao meu processo"</strong>.
+            </div>
 
             <!-- SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO ASSINADA E CONTRATO ASSINADO -->
             <div class="priority-box" id="secaoPrioritaria">
@@ -897,15 +914,16 @@
       }
 
       function alternarAbaPortal02(aba) {
+        var isDocs = (aba === 'documentos');
         var isProc = (aba === 'processos');
         var elDocs = document.getElementById('abaEnviarDocumentos');
         var elProc = document.getElementById('abaConsultarProcessos');
         var btnDocs = document.getElementById('tabBtnDocs');
         var btnProc = document.getElementById('tabBtnProcessos');
 
-        if (elDocs) elDocs.style.display = isProc ? 'none' : 'block';
+        if (elDocs) elDocs.style.display = isDocs ? 'block' : 'none';
         if (elProc) elProc.style.display = isProc ? 'block' : 'none';
-        if (btnDocs) btnDocs.classList.toggle('active', !isProc);
+        if (btnDocs) btnDocs.classList.toggle('active', isDocs);
         if (btnProc) btnProc.classList.toggle('active', isProc);
 
         if (isProc) {
@@ -1179,7 +1197,7 @@
 
               document.getElementById('telaLogin').style.display = 'none';
               document.getElementById('telaPortal').style.display = 'block';
-              alternarAbaPortal02('documentos');
+              alternarAbaPortal02('nenhuma');
             } else {
               btn.disabled = false;
               btn.innerText = "ACESSAR PORTAL";
