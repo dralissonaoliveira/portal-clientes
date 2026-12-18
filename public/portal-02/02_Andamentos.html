@@ -184,6 +184,17 @@
     line-height: 1.5;
     white-space: pre-line;
   }
+  .and-more-wrap {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .and-more-info {
+    font-size: 12.5px;
+    color: #6b7280;
+  }
   .and-msg-box {
     padding: 16px;
     border-radius: 8px;
@@ -234,15 +245,51 @@
 
     <div class="and-info-label">Linha Cronológica de Movimentações</div>
     <div id="andDetTimeline" class="and-timeline"></div>
+    <div id="andMaisMovBox" class="and-more-wrap" style="display:none;">
+      <div id="andMaisMovInfo" class="and-more-info"></div>
+      <button type="button" id="andBtnMaisMov" class="and-btn-sec" onclick="andVerOutrasMovimentacoes_()">Ver outras movimentações</button>
+    </div>
   </div>
 </div>
 
 <script>
   (function() {
+    var PASSO_MOV_ = 3;
     var processosCache_ = [];
+    var movsDetalheCache_ = [];
+    var limiteMovVisiveis_ = PASSO_MOV_;
+    var indiceDetalheAtivo_ = -1;
 
     function esc_(v) {
       return typeof escaparHtml02_ === 'function' ? escaparHtml02_(v) : String(v || '');
+    }
+
+    function timestampMov_(m) {
+      if (!m) return 0;
+      if (m.dataHoraIso) {
+        var tIso = new Date(m.dataHoraIso).getTime();
+        if (!isNaN(tIso)) return tIso;
+      }
+      var br = String(m.dataHoraBr || '').trim();
+      var match = br.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+      if (match) {
+        var d = new Date(
+          parseInt(match[3], 10),
+          parseInt(match[2], 10) - 1,
+          parseInt(match[1], 10),
+          parseInt(match[4] || '0', 10),
+          parseInt(match[5] || '0', 10),
+          0
+        );
+        if (!isNaN(d.getTime())) return d.getTime();
+      }
+      return 0;
+    }
+
+    function ordenarMovDesc_(lista) {
+      return (Array.isArray(lista) ? lista.slice() : []).sort(function(a, b) {
+        return timestampMov_(b) - timestampMov_(a);
+      });
     }
 
     function mostrarEstado_(html, classeExtra) {
@@ -279,9 +326,14 @@
           ? p.tribunal + (p.orgao && p.orgao !== 'Não informado' ? ' • ' + p.orgao : '')
           : 'Área: ' + (p.area || 'Processo');
 
-        var ultimaMov = p.ultimaMovimentacao && !/metatron/i.test(p.ultimaMovimentacao)
-          ? p.ultimaMovimentacao
-          : 'Sem movimentações registradas';
+        var movsOrdenadas = ordenarMovDesc_(p.linhaCronologica);
+        var topoMov = movsOrdenadas[0] || null;
+        var ultimaMov = topoMov
+          ? topoMov.titulo
+          : ((p.ultimaMovimentacao && !/metatron/i.test(p.ultimaMovimentacao))
+              ? p.ultimaMovimentacao
+              : 'Sem movimentações registradas');
+        var ultimaData = topoMov ? topoMov.dataHoraBr : p.ultimaDataBr;
 
         return '' +
           '<div class="and-card" onclick="andAbrirDetalhe_(' + idx + ')">' +
@@ -292,7 +344,7 @@
             '<div class="and-meta">' + esc_(origemInfo) + '</div>' +
             '<div class="and-last-mov">' +
               '<strong>Última movimentação:</strong> ' + esc_(ultimaMov) +
-              (p.ultimaDataBr && p.ultimaDataBr !== '—' ? ' <span style="color:#6b7280;">(' + esc_(p.ultimaDataBr) + ')</span>' : '') +
+              (ultimaData && ultimaData !== '—' ? ' <span style="color:#6b7280;">(' + esc_(ultimaData) + ')</span>' : '') +
             '</div>' +
           '</div>';
       }).join('');
@@ -300,7 +352,53 @@
       lista.style.display = 'grid';
     }
 
-    function preencherDetalhe_(p) {
+    function renderizarTimelinePaginada_() {
+      var tlEl = document.getElementById('andDetTimeline');
+      var maisBox = document.getElementById('andMaisMovBox');
+      var maisInfo = document.getElementById('andMaisMovInfo');
+      var btnMais = document.getElementById('andBtnMaisMov');
+      if (!tlEl) return;
+
+      var total = movsDetalheCache_.length;
+      if (!total) {
+        tlEl.innerHTML = '<div class="and-tl-item"><div class="and-tl-title">Nenhuma movimentação processual registrada até o momento.</div></div>';
+        if (maisBox) maisBox.style.display = 'none';
+        return;
+      }
+
+      var visiveis = movsDetalheCache_.slice(0, limiteMovVisiveis_);
+      tlEl.innerHTML = visiveis.map(function(m) {
+        var origemLimpa = (m.origem && !/metatron/i.test(m.origem)) ? m.origem : '';
+        var metaMov = origemLimpa
+          ? (esc_(m.dataHoraBr || '—') + ' • ' + esc_(origemLimpa))
+          : esc_(m.dataHoraBr || '—');
+        return '' +
+          '<div class="and-tl-item">' +
+            '<div class="and-tl-date">' + metaMov + '</div>' +
+            '<div class="and-tl-title">' + esc_(m.titulo || 'Movimentação') + '</div>' +
+            (m.detalhe ? '<div class="and-tl-desc">' + esc_(m.detalhe) + '</div>' : '') +
+          '</div>';
+      }).join('');
+
+      var restantes = total - visiveis.length;
+      if (maisBox && maisInfo && btnMais) {
+        if (restantes > 0) {
+          var proximoLote = Math.min(PASSO_MOV_, restantes);
+          maisInfo.textContent = 'Exibindo ' + visiveis.length + ' de ' + total + ' movimentações (da mais recente para a mais antiga).';
+          btnMais.textContent = 'Ver outras movimentações (+' + proximoLote + ')';
+          maisBox.style.display = 'flex';
+        } else {
+          maisBox.style.display = 'none';
+        }
+      }
+    }
+
+    window.andVerOutrasMovimentacoes_ = function() {
+      limiteMovVisiveis_ += PASSO_MOV_;
+      renderizarTimelinePaginada_();
+    };
+
+    function preencherDetalhe_(p, preservarLimite) {
       var lista = document.getElementById('andListaProcessos');
       var det = document.getElementById('andDetalheProcesso');
       var btnVoltar = document.getElementById('andBtnVoltarLista');
@@ -320,22 +418,11 @@
           }).join('')
         : '<li class="and-parte-row">Nenhuma parte adicional registrada.</li>';
 
-      var movs = Array.isArray(p.linhaCronologica) ? p.linhaCronologica : [];
-      var tlEl = document.getElementById('andDetTimeline');
-      tlEl.innerHTML = movs.length
-        ? movs.map(function(m) {
-            var origemLimpa = (m.origem && !/metatron/i.test(m.origem)) ? m.origem : '';
-            var metaMov = origemLimpa
-              ? (esc_(m.dataHoraBr || '—') + ' • ' + esc_(origemLimpa))
-              : esc_(m.dataHoraBr || '—');
-            return '' +
-              '<div class="and-tl-item">' +
-                '<div class="and-tl-date">' + metaMov + '</div>' +
-                '<div class="and-tl-title">' + esc_(m.titulo || 'Movimentação') + '</div>' +
-                (m.detalhe ? '<div class="and-tl-desc">' + esc_(m.detalhe) + '</div>' : '') +
-              '</div>';
-          }).join('')
-        : '<div class="and-tl-item"><div class="and-tl-title">Nenhuma movimentação processual registrada até o momento.</div></div>';
+      movsDetalheCache_ = ordenarMovDesc_(p.linhaCronologica);
+      if (!preservarLimite) {
+        limiteMovVisiveis_ = PASSO_MOV_;
+      }
+      renderizarTimelinePaginada_();
 
       if (det) det.style.display = 'block';
     }
@@ -344,7 +431,8 @@
       var p = processosCache_[idx];
       if (!p) return;
 
-      preencherDetalhe_(p);
+      indiceDetalheAtivo_ = idx;
+      preencherDetalhe_(p, false);
 
       var cpf = (typeof cpfLogado !== 'undefined') ? String(cpfLogado || '').replace(/\D/g, '') : '';
       var perfil = (typeof perfilAtual !== 'undefined') ? perfilAtual : '';
@@ -353,15 +441,15 @@
       chamarApiPost({
         acao: 'obterAndamentosProcesso',
         cpf: cpf,
-        numeroProcesso: p.numeroProcesso || '',
+        numeroProcesso: p.semNumeroCnj ? '' : p.numeroProcesso,
         idProcesso: p.idProcesso,
         perfilAtual: perfil
       })
         .then(function(res) {
           if (res && res.sucesso && res.processo) {
             processosCache_[idx] = res.processo;
-            if (document.getElementById('andDetalheProcesso').style.display === 'block') {
-              preencherDetalhe_(res.processo);
+            if (indiceDetalheAtivo_ === idx && document.getElementById('andDetalheProcesso').style.display === 'block') {
+              preencherDetalhe_(res.processo, true);
             }
           }
         })
@@ -369,6 +457,7 @@
     };
 
     window.andVoltarParaLista_ = function() {
+      indiceDetalheAtivo_ = -1;
       renderizarLista_(processosCache_);
     };
 
@@ -385,6 +474,7 @@
         return;
       }
 
+      indiceDetalheAtivo_ = -1;
       var box = document.getElementById('andEstadoBox');
       var lista = document.getElementById('andListaProcessos');
       var det = document.getElementById('andDetalheProcesso');
