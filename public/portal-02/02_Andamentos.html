@@ -227,9 +227,6 @@
     <div class="and-grid-info">
       <div class="and-info-item"><span class="and-info-label">Tribunal</span><span id="andDetTribunal">—</span></div>
       <div class="and-info-item"><span class="and-info-label">Órgão / Vara</span><span id="andDetOrgao">—</span></div>
-      <div class="and-info-item"><span class="and-info-label">Cadastro</span><span id="andDetCadastro">—</span></div>
-      <div class="and-info-item"><span class="and-info-label">Status de Documentos</span><span id="andDetDocs">—</span></div>
-      <div class="and-info-item" style="grid-column: 1 / -1;"><span class="and-info-label">Breve Relato</span><span id="andDetRelato">—</span></div>
     </div>
 
     <div class="and-info-label" style="margin-bottom:6px;">Partes Envolvidas</div>
@@ -273,26 +270,29 @@
       if (!lista) return;
 
       if (!processos || processos.length === 0) {
-        mostrarEstado_('Nenhum processo encontrado para o seu CPF no momento.', 'and-msg-empty');
+        mostrarEstado_('Nenhum processo protocolado encontrado para o seu CPF no momento.', 'and-msg-empty');
         return;
       }
 
       lista.innerHTML = processos.map(function(p, idx) {
-        var cnjTxt = p.semNumeroCnj ? 'Processo em triagem / sem CNJ' : p.numeroProcesso;
         var origemInfo = (p.tribunal && p.tribunal !== 'Não informado')
           ? p.tribunal + (p.orgao && p.orgao !== 'Não informado' ? ' • ' + p.orgao : '')
-          : 'Área: ' + (p.area || 'Em Triagem');
+          : 'Área: ' + (p.area || 'Processo');
+
+        var ultimaMov = p.ultimaMovimentacao && !/metatron/i.test(p.ultimaMovimentacao)
+          ? p.ultimaMovimentacao
+          : 'Sem movimentações registradas';
 
         return '' +
           '<div class="and-card" onclick="andAbrirDetalhe_(' + idx + ')">' +
             '<div class="and-card-top">' +
-              '<div class="and-cnj">' + esc_(cnjTxt) + '</div>' +
+              '<div class="and-cnj">' + esc_(p.numeroProcesso || '—') + '</div>' +
               '<span class="and-pill">' + esc_(p.area || 'Processo') + '</span>' +
             '</div>' +
             '<div class="and-meta">' + esc_(origemInfo) + '</div>' +
             '<div class="and-last-mov">' +
-              '<strong>Última movimentação:</strong> ' + esc_(p.ultimaMovimentacao || '—') +
-              ' <span style="color:#6b7280;">(' + esc_(p.ultimaDataBr || '—') + ')</span>' +
+              '<strong>Última movimentação:</strong> ' + esc_(ultimaMov) +
+              (p.ultimaDataBr && p.ultimaDataBr !== '—' ? ' <span style="color:#6b7280;">(' + esc_(p.ultimaDataBr) + ')</span>' : '') +
             '</div>' +
           '</div>';
       }).join('');
@@ -307,20 +307,16 @@
       if (lista) lista.style.display = 'none';
       if (btnVoltar) btnVoltar.style.display = 'inline-block';
 
-      document.getElementById('andDetCnj').textContent = p.semNumeroCnj ? 'Processo em triagem / sem CNJ' : p.numeroProcesso;
+      document.getElementById('andDetCnj').textContent = p.numeroProcesso || '—';
       document.getElementById('andDetArea').textContent = p.area || 'Processo';
       document.getElementById('andDetTribunal').textContent = p.tribunal || 'Não informado';
       document.getElementById('andDetOrgao').textContent = p.orgao || 'Não informado';
-      document.getElementById('andDetCadastro').textContent = p.statusCadastro || '—';
-      document.getElementById('andDetDocs').textContent = p.statusDocumentos || 'Pendente';
-      document.getElementById('andDetRelato').textContent = p.statusRelato || 'Pendente';
 
       var partes = Array.isArray(p.partes) ? p.partes : [];
       var partesEl = document.getElementById('andDetPartes');
       partesEl.innerHTML = partes.length
         ? partes.map(function(pt) {
-            var docFmt = pt.documento ? ' — Doc: ' + esc_(pt.documento) : '';
-            return '<li class="and-parte-row"><strong>' + esc_(pt.papel || 'Parte') + ':</strong> ' + esc_(pt.nome || '—') + docFmt + '</li>';
+            return '<li class="and-parte-row"><strong>' + esc_(pt.papel || 'Parte') + ':</strong> ' + esc_(pt.nome || '—') + '</li>';
           }).join('')
         : '<li class="and-parte-row">Nenhuma parte adicional registrada.</li>';
 
@@ -328,14 +324,18 @@
       var tlEl = document.getElementById('andDetTimeline');
       tlEl.innerHTML = movs.length
         ? movs.map(function(m) {
+            var origemLimpa = (m.origem && !/metatron/i.test(m.origem)) ? m.origem : '';
+            var metaMov = origemLimpa
+              ? (esc_(m.dataHoraBr || '—') + ' • ' + esc_(origemLimpa))
+              : esc_(m.dataHoraBr || '—');
             return '' +
               '<div class="and-tl-item">' +
-                '<div class="and-tl-date">' + esc_(m.dataHoraBr || '—') + ' • ' + esc_(m.origem || 'METATRON') + '</div>' +
+                '<div class="and-tl-date">' + metaMov + '</div>' +
                 '<div class="and-tl-title">' + esc_(m.titulo || 'Movimentação') + '</div>' +
                 (m.detalhe ? '<div class="and-tl-desc">' + esc_(m.detalhe) + '</div>' : '') +
               '</div>';
           }).join('')
-        : '<div class="and-tl-item"><div class="and-tl-title">Nenhuma movimentação registrada até o momento.</div></div>';
+        : '<div class="and-tl-item"><div class="and-tl-title">Nenhuma movimentação processual registrada até o momento.</div></div>';
 
       if (det) det.style.display = 'block';
     }
@@ -353,7 +353,7 @@
       chamarApiPost({
         acao: 'obterAndamentosProcesso',
         cpf: cpf,
-        numeroProcesso: p.semNumeroCnj ? '' : p.numeroProcesso,
+        numeroProcesso: p.numeroProcesso || '',
         idProcesso: p.idProcesso,
         perfilAtual: perfil
       })
