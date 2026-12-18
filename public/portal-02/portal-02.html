@@ -162,6 +162,40 @@
       .welcome-banner p { margin: 0 auto; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify; }
       .welcome-banner p + p { margin-top: 12px; }
 
+      /* ABAS PÓS-LOGIN: ENVIAR DOCUMENTOS / CONSULTAR PROCESSOS */
+      .portal-nav-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 0 auto 30px;
+        max-width: 620px;
+      }
+      .portal-tab-btn {
+        padding: 15px 18px;
+        border-radius: 8px;
+        border: 1.5px solid var(--cor-destaque);
+        background-color: #ffffff;
+        color: var(--cor-texto-principal);
+        font-family: 'Cinzel', serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        text-transform: uppercase;
+      }
+      .portal-tab-btn:hover {
+        background-color: #fcf9f2;
+      }
+      .portal-tab-btn.active {
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        box-shadow: 0 6px 16px rgba(18, 20, 24, 0.16);
+      }
+      @media (max-width: 600px) {
+        .portal-nav-tabs { grid-template-columns: 1fr; }
+      }
+
       .section-divider { font-family: 'Cinzel', serif; font-size: 20px; color: var(--cor-texto-principal); font-weight: 700; border-bottom: 2px solid var(--cor-destaque); padding-bottom: 10px; margin: 40px 0 20px; display: flex; align-items: center; gap: 10px; }
 
       .gov-link {
@@ -633,80 +667,98 @@
 
           <div class="welcome-banner">
             <h2><span id="saudacaoTempo">Olá</span>, Sr.(a) <span id="nomeCliente"></span>!</h2>
-            <p>Seja bem-vindo(a) à sua área segura de gestão de documentos. Este ambiente é exclusivo para que você baixe suas declarações e envie sua documentação com total praticidade, sigilo profissional e proteção de dados (LGPD) diretamente para nossa equipe jurídica.</p>
-            <p>Quanto mais documentos você puder enviar, melhor para o andamento do seu processo, evitando pausas desnecessárias; porém, se você identificar que algum detalhe ou documento não tem relação com o seu tipo de processo, basta marcar a opção <strong>"Não se aplica ao meu processo"</strong>.</p>
+            <p>Seja bem-vindo(a) à sua área segura de gestão de documentos. Este ambiente é exclusivo para que você baixe suas declarações, envie sua documentação e acompanhe seus processos com total praticidade, sigilo profissional e proteção de dados (LGPD) diretamente para nossa equipe jurídica.</p>
+            <p>Escolha abaixo se deseja <strong>Enviar Documentos</strong> ou <strong>Consultar Processos</strong>. Na aba de documentos, quanto mais arquivos você puder enviar, melhor para o andamento do seu caso; se algum item não couber ao seu processo, basta marcar <strong>"Não se aplica ao meu processo"</strong>.</p>
           </div>
 
-          <!-- SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO ASSINADA E CONTRATO ASSINADO -->
-          <div class="priority-box" id="secaoPrioritaria">
-            <div class="priority-header">
-              <h3 class="priority-title">
-                <span style="color: var(--cor-destaque);">★</span> Procuração e Contrato Assinados
-              </h3>
-            </div>
-            <p class="priority-desc">
-              Esta é uma seção separada para subir apenas a <strong>Procuração Assinada</strong> e o <strong>Contrato Assinado</strong>. Assim que você gerar e assinar a procuração ou receber o contrato, pode enviar um ou outro ou ambos de uma vez por aqui — você pode assinar preferencialmente pelo <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a>. Se enviar novamente, o arquivo anterior será substituído sem duplicar.
-            </p>
-            <div class="priority-grid" id="grid-prioritarios"></div>
-            <div class="priority-actions">
-              <button type="button" id="btnEnviarPrioritarios" class="btn-priority-send" onclick="iniciarEnvioPrioritarios()">
-                ENVIAR PROCURAÇÃO / CONTRATO ASSINADO
-              </button>
-              <div id="alertaPrioritarios"></div>
-              <div id="feedbackPrioritarios"></div>
-            </div>
-          </div>
-
-          <!-- ÁREA 1: GERAÇÃO DE DOCUMENTOS -->
-          <div class="section-divider">
-            <span style="color: var(--cor-destaque);">1.</span> Geração de Documentos
-          </div>
-          <div id="area-declaracoes" style="text-align: center; margin-bottom: 40px;">
-            <p style="margin: 0 auto 25px; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify;">
-              Selecione os botões abaixo para emitir a documentação jurídica personalizada para o seu caso. Recomendamos que a assinatura seja feita <strong>preferencialmente via <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a></strong> ou certificado digital. Se optar pela impressão e assinatura manual, digitalize o documento ou tire uma foto nítida e anexe no respectivo campo abaixo.
-            </p>
-            <div id="grid-botoes-declaracao" style="max-width: 450px; margin: 0 auto;"></div>
-          </div>
-
-          <!-- ÁREA 2: CARREGAMENTO E ENVIO DE DOCUMENTOS -->
-          <div class="section-divider">
-            <span style="color: var(--cor-destaque);">2.</span> Envio de Documentos e Provas
-          </div>
-
-          <div class="upload-grid" id="grid-documentos"></div>
-
-          <!-- SEÇÃO FINAL: OUTROS DOCUMENTOS -->
-          <div class="outros-docs-box" id="secaoOutrosDocumentos">
-            <div class="outros-docs-header">
-              <h3 class="priority-title">
-                <span style="color: var(--cor-destaque);">📎</span> Outros Documentos
-              </h3>
-            </div>
-            <p class="outros-docs-desc">
-              Utilize este espaço para enviar documentos complementares ou adicionais que não se enquadrem nas categorias específicas anteriores.
-            </p>
-            <div id="grid-outros-documentos"></div>
-          </div>
-
-          <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
-          <div class="submit-panel" id="painelEnvioFinal">
-            <p>
-              Após carregar todos os documentos obrigatórios nos cartões abaixo, clique no botão abaixo para concluir o envio ao escritório. Caso já tenha enviado algum documento anteriormente, ele já estará marcado em verde e você poderá enviar novos documentos ou provas a qualquer momento.
-            </p>
-
-            <div id="alertaFaltantes"></div>
-
-            <button type="button" id="btnEnviarTudo" class="btn-gold" onclick="iniciarEnvioEmLote()">
-              ENVIAR TODOS OS DOCUMENTOS
+          <!-- BARRA DE ABAS PÓS-LOGIN -->
+          <div class="portal-nav-tabs">
+            <button type="button" id="tabBtnDocs" class="portal-tab-btn active" onclick="alternarAbaPortal02('documentos')">
+              Enviar Documentos
             </button>
-
-            <div id="boxProgresso">
-              <div class="progress-track">
-                <div class="progress-fill" id="barraProgresso"></div>
-              </div>
-              <div class="progress-label" id="textoProgresso">Preparando envio... 0%</div>
-            </div>
+            <button type="button" id="tabBtnProcessos" class="portal-tab-btn" onclick="alternarAbaPortal02('processos')">
+              Consultar Processos
+            </button>
           </div>
+
+          <!-- ABA 1: ENVIAR DOCUMENTOS -->
+          <div id="abaEnviarDocumentos">
+
+            <!-- SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO ASSINADA E CONTRATO ASSINADO -->
+            <div class="priority-box" id="secaoPrioritaria">
+              <div class="priority-header">
+                <h3 class="priority-title">
+                  <span style="color: var(--cor-destaque);">★</span> Procuração e Contrato Assinados
+                </h3>
+              </div>
+              <p class="priority-desc">
+                Esta é uma seção separada para subir apenas a <strong>Procuração Assinada</strong> e o <strong>Contrato Assinado</strong>. Assim que você gerar e assinar a procuração ou receber o contrato, pode enviar um ou outro ou ambos de uma vez por aqui — você pode assinar preferencialmente pelo <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a>. Se enviar novamente, o arquivo anterior será substituído sem duplicar.
+              </p>
+              <div class="priority-grid" id="grid-prioritarios"></div>
+              <div class="priority-actions">
+                <button type="button" id="btnEnviarPrioritarios" class="btn-priority-send" onclick="iniciarEnvioPrioritarios()">
+                  ENVIAR PROCURAÇÃO / CONTRATO ASSINADO
+                </button>
+                <div id="alertaPrioritarios"></div>
+                <div id="feedbackPrioritarios"></div>
+              </div>
+            </div>
+
+            <!-- ÁREA 1: GERAÇÃO DE DOCUMENTOS -->
+            <div class="section-divider">
+              <span style="color: var(--cor-destaque);">1.</span> Geração de Documentos
+            </div>
+            <div id="area-declaracoes" style="text-align: center; margin-bottom: 40px;">
+              <p style="margin: 0 auto 25px; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify;">
+                Selecione os botões abaixo para emitir a documentação jurídica personalizada para o seu caso. Recomendamos que a assinatura seja feita <strong>preferencialmente via <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a></strong> ou certificado digital. Se optar pela impressão e assinatura manual, digitalize o documento ou tire uma foto nítida e anexe no respectivo campo abaixo.
+              </p>
+              <div id="grid-botoes-declaracao" style="max-width: 450px; margin: 0 auto;"></div>
+            </div>
+
+            <!-- ÁREA 2: CARREGAMENTO E ENVIO DE DOCUMENTOS -->
+            <div class="section-divider">
+              <span style="color: var(--cor-destaque);">2.</span> Envio de Documentos e Provas
+            </div>
+
+            <div class="upload-grid" id="grid-documentos"></div>
+
+            <!-- SEÇÃO FINAL: OUTROS DOCUMENTOS -->
+            <div class="outros-docs-box" id="secaoOutrosDocumentos">
+              <div class="outros-docs-header">
+                <h3 class="priority-title">
+                  <span style="color: var(--cor-destaque);">📎</span> Outros Documentos
+                </h3>
+              </div>
+              <p class="outros-docs-desc">
+                Utilize este espaço para enviar documentos complementares ou adicionais que não se enquadrem nas categorias específicas anteriores.
+              </p>
+              <div id="grid-outros-documentos"></div>
+            </div>
+
+            <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
+            <div class="submit-panel" id="painelEnvioFinal">
+              <p>
+                Após carregar todos os documentos obrigatórios nos cartões abaixo, clique no botão abaixo para concluir o envio ao escritório. Caso já tenha enviado algum documento anteriormente, ele já estará marcado em verde e você poderá enviar novos documentos ou provas a qualquer momento.
+              </p>
+
+              <div id="alertaFaltantes"></div>
+
+              <button type="button" id="btnEnviarTudo" class="btn-gold" onclick="iniciarEnvioEmLote()">
+                ENVIAR TODOS OS DOCUMENTOS
+              </button>
+
+              <div id="boxProgresso">
+                <div class="progress-track">
+                  <div class="progress-fill" id="barraProgresso"></div>
+                </div>
+                <div class="progress-label" id="textoProgresso">Preparando envio... 0%</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ABA 2: CONSULTAR PROCESSOS (CONECTADA A ./02_Andamentos.html) -->
+          <div id="abaConsultarProcessos" style="display: none;"></div>
 
         </div>
 
@@ -769,6 +821,7 @@
       var advogadosProcuracaoCache = [];
       var procuracaoBtnIdPendente = "";
       var envioEmAndamento = false;
+      var andamentosHtmlCarregado_ = false;
 
       var PRIORITARIOS_IDS = ['proc-assinada', 'contrato-assinado'];
       var SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA = ['rg', 'endereco'];
@@ -828,6 +881,70 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         }).then(function(res) { return res.json(); });
+      }
+
+      function executarScriptsFragmento02_(container) {
+        if (!container) return;
+        var scripts = Array.from(container.querySelectorAll('script'));
+        scripts.forEach(function(antigo) {
+          var novo = document.createElement('script');
+          Array.from(antigo.attributes).forEach(function(attr) {
+            novo.setAttribute(attr.name, attr.value);
+          });
+          novo.textContent = antigo.textContent || '';
+          antigo.parentNode.replaceChild(novo, antigo);
+        });
+      }
+
+      function alternarAbaPortal02(aba) {
+        var isProc = (aba === 'processos');
+        var elDocs = document.getElementById('abaEnviarDocumentos');
+        var elProc = document.getElementById('abaConsultarProcessos');
+        var btnDocs = document.getElementById('tabBtnDocs');
+        var btnProc = document.getElementById('tabBtnProcessos');
+
+        if (elDocs) elDocs.style.display = isProc ? 'none' : 'block';
+        if (elProc) elProc.style.display = isProc ? 'block' : 'none';
+        if (btnDocs) btnDocs.classList.toggle('active', !isProc);
+        if (btnProc) btnProc.classList.toggle('active', isProc);
+
+        if (isProc) {
+          carregarModuloAndamentos_();
+        }
+      }
+
+      function carregarModuloAndamentos_() {
+        var container = document.getElementById('abaConsultarProcessos');
+        if (!container) return;
+
+        if (andamentosHtmlCarregado_) {
+          if (typeof window.iniciarTelaAndamentosPortal02 === 'function') {
+            window.iniciarTelaAndamentosPortal02();
+          }
+          return;
+        }
+
+        container.innerHTML = '<div style="text-align:center;padding:40px 20px;"><div class="spinner"></div><p style="font-family:\'Cinzel\',serif;color:var(--cor-texto-principal);">Carregando consulta de processos...</p></div>';
+
+        fetch('./02_Andamentos.html', { cache: 'no-cache' })
+          .then(function(resp) {
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            return resp.text();
+          })
+          .then(function(html) {
+            container.innerHTML = html;
+            executarScriptsFragmento02_(container);
+            andamentosHtmlCarregado_ = true;
+            if (typeof window.iniciarTelaAndamentosPortal02 === 'function') {
+              window.iniciarTelaAndamentosPortal02();
+            }
+          })
+          .catch(function(err) {
+            container.innerHTML =
+              '<div style="background:#fdecea;color:#b71c1c;border:1px solid #e57373;padding:16px;border-radius:8px;text-align:center;">' +
+              'Não foi possível carregar <strong>02_Andamentos.html</strong> (' + escaparHtml02_(err.message) + ').' +
+              '</div>';
+          });
       }
 
       function aplicarTemaDinamico(cfg) {
@@ -1062,6 +1179,7 @@
 
               document.getElementById('telaLogin').style.display = 'none';
               document.getElementById('telaPortal').style.display = 'block';
+              alternarAbaPortal02('documentos');
             } else {
               btn.disabled = false;
               btn.innerText = "ACESSAR PORTAL";
