@@ -352,11 +352,11 @@
 
     function esc(v) {
       return String(v || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function mostrarStatus(msg, ehErro) {
@@ -516,6 +516,11 @@
 
     function carregarLista() {
       const cpf = obterCpfAtual();
+      if (!cpf || cpf.length !== 11) {
+        mostrarStatus("CPF do cliente não identificado na sessão. Faça login novamente.", true);
+        return;
+      }
+
       mostrarStatus("Consultando processos vinculados...", false);
       const cont = document.getElementById("andListaProcessos");
       if (cont) cont.innerHTML = "";
