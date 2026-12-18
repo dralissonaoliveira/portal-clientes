@@ -1046,7 +1046,9 @@
   })();
 
   const CFG_OPCAO_OUTRO_CODIGO_ = '__OUTRO_CODIGO__';
-  const CFG_URL_BASE_PORTAIS_PADRAO_ = 'https://cadastro-clientes-de88e.web.app/';
+  const CFG_URL_BASE_PORTAIS_PADRAO_ = 'https://cadastro-clientes-de88e.web.app';
+  const CFG_CAMINHO_PORTAL_01_ = '/portal-01/portal-01';
+  const CFG_CAMINHO_PORTAL_02_ = '/portal-02/portal-02';
 
   let cfgCategoriaAtiva = '';
   let cfgPerfisDisponiveis = ['OAS'];
@@ -2071,48 +2073,26 @@
     });
   }
 
-  function obterBaseUrlPortaisCfg_(inputAtual) {
+  function obterBaseUrlPortaisCfg_(inputAtual, caminhoPadrao) {
+    const caminho = String(caminhoPadrao || '').trim();
     const atual = String(inputAtual || '').trim();
-    if (atual) {
-      const idxQuery = atual.indexOf('?p=');
-      if (idxQuery !== -1) {
-        return atual.slice(0, idxQuery + 1);
-      }
-      const idxAmp = atual.indexOf('&p=');
-      if (idxAmp !== -1) {
-        return atual.slice(0, idxAmp);
-      }
-      if (atual.indexOf('http') === 0) {
-        return atual.endsWith('/') || atual.endsWith('?') ? atual : (atual + '?');
+    let origem = CFG_URL_BASE_PORTAIS_PADRAO_;
+
+    if (atual && atual.indexOf('http') === 0) {
+      try {
+        origem = new URL(atual).origin;
+      } catch (e) {
+        origem = CFG_URL_BASE_PORTAIS_PADRAO_;
       }
     }
 
-    const inputsExistentes = document.querySelectorAll('#cfgListaPortais .cfg-portal-p1, #cfgListaPortais .cfg-portal-p2');
-    for (let i = 0; i < inputsExistentes.length; i++) {
-      const val = String(inputsExistentes[i].value || '').trim();
-      if (!val) continue;
-      const qIdx = val.indexOf('?p=');
-      if (qIdx !== -1) return val.slice(0, qIdx + 1);
-      const aIdx = val.indexOf('&p=');
-      if (aIdx !== -1) return val.slice(0, aIdx);
-      if (val.indexOf('http') === 0) {
-        return val.endsWith('/') || val.endsWith('?') ? val : (val + '?');
-      }
-    }
-
-    return CFG_URL_BASE_PORTAIS_PADRAO_ + '?';
+    return origem.replace(/\/+$/, '') + caminho;
   }
 
-  function montarUrlComPerfilCfg_(baseUrl, perfil) {
+  function montarUrlComPerfilCfg_(baseUrl, perfil, caminhoPadrao) {
     const nomePerfil = String(perfil || '').trim() || 'OAS';
-    const baseLimpa = String(baseUrl || (CFG_URL_BASE_PORTAIS_PADRAO_ + '?')).trim();
-    const param = 'p=' + encodeURIComponent(nomePerfil);
-
-    if (baseLimpa.indexOf('?') !== -1) {
-      const prefixo = baseLimpa.slice(0, baseLimpa.indexOf('?') + 1);
-      return prefixo + param;
-    }
-    return baseLimpa + '?' + param;
+    const baseNormalizada = obterBaseUrlPortaisCfg_(baseUrl, caminhoPadrao);
+    return baseNormalizada + '?p=' + encodeURIComponent(nomePerfil);
   }
 
   function gerarLinksLinhaPortalCfg_(btnEl) {
@@ -2125,11 +2105,8 @@
     if (!selPerfil || !inpP1 || !inpP2) return;
 
     const perfil = String(selPerfil.value || '').trim() || 'OAS';
-    const baseP1 = obterBaseUrlPortaisCfg_(inpP1.value);
-    const baseP2 = obterBaseUrlPortaisCfg_(inpP2.value || inpP1.value);
-
-    inpP1.value = montarUrlComPerfilCfg_(baseP1, perfil);
-    inpP2.value = montarUrlComPerfilCfg_(baseP2, perfil);
+    inpP1.value = montarUrlComPerfilCfg_(inpP1.value, perfil, CFG_CAMINHO_PORTAL_01_);
+    inpP2.value = montarUrlComPerfilCfg_(inpP2.value || inpP1.value, perfil, CFG_CAMINHO_PORTAL_02_);
   }
 
   function preencherTelaEnderecamentosCfg_(dados) {
