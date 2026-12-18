@@ -352,10 +352,11 @@
 
     function esc(v) {
       return String(v || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     function mostrarStatus(msg, ehErro) {
@@ -373,21 +374,22 @@
     }
 
     function obterCpfAtual() {
-      if (estado.cpf) return estado.cpf;
-      if (typeof cpfClienteAtual !== "undefined" && cpfClienteAtual) return String(cpfClienteAtual);
-      const inp = document.getElementById("cpfBusca") || document.getElementById("inputCpf");
-      return inp ? String(inp.value || "") : "";
+      if (estado.cpf) return String(estado.cpf).replace(/\D/g, "");
+      if (typeof cpfLogado !== "undefined" && cpfLogado) return String(cpfLogado).replace(/\D/g, "");
+      const inp = document.getElementById("loginCpf") || document.getElementById("cpfBusca") || document.getElementById("inputCpf");
+      return inp ? String(inp.value || "").replace(/\D/g, "") : "";
     }
 
-    function chamarServidor(funcNome, payload, onOk, onErr) {
+    function chamarServidor(acaoNome, payload, onOk, onErr) {
+      const body = Object.assign({ acao: acaoNome }, payload || {});
+      if (typeof chamarApiPost === "function") {
+        chamarApiPost(body).then(onOk).catch(onErr);
+        return;
+      }
       if (typeof google !== "undefined" && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(onOk)
-          .withFailureHandler(onErr)[funcNome](payload);
-        return;
-      }
-      if (typeof chamarBackendPortal02 === "function") {
-        chamarBackendPortal02(funcNome, payload).then(onOk).catch(onErr);
+          .withFailureHandler(onErr)[acaoNome](payload);
         return;
       }
       onErr(new Error("Canal de comunicação indisponível."));
@@ -523,15 +525,15 @@
         { cpf: cpf },
         function (res) {
           if (!res || !res.sucesso) {
-            mostrarStatus((res && res.erro) || "Não foi possível carregar os processos.", true);
+            mostrarStatus((res && (res.erro || res.mensagem)) || "Não foi possível carregar os processos.", true);
             return;
           }
           estado.processos = Array.isArray(res.processos) ? res.processos : [];
           mostrarStatus("", false);
           renderLista();
         },
-        function () {
-          mostrarStatus("Falha ao consultar os processos no momento.", true);
+        function (err) {
+          mostrarStatus("Falha ao consultar os processos: " + ((err && err.message) || "erro de conexão"), true);
         }
       );
     }
@@ -546,15 +548,15 @@
         { cpf: cpf, numeroProcesso: numeroProcesso },
         function (res) {
           if (!res || !res.sucesso || !res.processo) {
-            mostrarStatus((res && res.erro) || "Não foi possível carregar os detalhes do processo.", true);
+            mostrarStatus((res && (res.erro || res.mensagem)) || "Não foi possível carregar os detalhes do processo.", true);
             return;
           }
           estado.processoAtual = res.processo;
           mostrarStatus("", false);
           renderDetalhe();
         },
-        function () {
-          mostrarStatus("Falha ao atualizar os detalhes do processo.", true);
+        function (err) {
+          mostrarStatus("Falha ao atualizar os detalhes: " + ((err && err.message) || "erro de conexão"), true);
         }
       );
     }
@@ -569,6 +571,10 @@
       if (btnVoltar) btnVoltar.style.display = "none";
       if (det) det.style.display = "none";
       carregarLista();
+    };
+
+    window.iniciarTelaAndamentosPortal02 = function () {
+      window.andamentosAbrirTela(obterCpfAtual());
     };
 
     window.andamentosAtualizar_ = function () {
