@@ -432,6 +432,60 @@
     cursor: pointer;
   }
 
+  .codex-subtabs {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .codex-subtab-btn {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 9px 18px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .codex-subtab-btn:hover {
+    border-color: #b38b4d !important;
+    background: #fdf8ef !important;
+    color: #111827 !important;
+  }
+
+  .codex-subtab-btn.active {
+    background: #121418 !important;
+    border-color: #b38b4d !important;
+    color: #f3d28f !important;
+  }
+
+  .codex-outras-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    margin-bottom: 12px;
+  }
+
+  .codex-outras-nome {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #111827;
+  }
+
   .codex-toolbar {
     display: flex;
     align-items: center;
@@ -552,7 +606,8 @@
     .cfg-categoria-row,
     .cfg-grid-3,
     .cfg-modelo-header,
-    .cfg-modelo-row {
+    .cfg-modelo-row,
+    .codex-outras-row {
       grid-template-columns: 1fr;
     }
   }
@@ -963,46 +1018,69 @@
     <!-- OPÇÃO CODEX (EXCLUSIVO ADMINISTRADOR) -->
     <div id="cfgSecaoCodex" class="cfg-card" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">Codex — Motores Gemini & Prioridade</h3>
+        <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">Codex</h3>
         <span id="codexTimerBadge" class="codex-timer-pill" style="display: none;">⏱ 00.0s</span>
       </div>
 
-      <div class="cfg-grid-2" style="margin-top: 14px;">
-        <div>
-          <label for="codexApiKeyInput">Chave da API do Gemini</label>
-          <input type="password" id="codexApiKeyInput" autocomplete="new-password" placeholder="Cole aqui a chave da API do Gemini">
-          <div id="codexChaveStatusHint" style="font-size: 0.76rem; color: #4b5563; margin-top: 4px;"></div>
-        </div>
-        <div>
-          <label for="codexTetoSegundosInput">Teto de Lentidão por Motor (segundos)</label>
-          <input type="number" id="codexTetoSegundosInput" min="2" max="120" step="1" value="12">
-        </div>
+      <div class="codex-subtabs">
+        <button type="button" id="btnSubCodexGemini" class="codex-subtab-btn active" onclick="selecionarSubCodex08('gemini')">
+          Motores Gemini
+        </button>
+        <button type="button" id="btnSubCodexOutras" class="codex-subtab-btn" onclick="selecionarSubCodex08('outras')">
+          Outras APIs
+        </button>
       </div>
 
-      <div class="codex-toolbar">
-        <span style="font-size: 0.84rem; color: #4b5563;">
-          <strong>Verde:</strong> disponível hoje na API  |  <strong>Vermelho:</strong> descontinuado / indisponível
-        </span>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="btnCodexProcurar" class="cfg-btn-mini cfg-btn-add" onclick="procurarMotoresCodex()">
-            ↻ Procurar / Atualizar Motores
-          </button>
-          <button type="button" id="btnCodexTestar" class="btn-primary cfg-btn-mini" onclick="testarMotoresCodex()">
-            ▶ Testar Motores
-          </button>
-          <button type="button" id="btnCodexEncerrarTeste" class="cfg-btn-mini cfg-btn-remove" style="display: none;" onclick="encerrarTesteMotoresCodex()">
-            ■ Encerrar Teste
-          </button>
+      <div id="codexSubSecaoGemini">
+        <div class="cfg-grid-2" style="margin-top: 14px;">
+          <div>
+            <label for="codexApiKeyInput">Chave da API do Gemini</label>
+            <input type="password" id="codexApiKeyInput" autocomplete="new-password" placeholder="Cole aqui a chave da API do Gemini">
+            <div id="codexChaveStatusHint" style="font-size: 0.76rem; color: #4b5563; margin-top: 4px;"></div>
+          </div>
+          <div>
+            <label for="codexTetoSegundosInput">Teto de Lentidão por Motor (segundos)</label>
+            <input type="number" id="codexTetoSegundosInput" min="2" max="120" step="1" value="12">
+          </div>
         </div>
+
+        <div class="codex-toolbar">
+          <span style="font-size: 0.84rem; color: #4b5563;">
+            <strong>Verde:</strong> disponível hoje na API  |  <strong>Vermelho:</strong> descontinuado / indisponível
+          </span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btnCodexProcurar" class="cfg-btn-mini cfg-btn-add" onclick="procurarMotoresCodex()">
+              ↻ Procurar / Atualizar Motores
+            </button>
+            <button type="button" id="btnCodexTestar" class="btn-primary cfg-btn-mini" onclick="testarMotoresCodex()">
+              ▶ Testar Motores
+            </button>
+            <button type="button" id="btnCodexEncerrarTeste" class="cfg-btn-mini cfg-btn-remove" style="display: none;" onclick="encerrarTesteMotoresCodex()">
+              ■ Encerrar Teste
+            </button>
+          </div>
+        </div>
+
+        <h4 class="cfg-section-title" style="margin-top: 14px;">Motores Encontrados (Do Mais Simples / Flash ao Mais Complexo)</h4>
+        <div id="codexListaCatalogo"></div>
+
+        <h4 class="cfg-section-title" style="margin-top: 18px;">Ordem de Prioridade Selecionada para o Breve Relato</h4>
+        <div id="codexListaPrioridade"></div>
+
+        <div id="codexResultadoTeste" class="codex-teste-box" style="display: none;"></div>
       </div>
 
-      <h4 class="cfg-section-title" style="margin-top: 14px;">Motores Encontrados (Do Mais Simples / Flash ao Mais Complexo)</h4>
-      <div id="codexListaCatalogo"></div>
-
-      <h4 class="cfg-section-title" style="margin-top: 18px;">Ordem de Prioridade Selecionada para o Breve Relato</h4>
-      <div id="codexListaPrioridade"></div>
-
-      <div id="codexResultadoTeste" class="codex-teste-box" style="display: none;"></div>
+      <div id="codexSubSecaoOutrasApis" style="display: none;">
+        <div class="codex-outras-row">
+          <div>
+            <div class="codex-outras-nome">DataJud (CNJ)</div>
+            <div id="codexDatajudStatusHint" style="font-size: 0.76rem; color: #4b5563; margin-top: 4px;"></div>
+          </div>
+          <div>
+            <input type="password" id="codexDatajudKeyInput" autocomplete="new-password" placeholder="Cole aqui a chave da API do DataJud">
+          </div>
+        </div>
+      </div>
 
       <div style="margin-top: 20px; text-align: right;">
         <button type="button" class="btn-success cfg-btn-mini" onclick="salvarConfiguracaoCodex()">
@@ -1065,6 +1143,37 @@
   let codexTesteEmAndamento = false;
   let codexTesteCancelado = false;
   let codexResultadosTesteAtuais = [];
+
+  function selecionarSubCodex08(sub) {
+    const isOutras = sub === 'outras';
+    const btnGem = document.getElementById('btnSubCodexGemini');
+    const btnOut = document.getElementById('btnSubCodexOutras');
+    const secGem = document.getElementById('codexSubSecaoGemini');
+    const secOut = document.getElementById('codexSubSecaoOutrasApis');
+
+    if (btnGem) btnGem.classList.toggle('active', !isOutras);
+    if (btnOut) btnOut.classList.toggle('active', isOutras);
+    if (secGem) secGem.style.display = isOutras ? 'none' : 'block';
+    if (secOut) secOut.style.display = isOutras ? 'block' : 'none';
+  }
+
+  function aplicarResumoOutrasApisCodex_(outrasApis) {
+    const mapa = (outrasApis && typeof outrasApis === 'object') ? outrasApis : {};
+    const dj = mapa.datajud || {};
+    const inp = document.getElementById('codexDatajudKeyInput');
+    const hint = document.getElementById('codexDatajudStatusHint');
+    if (inp) {
+      inp.value = '';
+      inp.placeholder = dj.temChaveConfigurada
+        ? 'Chave salva (' + (dj.chaveMascarada || '••••') + ') — digite apenas para substituir'
+        : 'Cole aqui a chave da API do DataJud';
+    }
+    if (hint) {
+      hint.innerText = dj.temChaveConfigurada
+        ? 'Chave ativa no servidor: ' + (dj.chaveMascarada || 'configurada')
+        : 'Nenhuma chave configurada.';
+    }
+  }
 
   function cfgEhAdmin_() {
     return Boolean(usuarioEhAdmin) || String(nivelUsuarioLogado || '').toUpperCase() === 'ADM';
@@ -1444,6 +1553,7 @@
     } else if (cat === 'emails') {
       carregarEmailsCfg();
     } else if (cat === 'codex') {
+      selecionarSubCodex08('gemini');
       carregarCodexConfiguracoes();
     } else if (cat === 'layout') {
       if (typeof layout09Abrir === 'function') {
@@ -1782,6 +1892,8 @@
           if (keyHint) keyHint.innerText = 'Nenhuma chave configurada no servidor.';
         }
 
+        aplicarResumoOutrasApisCodex_(d.outrasApis);
+
         document.getElementById('codexTetoSegundosInput').value = d.tetoLentidaoSegundos || 12;
         codexPrioridadeSelecionada = Array.isArray(d.modelosPrioridade) ? d.modelosPrioridade.slice() : [];
 
@@ -2021,13 +2133,20 @@
     }
     const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
     const tetoSeg = Number(document.getElementById('codexTetoSegundosInput').value || 12);
+    const chaveDatajud = (document.getElementById('codexDatajudKeyInput').value || '').trim();
 
     mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando configuração do Codex no Firestore...');
     metatronChamarBackend("salvarConfiguracaoCodexPainel", {
       payload: {
         geminiApiKey: chave,
         modelosPrioridade: codexPrioridadeSelecionada.slice(),
-        tetoLentidaoSegundos: tetoSeg
+        tetoLentidaoSegundos: tetoSeg,
+        outrasApis: {
+          datajud: {
+            nome: 'DataJud (CNJ)',
+            chave: chaveDatajud
+          }
+        }
       },
       usuarioContexto: codexContextoAdmin_()
     })
@@ -2044,6 +2163,7 @@
           keyInput.placeholder = 'Chave salva (' + (d.chaveMascarada || '••••') + ') — digite apenas para substituir';
           if (keyHint) keyHint.innerText = 'Chave ativa no servidor: ' + (d.chaveMascarada || 'configurada');
         }
+        aplicarResumoOutrasApisCodex_(d.outrasApis);
         mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Configuração Codex salva com sucesso!');
       })
       .withFailureHandler(function(err) {
@@ -2497,7 +2617,7 @@
     metatronChamarBackend("pcListarUsuarios", { emailSolicitante: emailUsuarioLogado })
       .withSuccessHandler(function(res) {
         if (!res || !res.sucesso) {
-          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar usuários.');
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) ? res.erro : 'Erro ao carregar usuários.');
           return;
         }
         cfgUsuariosCache = res.usuarios || [];
@@ -2716,7 +2836,7 @@
     })
       .withSuccessHandler(function(res) {
         if (!res || !res.sucesso) {
-          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar usuário.');
+          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) ? res.erro : 'Erro ao salvar usuário.');
           return;
         }
         cfgUsuarioSelecionadoId = (res.usuario && res.usuario._id) || '';
