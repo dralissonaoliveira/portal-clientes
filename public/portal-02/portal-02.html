@@ -1,618 +1,2117 @@
-<!-- ==============================================================
-     MÓDULO 02 — ANDAMENTOS / CONSULTA DE PROCESSOS (PORTAL 02)
-     Exibe os 11 itens selecionados (DataJud + base do processo) com
-     paginação de 3 em 3 movimentações e escopo isolado.
-     ============================================================== -->
-<style>
-  .and-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
+<!-- PORTAL 02: PORTAL DE DOCUMENTOS -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Cliente</title>
+    <link id="dynamicFonts" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --cor-principal: #121418;
+        --cor-texto-principal: #121418;
+        --cor-texto-botao: #c8933b;
+        --cor-destaque: #b38b4d;
+        --cor-destaque-hover: #8c6b32;
+        --cor-texto-destaque: #c8933b;
+        --cor-fundo: #cfd4dd;
+        --cor-container: #e4e7ed;
+        --cor-rodape: #d8dce4;
+        --cor-nome-titulo: #e0e4e8;
+        --cor-frase-subtitulo: #b8bec8;
+      }
 
-  .and-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--cor-fundo);
+        min-height: 100vh;
+        margin: 0;
+        padding: 30px 12px 50px;
+        color: #1c1e21;
+        transition: background-color 0.25s ease;
+      }
+      .wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+        background-color: var(--cor-container);
+        border-radius: 12px;
+        border: 1px solid #b8bfca;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.16);
+        overflow: hidden;
+      }
 
-  .and-title {
-    margin: 0;
-    font-size: 1.08rem;
-    letter-spacing: 0.06em;
-    color: var(--ouro-escuro, #8a6428);
-  }
+      /* TELA DE CARREGAMENTO INICIAL */
+      #telaCarregando {
+        padding: 80px 30px;
+        text-align: center;
+      }
+      .spinner {
+        width: 46px;
+        height: 46px;
+        border: 4px solid rgba(179, 139, 77, 0.25);
+        border-top-color: var(--cor-destaque);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+        margin: 0 auto 18px;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
 
-  .and-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+      /* CABEÇALHO DINÂMICO */
+      .header {
+        background: radial-gradient(circle at 50% 38%, #3c424d 0%, #1d2026 55%, #111317 100%);
+        padding: 40px 25px 35px;
+        text-align: center;
+        border-bottom: 3px solid var(--cor-destaque);
+      }
+      .logo-img {
+        max-width: 120px;
+        width: 100%;
+        height: auto;
+        display: inline-block;
+        margin-bottom: 20px;
+        filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));
+      }
+      .logo-text {
+        font-family: 'Cinzel', serif;
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--cor-nome-titulo);
+        margin: 0;
+        letter-spacing: 2px;
+      }
+      .logo-subtext {
+        font-size: 11px;
+        color: var(--cor-frase-subtitulo);
+        margin: 8px 0 0;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+      }
 
-  .and-btn {
-    width: auto !important;
-    margin: 0 !important;
-    padding: 8px 14px !important;
-    border-radius: 8px !important;
-    font-size: 0.82rem !important;
-    font-weight: 700 !important;
-    cursor: pointer;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
-  }
+      /* TELA DE MANUTENÇÃO */
+      .maintenance-box {
+        display: none;
+        padding: 55px 30px;
+        text-align: center;
+      }
+      .maintenance-icon {
+        width: 74px;
+        height: 74px;
+        background-color: #faf5eb;
+        color: var(--cor-destaque);
+        border: 2px solid var(--cor-destaque);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 20px;
+      }
+      .maintenance-box h2 {
+        font-family: 'Cinzel', Georgia, serif;
+        color: var(--cor-texto-principal);
+        font-size: 22px;
+        margin: 0 0 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .maintenance-box p {
+        max-width: 500px;
+        margin: 0 auto 24px;
+        font-size: 15px;
+        color: #49505b;
+        line-height: 1.65;
+      }
+      .btn-wa-manutencao {
+        display: inline-block;
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        border: 1.5px solid var(--cor-destaque);
+        padding: 14px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 1px;
+        transition: all 0.25s ease;
+      }
+      .btn-wa-manutencao:hover {
+        background-color: var(--cor-destaque);
+        color: #ffffff;
+      }
 
-  .and-btn-primary {
-    background: #121418 !important;
-    color: #f3d28f !important;
-    border-color: #b38b4d !important;
-  }
+      .content-body { padding: 40px 30px; }
 
-  .and-status {
-    padding: 12px 14px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #334155;
-  }
+      /* LOGIN */
+      #telaLogin { max-width: 400px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06); border-top: 3.5px solid var(--cor-destaque); }
+      #telaLogin h2 { font-family: 'Cinzel', serif; text-align: center; margin: 0 0 20px; color: var(--cor-texto-principal); }
+      .form-group { margin-bottom: 18px; }
+      label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #24282e; }
+      input, select { width: 100%; padding: 13px 14px; border: 1.5px solid #c2c8d1; border-radius: 6px; font-size: 16px; background-color: #fbfcfd; color: #141414; transition: all 0.2s ease; }
+      input:focus, select:focus { outline: none; border-color: var(--cor-destaque); box-shadow: 0 0 0 3px rgba(179, 139, 77, 0.18); }
+      .btn-gold { width: 100%; padding: 16px; background-color: var(--cor-principal); color: var(--cor-texto-botao); border: 1.5px solid var(--cor-destaque); border-radius: 8px; font-size: 16px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.25s ease; }
+      .btn-gold:hover { background-color: var(--cor-destaque); color: #ffffff; }
+      .btn-gold:disabled { background: #8c939d; border-color: #8c939d; color: #fff; cursor: not-allowed; }
+      #erroBox { display: none; background-color: #fdecea; color: #b71c1c; border: 1px solid #e57373; padding: 12px; border-radius: 6px; margin-top: 15px; text-align: center; font-size: 14px; }
 
-  .and-status.err {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #991b1b;
-  }
+      /* PORTAL */
+      #telaPortal { display: none; }
+      .welcome-banner { text-align: center; margin-bottom: 30px; padding: 0 10px; }
+      .welcome-banner h2 { font-family: 'Cinzel', serif; font-size: 24px; color: var(--cor-texto-principal); margin: 0 0 12px; }
+      .welcome-banner h2::after { content: ''; display: block; width: 50px; height: 3px; background-color: var(--cor-destaque); margin: 14px auto 0; border-radius: 2px; }
+      .welcome-banner p { margin: 0 auto; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify; }
+      .welcome-banner p + p { margin-top: 12px; }
 
-  .and-lista {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 12px;
-  }
+      .docs-intro-note {
+        max-width: 650px;
+        margin: 0 auto 26px;
+        padding: 14px 18px;
+        background: #fcfaf5;
+        border: 1px solid #e0c899;
+        border-left: 4px solid var(--cor-destaque);
+        border-radius: 8px;
+        color: #49505b;
+        font-size: 14.5px;
+        line-height: 1.6;
+        text-align: justify;
+      }
 
-  .and-card {
-    text-align: left !important;
-    width: 100% !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-    border: 1.5px solid #d5d9e2 !important;
-    border-radius: 10px !important;
-    padding: 14px 16px !important;
-    cursor: pointer;
-    color: #111827 !important;
-    display: flex !important;
-    flex-direction: column;
-    gap: 8px;
-  }
+      /* ABAS PÓS-LOGIN: ENVIAR DOCUMENTOS / CONSULTAR PROCESSOS */
+      .portal-nav-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 0 auto 30px;
+        max-width: 620px;
+      }
+      .portal-tab-btn {
+        padding: 15px 18px;
+        border-radius: 8px;
+        border: 1.5px solid var(--cor-destaque);
+        background-color: #ffffff;
+        color: var(--cor-texto-principal);
+        font-family: 'Cinzel', serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        text-transform: uppercase;
+      }
+      .portal-tab-btn:hover {
+        background-color: #fcf9f2;
+      }
+      .portal-tab-btn.active {
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        box-shadow: 0 6px 16px rgba(18, 20, 24, 0.16);
+      }
+      @media (max-width: 600px) {
+        .portal-nav-tabs { grid-template-columns: 1fr; }
+      }
 
-  .and-card:hover {
-    border-color: #b38b4d !important;
-    background: #fffdf8 !important;
-  }
+      .section-divider { font-family: 'Cinzel', serif; font-size: 20px; color: var(--cor-texto-principal); font-weight: 700; border-bottom: 2px solid var(--cor-destaque); padding-bottom: 10px; margin: 40px 0 20px; display: flex; align-items: center; gap: 10px; }
 
-  .and-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
+      .gov-link {
+        color: var(--cor-destaque-hover);
+        font-weight: 700;
+        text-decoration: underline;
+      }
+      .gov-link:hover {
+        color: var(--cor-texto-principal);
+      }
 
-  .and-cnj {
-    font-weight: 700;
-    font-size: 0.94rem;
-    color: #111827;
-  }
+      /* SEÇÃO EM DESTAQUE: PROCURAÇÃO E CONTRATO ASSINADOS */
+      .priority-box {
+        background: #fcfaf5;
+        border: 2px solid var(--cor-destaque);
+        border-radius: 10px;
+        padding: 22px 20px;
+        margin-bottom: 36px;
+        box-shadow: 0 6px 18px rgba(179, 139, 77, 0.12);
+      }
+      .priority-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .priority-title {
+        font-family: 'Cinzel', serif;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--cor-texto-principal);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .priority-desc {
+        margin: 0 0 18px;
+        font-size: 14px;
+        color: #49505b;
+        line-height: 1.55;
+      }
+      .priority-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      @media (max-width: 640px) {
+        .priority-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .priority-actions {
+        margin-top: 18px;
+        text-align: center;
+      }
+      .btn-priority-send {
+        width: 100%;
+        max-width: 460px;
+        padding: 14px 22px;
+        background-color: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        border: 1.5px solid var(--cor-destaque);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.9px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-transform: uppercase;
+      }
+      .btn-priority-send:hover {
+        background-color: var(--cor-destaque);
+        color: #ffffff;
+      }
+      .btn-priority-send:disabled {
+        background: #8c939d;
+        border-color: #8c939d;
+        color: #fff;
+        cursor: not-allowed;
+      }
+      #alertaPrioritarios {
+        display: none;
+        background-color: #fdecea;
+        color: #b71c1c;
+        border: 1.5px solid #e57373;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin: 14px auto 0;
+        max-width: 540px;
+        text-align: left;
+        font-size: 13.5px;
+      }
+      #feedbackPrioritarios {
+        display: none;
+        background-color: #e8f5e9;
+        color: #1b5e20;
+        border: 1.5px solid #4caf50;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin: 14px auto 0;
+        max-width: 540px;
+        text-align: center;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
 
-  .and-badge {
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: #fdf8ef;
-    color: #8a6428;
-    border: 1px solid #e5d2a7;
-    white-space: nowrap;
-  }
+      /* CARTÕES DE SELEÇÃO DE ARQUIVOS */
+      .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+      .upload-card { background: #fff; border: 1.5px dashed #b8bfca; border-radius: 8px; padding: 24px 20px 20px; text-align: center; transition: all 0.3s ease; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+      .upload-card.loaded { border: 2px solid var(--cor-destaque); background-color: #fcf9f2; }
+      .upload-card.success { border: 2px solid #2e7d32; background-color: #f1f8e9; }
+      .upload-card.already-sent { border: 2px solid #2e7d32; background-color: #e8f5e9; }
+      .upload-card.missing-error { border: 2px solid #c62828; background-color: #fff5f5; }
+      .upload-card.highlight { border-color: var(--cor-destaque); background-color: #fcf9f2; }
+      .upload-card.not-applicable { border: 1.5px solid #c2c8d1; background-color: #f1f3f6; opacity: 0.92; }
 
-  .and-meta {
-    font-size: 0.82rem;
-    color: #4b5563;
-  }
+      .badge-req { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px; align-self: center; }
+      .badge-obrigatorio { background-color: #faf3e6; color: var(--cor-destaque-hover); border: 1px solid #e0c899; }
+      .badge-opcional { background-color: #f0f2f5; color: #656d78; border: 1px solid #d2d6dc; }
+      .badge-enviado { background-color: #2e7d32; color: #ffffff; border: 1px solid #1b5e20; }
+      .badge-nao-aplica { background-color: #e2e6ec; color: #49505b; border: 1px solid #b8bfca; }
 
-  .and-detalhe {
-    background: #ffffff;
-    border: 1.5px solid #d5d9e2;
-    border-radius: 12px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
+      .upload-card h4 { margin: 0 0 6px; color: var(--cor-texto-principal); font-size: 16px; }
+      .upload-card p { margin: 0 0 18px; color: #666; font-size: 13px; line-height: 1.4; }
+      .upload-card input[type="file"] { display: none; }
+      .upload-btn { display: inline-block; background: #f4f6f9; border: 1px solid #c2c8d1; color: var(--cor-texto-principal); padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+      .upload-btn:hover { border-color: var(--cor-destaque); color: var(--cor-destaque); }
+      .already-sent .upload-btn { background: #ffffff; border-color: #2e7d32; color: #1b5e20; }
+      .not-applicable .upload-btn { opacity: 0.55; pointer-events: none; }
 
-  .and-detalhe-topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e5e7eb;
-  }
+      .nao-aplica-box {
+        margin-top: 14px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background-color: #fcf9f2;
+        border: 1.5px solid var(--cor-destaque);
+        text-align: center;
+      }
+      .nao-aplica-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--cor-texto-principal);
+        cursor: pointer;
+      }
+      .nao-aplica-check input[type="checkbox"] {
+        width: auto;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        accent-color: var(--cor-destaque);
+      }
 
-  .and-grid-campos {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-  }
+      .status-text { margin-top: 14px; font-size: 13px; font-weight: 600; color: #8c939d; }
+      .loaded .status-text { color: var(--cor-destaque-hover); }
+      .success .status-text, .already-sent .status-text { color: #1b5e20; }
+      .missing-error .status-text { color: #c62828; }
+      .not-applicable .status-text { color: #49505b; }
 
-  .and-campo-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 10px 12px;
-  }
+      .sent-banner {
+        margin-top: 10px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background-color: #c8e6c9;
+        color: #1b5e20;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
 
-  .and-campo-label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #64748b;
-    margin-bottom: 4px;
-  }
+      .file-list { margin-top: 12px; text-align: left; font-size: 12px; color: #24282e; max-height: 120px; overflow-y: auto; padding: 0 4px; }
+      .file-item {
+        background: rgba(179, 139, 77, 0.12);
+        padding: 6px 8px;
+        border-radius: 4px;
+        margin-bottom: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+      .already-sent .file-item {
+        background: rgba(46, 125, 50, 0.12);
+      }
+      .file-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .btn-remove-file {
+        background: none;
+        border: none;
+        color: #b71c1c;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 13px;
+        padding: 0 4px;
+        flex-shrink: 0;
+      }
 
-  .and-campo-valor {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #0f172a;
-    word-break: break-word;
-  }
+      /* DECLARAÇÕES (ÁREA 1) */
+      .btn-gerar { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background-color: var(--cor-principal); color: var(--cor-texto-botao); padding: 14px; border-radius: 8px; border: 1px solid var(--cor-destaque); font-size: 14px; font-weight: 600; cursor: pointer; text-transform: uppercase; margin-bottom: 12px; transition: 0.2s; }
+      .btn-gerar:hover { background-color: var(--cor-destaque); color: #fff; }
+      .btn-gerar:disabled { background-color: #555; border-color: #555; color: #aaa; cursor: not-allowed; }
 
-  .and-bloco-titulo {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #8a6428;
-    margin: 0 0 8px;
-  }
+      /* SEÇÃO OUTROS DOCUMENTOS (FINAL) */
+      .outros-docs-box {
+        margin-top: 32px;
+        background: #fcfaf5;
+        border: 1.5px solid var(--cor-destaque);
+        border-radius: 10px;
+        padding: 22px 20px;
+        text-align: center;
+      }
+      .outros-docs-box .outros-docs-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      .outros-docs-box .outros-docs-desc {
+        margin: 0 auto 18px;
+        max-width: 620px;
+        font-size: 14px;
+        color: #49505b;
+        line-height: 1.55;
+        text-align: center;
+      }
+      #grid-outros-documentos {
+        max-width: 420px;
+        margin: 0 auto;
+      }
 
-  .and-partes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+      /* MODAL: ESCOLHER ADVOGADO PARA PROCURAÇÃO */
+      .modal-overlay-adv {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(17, 19, 23, 0.65);
+        backdrop-filter: blur(2px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modal-box-adv {
+        background: #ffffff;
+        border: 1px solid #cbd1da;
+        border-top: 4px solid var(--cor-destaque);
+        border-radius: 12px;
+        width: 100%;
+        max-width: 440px;
+        padding: 26px 24px 22px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        text-align: center;
+      }
+      .modal-box-adv h3 {
+        font-family: 'Cinzel', serif;
+        font-size: 20px;
+        color: var(--cor-texto-principal);
+        margin: 0 0 8px;
+      }
+      .modal-box-adv p {
+        font-size: 14px;
+        color: #49505b;
+        margin: 0 0 18px;
+        line-height: 1.5;
+      }
+      .modal-adv-erro {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: #fdecea;
+        border: 1px solid #e57373;
+        color: #b71c1c;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .modal-adv-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .btn-modal-cancel {
+        flex: 1;
+        padding: 13px 16px;
+        border-radius: 8px;
+        border: 1.5px solid #c2c8d1;
+        background: #f4f6f9;
+        color: #374151;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-modal-cancel:hover {
+        background: #e5e7eb;
+      }
+      .btn-modal-confirm {
+        flex: 1.4;
+        padding: 13px 16px;
+        border-radius: 8px;
+        border: 1.5px solid var(--cor-destaque);
+        background: var(--cor-principal);
+        color: var(--cor-texto-botao);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-modal-confirm:hover {
+        background: var(--cor-destaque);
+        color: #ffffff;
+      }
+      .btn-modal-confirm:disabled {
+        background: #8c939d;
+        border-color: #8c939d;
+        color: #fff;
+        cursor: not-allowed;
+      }
 
-  .and-parte-chip {
-    background: #fdf8ef;
-    border: 1px solid #e5d2a7;
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 0.84rem;
-    color: #1f2937;
-  }
+      /* PAINEL DE ENVIO FINAL E BARRA DE PROGRESSO */
+      .submit-panel {
+        margin-top: 38px;
+        background: #ffffff;
+        border: 1px solid #cbd1da;
+        border-top: 3.5px solid var(--cor-destaque);
+        border-radius: 8px;
+        padding: 26px 24px;
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      }
+      .submit-panel p {
+        margin: 0 0 18px;
+        font-size: 14px;
+        color: #49505b;
+        line-height: 1.5;
+      }
+      #alertaFaltantes {
+        display: none;
+        background-color: #fdecea;
+        color: #b71c1c;
+        border: 1.5px solid #e57373;
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 20px;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #alertaFaltantes ul { margin: 8px 0 0; padding-left: 20px; }
 
-  .and-timeline {
-    position: relative;
-    padding-left: 20px;
-    border-left: 2px solid #cbd5e1;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+      #boxProgresso {
+        display: none;
+        margin-top: 20px;
+        text-align: center;
+      }
+      .progress-track {
+        width: 100%;
+        height: 22px;
+        background-color: #e4e7ed;
+        border-radius: 11px;
+        overflow: hidden;
+        border: 1px solid #c2c8d1;
+        margin-bottom: 10px;
+      }
+      .progress-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--cor-destaque) 0%, var(--cor-texto-destaque) 100%);
+        transition: width 0.35s ease;
+      }
+      .progress-label {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--cor-texto-principal);
+      }
 
-  .and-mov-item {
-    position: relative;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 11px 13px;
-  }
+      /* TELA DE SUCESSO FINAL */
+      #telaSucessoEnvio {
+        display: none;
+        text-align: center;
+        padding: 20px 10px;
+      }
+      .check-icon {
+        width: 74px;
+        height: 74px;
+        background-color: #faf5eb;
+        color: var(--cor-destaque);
+        border: 2px solid var(--cor-destaque);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        margin-bottom: 20px;
+      }
+      #telaSucessoEnvio h2 {
+        font-family: 'Cinzel', serif;
+        color: var(--cor-texto-principal);
+        font-size: 24px;
+        margin: 0 0 12px;
+      }
+      .info-card-sucesso {
+        background-color: #ffffff;
+        border: 1px solid #cbd1da;
+        border-left: 4px solid var(--cor-destaque);
+        border-radius: 8px;
+        padding: 24px;
+        margin: 22px auto 0;
+        max-width: 650px;
+        font-size: 15px;
+        color: #4a5058;
+        line-height: 1.7;
+        text-align: left;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      }
 
-  .and-mov-item::before {
-    content: "";
-    position: absolute;
-    left: -26px;
-    top: 15px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #b38b4d;
-    border: 2px solid #ffffff;
-  }
+      /* RODAPÉ */
+      .footer-bar { background-color: var(--cor-rodape); color: #5f6773; text-align: center; padding: 25px 20px; font-size: 12px; letter-spacing: 1.5px; border-top: 1px solid #c5cbd4; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+      .footer-brand { text-transform: uppercase; }
+      .footer-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+      .footer-socials a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: var(--cor-principal); color: var(--cor-texto-botao); border-radius: 50%; text-decoration: none; transition: all 0.3s ease; }
+      .footer-socials a:hover { background-color: var(--cor-destaque); color: #ffffff; transform: translateY(-3px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25); }
+      .footer-socials svg { width: 18px; height: 18px; fill: currentColor; }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper" id="mainWrapper" style="display: none;">
 
-  .and-mov-data {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #8a6428;
-  }
+      <!-- CABEÇALHO DINÂMICO -->
+      <div class="header" id="headerBox">
+        <img id="logoImg" class="logo-img" alt="Logo" style="display: none;">
+        <h1 class="logo-text" id="logoText" style="display: none;"></h1>
+        <p class="logo-subtext" id="logoSubtext" style="display: none;"></p>
+      </div>
 
-  .and-mov-titulo {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #111827;
-    margin-top: 2px;
-  }
+      <!-- TELA DE PORTAL DESATIVADO / MANUTENÇÃO -->
+      <div class="maintenance-box" id="telaManutencao">
+        <div class="maintenance-icon">⏳</div>
+        <h2>Portal Temporariamente Indisponível</h2>
+        <p>Este ambiente digital está passando por manutenção programada no momento. Em caso de urgência ou necessidade de atendimento imediato, entre em contato diretamente com nossa equipe pelo WhatsApp.</p>
+        <a id="btnWaManutencao" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-manutencao" style="display: none;">FALAR PELO WHATSAPP</a>
+      </div>
 
-  .and-mov-origem {
-    font-size: 0.75rem;
-    color: #64748b;
-    margin-top: 4px;
-  }
+      <div class="content-body" id="areaConteudo">
 
-  .and-paginacao {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 4px;
-  }
-</style>
+        <div id="telaLogin">
+          <h2>Acesso Restrito</h2>
+          <form onsubmit="fazerLogin(event)">
+            <div class="form-group">
+              <label>Seu CPF</label>
+              <input type="text" id="loginCpf" required maxlength="14" placeholder="000.000.000-00">
+            </div>
+            <div class="form-group">
+              <label>Código de Acesso (6 dígitos)</label>
+              <input type="password" id="loginSenha" required maxlength="6" placeholder="******">
+            </div>
+            <button type="submit" id="btnEntrar" class="btn-gold">ACESSAR PORTAL</button>
+            <div id="erroBox"></div>
+          </form>
+        </div>
 
-<div id="areaAndamentosPortal02" class="and-wrap">
-  <div class="and-header-row">
-    <h3 class="cinzel and-title">Meus Processos</h3>
-    <div class="and-actions">
-      <button type="button" id="btnAndVoltarLista" class="and-btn" style="display:none;" onclick="andamentosVoltarLista_()">
-        ← Todos os Processos
-      </button>
-      <button type="button" id="btnAndAtualizar" class="and-btn and-btn-primary" onclick="andamentosAtualizar_()">
-        ↻ Atualizar
-      </button>
+        <div id="telaPortal">
+
+          <div class="welcome-banner">
+            <h2><span id="saudacaoTempo">Olá</span>, Sr.(a) <span id="nomeCliente"></span>!</h2>
+            <p>Seja bem-vindo(a) à sua área segura. Escolha abaixo se deseja <strong>Enviar Documentos</strong> (para baixar suas declarações e encaminhar sua documentação ao escritório) ou <strong>Consultar Processos</strong> (para acompanhar seus processos e movimentações) com total sigilo e proteção de dados (LGPD).</p>
+          </div>
+
+          <!-- BARRA DE ABAS PÓS-LOGIN -->
+          <div class="portal-nav-tabs">
+            <button type="button" id="tabBtnDocs" class="portal-tab-btn" onclick="alternarAbaPortal02('documentos')">
+              Enviar Documentos
+            </button>
+            <button type="button" id="tabBtnProcessos" class="portal-tab-btn" onclick="alternarAbaPortal02('processos')">
+              Consultar Processos
+            </button>
+          </div>
+
+          <!-- ABA 1: ENVIAR DOCUMENTOS -->
+          <div id="abaEnviarDocumentos" style="display: none;">
+
+            <div class="docs-intro-note">
+              Na aba de documentos, quanto mais arquivos você puder enviar, melhor para o andamento do seu caso, evitando pausas desnecessárias; porém, se você identificar que algum detalhe ou documento não tem relação com o seu tipo de processo, basta marcar a opção <strong>"Não se aplica ao meu processo"</strong>.
+            </div>
+
+            <!-- SEÇÃO EM DESTAQUE NO TOPO: PROCURAÇÃO ASSINADA E CONTRATO ASSINADO -->
+            <div class="priority-box" id="secaoPrioritaria">
+              <div class="priority-header">
+                <h3 class="priority-title">
+                  <span style="color: var(--cor-destaque);">★</span> Procuração e Contrato Assinados
+                </h3>
+              </div>
+              <p class="priority-desc">
+                Esta é uma seção separada para subir apenas a <strong>Procuração Assinada</strong> e o <strong>Contrato Assinado</strong>. Assim que você gerar e assinar a procuração ou receber o contrato, pode enviar um ou outro ou ambos de uma vez por aqui — você pode assinar preferencialmente pelo <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a>. Se enviar novamente, o arquivo anterior será substituído sem duplicar.
+              </p>
+              <div class="priority-grid" id="grid-prioritarios"></div>
+              <div class="priority-actions">
+                <button type="button" id="btnEnviarPrioritarios" class="btn-priority-send" onclick="iniciarEnvioPrioritarios()">
+                  ENVIAR PROCURAÇÃO / CONTRATO ASSINADO
+                </button>
+                <div id="alertaPrioritarios"></div>
+                <div id="feedbackPrioritarios"></div>
+              </div>
+            </div>
+
+            <!-- ÁREA 1: GERAÇÃO DE DOCUMENTOS -->
+            <div class="section-divider">
+              <span style="color: var(--cor-destaque);">1.</span> Geração de Documentos
+            </div>
+            <div id="area-declaracoes" style="text-align: center; margin-bottom: 40px;">
+              <p style="margin: 0 auto 25px; max-width: 650px; color: #49505b; font-size: 15px; line-height: 1.6; text-align: justify;">
+                Selecione os botões abaixo para emitir a documentação jurídica personalizada para o seu caso. Recomendamos que a assinatura seja feita <strong>preferencialmente via <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="gov-link">Gov.br</a></strong> ou certificado digital. Se optar pela impressão e assinatura manual, digitalize o documento ou tire uma foto nítida e anexe no respectivo campo abaixo.
+              </p>
+              <div id="grid-botoes-declaracao" style="max-width: 450px; margin: 0 auto;"></div>
+            </div>
+
+            <!-- ÁREA 2: CARREGAMENTO E ENVIO DE DOCUMENTOS -->
+            <div class="section-divider">
+              <span style="color: var(--cor-destaque);">2.</span> Envio de Documentos e Provas
+            </div>
+
+            <div class="upload-grid" id="grid-documentos"></div>
+
+            <!-- SEÇÃO FINAL: OUTROS DOCUMENTOS -->
+            <div class="outros-docs-box" id="secaoOutrosDocumentos">
+              <div class="outros-docs-header">
+                <h3 class="priority-title">
+                  <span style="color: var(--cor-destaque);">📎</span> Outros Documentos
+                </h3>
+              </div>
+              <p class="outros-docs-desc">
+                Utilize este espaço para enviar documentos complementares ou adicionais que não se enquadrem nas categorias específicas anteriores.
+              </p>
+              <div id="grid-outros-documentos"></div>
+            </div>
+
+            <!-- PAINEL DE ENVIO FINAL COM TRAVA E BARRA DE PROGRESSO -->
+            <div class="submit-panel" id="painelEnvioFinal">
+              <p>
+                Após carregar todos os documentos obrigatórios nos cartões abaixo, clique no botão abaixo para concluir o envio ao escritório. Caso já tenha enviado algum documento anteriormente, ele já estará marcado em verde e você poderá enviar novos documentos ou provas a qualquer momento.
+              </p>
+
+              <div id="alertaFaltantes"></div>
+
+              <button type="button" id="btnEnviarTudo" class="btn-gold" onclick="iniciarEnvioEmLote()">
+                ENVIAR TODOS OS DOCUMENTOS
+              </button>
+
+              <div id="boxProgresso">
+                <div class="progress-track">
+                  <div class="progress-fill" id="barraProgresso"></div>
+                </div>
+                <div class="progress-label" id="textoProgresso">Preparando envio... 0%</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ABA 2: CONSULTAR PROCESSOS (CONECTADA A ./02_Andamentos.html) -->
+          <div id="abaConsultarProcessos" style="display: none;"></div>
+
+        </div>
+
+        <!-- TELA DE CONFIRMAÇÃO APÓS 100% -->
+        <div id="telaSucessoEnvio">
+          <div class="check-icon">✓</div>
+          <h2>Documentos Enviados com Sucesso!</h2>
+          <p style="font-size: 16px; color: #49505b; margin-top: 0;">
+            Obrigado, <strong id="nomeSucesso"></strong>! Toda a sua documentação foi recebida e organizada com segurança.
+          </p>
+          <div class="info-card-sucesso">
+            <strong style="color: var(--cor-destaque-hover);">1. Confirmação por E-mail:</strong> Enviamos um comprovante detalhado dos documentos recebidos para <strong id="emailSucesso" style="color: var(--cor-destaque-hover);"></strong>.<br><br>
+            <strong style="color: var(--cor-destaque-hover);">2. Próximo Passo:</strong> Nossa equipe jurídica já foi notificada e iniciará a análise da sua pasta.<br><br>
+            <span id="resumoArquivosSucesso" style="font-size: 13.5px; color: #49505b;"></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RODAPÉ COM CANAIS DINÂMICOS -->
+      <div class="footer-bar">
+        <div class="footer-brand" id="footerBrand">PORTAL DO CLIENTE</div>
+        <div class="footer-socials" id="footerSocials"></div>
+      </div>
     </div>
-  </div>
 
-  <div id="andStatusBox" class="and-status" style="display:none;"></div>
-  <div id="andListaProcessos" class="and-lista"></div>
-
-  <div id="andDetalheProcesso" class="and-detalhe" style="display:none;">
-    <div class="and-detalhe-topo">
-      <div>
-        <div id="andDetCnj" class="and-cnj"></div>
-        <div id="andDetSubtitulo" class="and-meta"></div>
-      </div>
-      <span id="andDetGrauBadge" class="and-badge"></span>
-    </div>
-
-    <div class="and-grid-campos">
-      <div class="and-campo-box">
-        <div class="and-campo-label">Número do Processo (CNJ)</div>
-        <div id="andCampoCnj" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Tribunal</div>
-        <div id="andCampoTribunal" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Grau</div>
-        <div id="andCampoGrau" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Órgão Julgador / Vara</div>
-        <div id="andCampoOrgao" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Classe Processual</div>
-        <div id="andCampoClasse" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Assuntos</div>
-        <div id="andCampoAssuntos" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Sistema</div>
-        <div id="andCampoSistema" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Data de Ajuizamento</div>
-        <div id="andCampoAjuizamento" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
-        <div class="and-campo-label">Última Atualização</div>
-        <div id="andCampoAtualizacao" class="and-campo-valor">—</div>
-      </div>
-    </div>
-
-    <div>
-      <h4 class="and-bloco-titulo">Partes Envolvidas</h4>
-      <div id="andDetPartes" class="and-partes"></div>
-    </div>
-
-    <div>
-      <h4 class="and-bloco-titulo">Linha Cronológica de Movimentações</h4>
-      <div id="andDetTimeline" class="and-timeline"></div>
-      <div id="andPaginacaoBox" class="and-paginacao" style="display:none;">
-        <span id="andPaginacaoInfo" class="and-meta"></span>
-        <div class="and-actions">
-          <button type="button" id="btnAndVerMais" class="and-btn and-btn-primary" onclick="andamentosVerMaisMovs_()">
-            Ver outras movimentações
-          </button>
-          <button type="button" id="btnAndRecolher" class="and-btn" style="display:none;" onclick="andamentosRecolherMovs_()">
-            Mostrar apenas as 3 mais recentes
-          </button>
+    <!-- MODAL: QUAL ADVOGADO TE ATENDEU? -->
+    <div id="modalAdvogadoProcuracao" class="modal-overlay-adv">
+      <div class="modal-box-adv">
+        <h3>Qual advogado te atendeu?</h3>
+        <p>Selecione o advogado responsável pelo seu atendimento para preencher corretamente a sua procuração.</p>
+        <select id="selectAdvogadoProcuracao">
+          <option value="">Carregando advogados...</option>
+        </select>
+        <div id="erroModalAdvogado" class="modal-adv-erro"></div>
+        <div class="modal-adv-actions">
+          <button type="button" class="btn-modal-cancel" onclick="fecharModalAdvogadoProcuracao()">Cancelar</button>
+          <button type="button" id="btnConfirmarProcuracao" class="btn-modal-confirm" onclick="confirmarGerarProcuracao()">Gerar Procuração</button>
         </div>
       </div>
     </div>
-  </div>
-</div>
 
-<script>
-  (function () {
-    const TAMANHO_PAGINA = 3;
+    <!-- LOADER INICIAL -->
+    <div id="telaCarregando">
+      <div class="spinner"></div>
+      <p style="font-family: 'Cinzel', serif; font-size: 16px; color: #121418; letter-spacing: 1px;">Carregando Portal do Cliente...</p>
+    </div>
 
-    const estado = window.__andamentosPortal02State || (window.__andamentosPortal02State = {
-      cpf: "",
-      processos: [],
-      processoAtual: null,
-      limiteVisivel: TAMANHO_PAGINA
-    });
+    <script>
+      var API_URL = 'https://script.google.com/macros/s/AKfycbzoCiKdb8zTVV55kbc4grq-7_qrE_ejtEisV2tSI4t01FS7u3g9A__n3EH1gzq7wXky/exec';
+      var urlParams = new URLSearchParams(window.location.search);
+      var perfilAtual = urlParams.get('p') || urlParams.get('perfil') || urlParams.get('advogado') || 'Alisson A. Oliveira';
 
-    function esc(v) {
-      return String(v || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+      var cpfLogado = "";
+      var nomeLogado = "";
+      var primeiroNomeLogado = "";
+      var registroCartoes = {};
+      var documentosJaEnviadosMap = {};
+      var documentosNaoAplicaveisSet = {};
+      var advogadosProcuracaoCache = [];
+      var procuracaoBtnIdPendente = "";
+      var envioEmAndamento = false;
+      var andamentosHtmlCarregado_ = false;
 
-    function mostrarStatus(msg, ehErro) {
-      const box = document.getElementById("andStatusBox");
-      if (!box) return;
-      if (!msg) {
-        box.style.display = "none";
-        box.textContent = "";
-        box.className = "and-status";
-        return;
-      }
-      box.style.display = "block";
-      box.textContent = msg;
-      box.className = ehErro ? "and-status err" : "and-status";
-    }
+      var PRIORITARIOS_IDS = ['proc-assinada', 'contrato-assinado'];
+      var SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA = ['rg', 'endereco'];
 
-    function obterCpfAtual() {
-      if (estado.cpf) return String(estado.cpf).replace(/\D/g, "");
-      if (typeof cpfLogado !== "undefined" && cpfLogado) return String(cpfLogado).replace(/\D/g, "");
-      const inp = document.getElementById("loginCpf") || document.getElementById("cpfBusca") || document.getElementById("inputCpf");
-      return inp ? String(inp.value || "").replace(/\D/g, "") : "";
-    }
-
-    function chamarServidor(acaoNome, payload, onOk, onErr) {
-      const body = Object.assign({ acao: acaoNome }, payload || {});
-      if (typeof chamarApiPost === "function") {
-        chamarApiPost(body).then(onOk).catch(onErr);
-        return;
-      }
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(onOk)
-          .withFailureHandler(onErr)[acaoNome](payload);
-        return;
-      }
-      onErr(new Error("Canal de comunicação indisponível."));
-    }
-
-    function renderLista() {
-      const cont = document.getElementById("andListaProcessos");
-      const lista = estado.processos || [];
-      if (!cont) return;
-      cont.style.display = "grid";
-
-      if (!lista.length) {
-        cont.innerHTML = '<div class="and-status">Nenhum processo com número CNJ encontrado para este cadastro.</div>';
-        return;
+      function escaparHtml02_(str) {
+        var amp = String.fromCharCode(38);
+        return String(str || '')
+          .replace(/&/g, amp + 'amp;')
+          .replace(/</g, amp + 'lt;')
+          .replace(/>/g, amp + 'gt;')
+          .replace(/"/g, amp + 'quot;');
       }
 
-      cont.innerHTML = lista.map(function (p) {
-        const cnj = esc(p.numeroProcesso || "—");
-        const area = esc(p.area || "Processo");
-        const trib = esc(p.tribunal || "Não informado");
-        const orgao = esc(p.orgao || "Não informado");
-        const ult = esc(p.ultimaMovimentacao || "Sem movimentações registradas");
-        const dataUlt = esc(p.ultimaDataBr || "—");
-        const idAlvo = esc(p.numeroProcesso || p.idProcesso || "");
-
-        return (
-          '<button type="button" class="and-card" onclick="andamentosAbrirDetalhe_(\'' + idAlvo + '\')">' +
-            '<div class="and-card-top">' +
-              '<span class="and-cnj">' + cnj + '</span>' +
-              '<span class="and-badge">' + area + '</span>' +
-            '</div>' +
-            '<div class="and-meta"><strong>' + trib + '</strong> • ' + orgao + '</div>' +
-            '<div class="and-meta">Último registro: ' + ult + ' (' + dataUlt + ')</div>' +
-          '</button>'
-        );
-      }).join("");
-    }
-
-    function renderTimeline() {
-      const p = estado.processoAtual;
-      const movs = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica : [];
-      const cont = document.getElementById("andDetTimeline");
-      const pagBox = document.getElementById("andPaginacaoBox");
-      const infoEl = document.getElementById("andPaginacaoInfo");
-      const btnMais = document.getElementById("btnAndVerMais");
-      const btnRecolher = document.getElementById("btnAndRecolher");
-
-      if (!cont) return;
-
-      if (!movs.length) {
-        cont.innerHTML = '<div class="and-mov-item"><div class="and-mov-titulo">Nenhuma movimentação processual registrada até o momento.</div></div>';
-        if (pagBox) pagBox.style.display = "none";
-        return;
+      function normalizarStatusPerfil02_(valor) {
+        return String(valor || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, ' ');
       }
 
-      const total = movs.length;
-      const limite = Math.min(estado.limiteVisivel, total);
-      const visiveis = movs.slice(0, limite);
+      function urlSegura02_(url, permitidos) {
+        var raw = String(url || '').trim();
+        if (!raw) return '';
+        var lower = raw.toLowerCase();
+        var lista = Array.isArray(permitidos) && permitidos.length ? permitidos : ['https:', 'http:'];
+        for (var i = 0; i < lista.length; i++) {
+          if (lower.indexOf(lista[i]) === 0) return raw;
+        }
+        return '';
+      }
 
-      cont.innerHTML = visiveis.map(function (m) {
-        return (
-          '<div class="and-mov-item">' +
-            '<div class="and-mov-data">' + esc(m.dataHoraBr || "—") + '</div>' +
-            '<div class="and-mov-titulo">' + esc(m.titulo || "Movimentação processual") + '</div>' +
-            '<div class="and-mov-origem">Origem: ' + esc(m.origem || "Processo") + '</div>' +
-          '</div>'
-        );
-      }).join("");
+      function idLogoSeguro02_(idVal) {
+        var limpo = String(idVal || '').trim();
+        return /^[a-zA-Z0-9_-]{15,80}$/.test(limpo) ? limpo : '';
+      }
 
-      if (total > TAMANHO_PAGINA) {
-        pagBox.style.display = "flex";
-        infoEl.textContent = "Exibindo " + limite + " de " + total + " movimentações";
-        const restantes = total - limite;
-        if (restantes > 0) {
-          btnMais.style.display = "inline-block";
-          btnMais.textContent = "Ver outras movimentações (+" + Math.min(TAMANHO_PAGINA, restantes) + ")";
+      function criarLinkSocial02_(href, titulo, svgPath) {
+        var a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.title = titulo;
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', svgPath);
+        svg.appendChild(path);
+        a.appendChild(svg);
+        return a;
+      }
+
+      function chamarApiPost(payload) {
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(function(res) { return res.json(); });
+      }
+
+      function executarScriptsFragmento02_(container) {
+        if (!container) return;
+        var scripts = Array.from(container.querySelectorAll('script'));
+        scripts.forEach(function(antigo) {
+          var novo = document.createElement('script');
+          Array.from(antigo.attributes).forEach(function(attr) {
+            novo.setAttribute(attr.name, attr.value);
+          });
+          novo.textContent = antigo.textContent || '';
+          antigo.parentNode.replaceChild(novo, antigo);
+        });
+      }
+
+      function alternarAbaPortal02(aba) {
+        var isDocs = (aba === 'documentos');
+        var isProc = (aba === 'processos');
+        var elDocs = document.getElementById('abaEnviarDocumentos');
+        var elProc = document.getElementById('abaConsultarProcessos');
+        var btnDocs = document.getElementById('tabBtnDocs');
+        var btnProc = document.getElementById('tabBtnProcessos');
+
+        if (elDocs) elDocs.style.display = isDocs ? 'block' : 'none';
+        if (elProc) elProc.style.display = isProc ? 'block' : 'none';
+        if (btnDocs) btnDocs.classList.toggle('active', isDocs);
+        if (btnProc) btnProc.classList.toggle('active', isProc);
+
+        if (isProc) {
+          carregarModuloAndamentos_();
+        }
+      }
+
+      function carregarModuloAndamentos_() {
+        var container = document.getElementById('abaConsultarProcessos');
+        if (!container) return;
+
+        if (andamentosHtmlCarregado_) {
+          if (typeof window.iniciarTelaAndamentosPortal02 === 'function') {
+            window.iniciarTelaAndamentosPortal02();
+          }
+          return;
+        }
+
+        container.innerHTML = '<div style="text-align:center;padding:40px 20px;"><div class="spinner"></div><p style="font-family:\'Cinzel\',serif;color:var(--cor-texto-principal);">Carregando consulta de processos...</p></div>';
+
+        fetch('./02_Andamentos.html', { cache: 'no-cache' })
+          .then(function(resp) {
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            return resp.text();
+          })
+          .then(function(html) {
+            container.innerHTML = html;
+            executarScriptsFragmento02_(container);
+            andamentosHtmlCarregado_ = true;
+            if (typeof window.iniciarTelaAndamentosPortal02 === 'function') {
+              window.iniciarTelaAndamentosPortal02();
+            }
+          })
+          .catch(function(err) {
+            container.innerHTML =
+              '<div style="background:#fdecea;color:#b71c1c;border:1px solid #e57373;padding:16px;border-radius:8px;text-align:center;">' +
+              'Não foi possível carregar <strong>02_Andamentos.html</strong> (' + escaparHtml02_(err.message) + ').' +
+              '</div>';
+          });
+      }
+
+      function aplicarTemaDinamico(cfg) {
+        if (!cfg) return;
+        perfilAtual = cfg.perfil || perfilAtual;
+
+        var corNome = cfg.corNome || cfg.nomeCorBase || (cfg.cabecalhoClaro ? '#2b2b2b' : '#e0e4e8');
+        var corFrase = cfg.corFrase || cfg.corSubtitulo || (cfg.cabecalhoClaro ? '#5f6773' : '#b8bec8');
+
+        var root = document.documentElement;
+        root.style.setProperty('--cor-principal', cfg.corPrincipal);
+        root.style.setProperty('--cor-texto-principal', cfg.corTextoPrincipal || cfg.corPrincipal);
+        root.style.setProperty('--cor-texto-botao', cfg.corTextoBotao || cfg.corTextoDestaque);
+        root.style.setProperty('--cor-destaque', cfg.corDestaque);
+        root.style.setProperty('--cor-destaque-hover', cfg.corDestaqueHover);
+        root.style.setProperty('--cor-texto-destaque', cfg.corTextoDestaque);
+        root.style.setProperty('--cor-fundo', cfg.corFundo);
+        root.style.setProperty('--cor-container', cfg.corContainer);
+        root.style.setProperty('--cor-rodape', cfg.corRodape);
+        root.style.setProperty('--cor-nome-titulo', corNome);
+        root.style.setProperty('--cor-frase-subtitulo', corFrase);
+
+        if (cfg.googleFontsUrl) {
+          var fontUrl = urlSegura02_(cfg.googleFontsUrl, ['https://fonts.googleapis.com/']);
+          if (fontUrl) {
+            document.getElementById('dynamicFonts').href = fontUrl;
+          }
+        }
+
+        if (cfg.nomeTexto) {
+          document.title = 'Portal do Cliente - ' + cfg.nomeTexto;
+        }
+
+        var headerBox = document.getElementById('headerBox');
+        if (cfg.cabecalhoClaro) {
+          headerBox.style.background = cfg.fundoCabecalho;
         } else {
-          btnMais.style.display = "none";
+          headerBox.style.background = 'radial-gradient(circle at 50% 38%, #3c424d 0%, #1d2026 55%, ' + cfg.fundoCabecalho + ' 100%)';
         }
-        btnRecolher.style.display = limite > TAMANHO_PAGINA ? "inline-block" : "none";
-      } else {
-        pagBox.style.display = "none";
+
+        var logoImg = document.getElementById('logoImg');
+        var apenasLogo = (!cfg.nomeHtml && !cfg.fraseHtml && !cfg.nomeTexto && !cfg.fraseTexto);
+        var idLogo = idLogoSeguro02_(cfg.logoId);
+        if (cfg.logoBase64 && String(cfg.logoBase64).indexOf('data:image/') === 0) {
+          logoImg.src = cfg.logoBase64;
+          logoImg.style.display = 'inline-block';
+          logoImg.style.maxWidth = apenasLogo ? '260px' : '120px';
+          logoImg.style.marginBottom = apenasLogo ? '0' : '20px';
+        } else if (idLogo) {
+          logoImg.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(idLogo) + '&sz=w600';
+          logoImg.style.display = 'inline-block';
+          logoImg.style.maxWidth = apenasLogo ? '260px' : '120px';
+          logoImg.style.marginBottom = apenasLogo ? '0' : '20px';
+        }
+
+        var logoText = document.getElementById('logoText');
+        if (cfg.nomeHtml) {
+          logoText.innerHTML = cfg.nomeHtml;
+          logoText.style.color = corNome;
+          logoText.style.display = 'block';
+        } else if (cfg.nomeTexto) {
+          logoText.innerText = cfg.nomeTexto;
+          logoText.style.color = corNome;
+          logoText.style.display = 'block';
+        }
+
+        var logoSubtext = document.getElementById('logoSubtext');
+        if (cfg.fraseHtml) {
+          logoSubtext.innerHTML = cfg.fraseHtml;
+          logoSubtext.style.color = corFrase;
+          logoSubtext.style.display = 'block';
+        } else if (cfg.fraseTexto) {
+          logoSubtext.innerText = cfg.fraseTexto;
+          logoSubtext.style.color = corFrase;
+          logoSubtext.style.display = 'block';
+        }
+
+        var footerBrand = document.getElementById('footerBrand');
+        footerBrand.innerText = cfg.nomeTexto
+          ? cfg.nomeTexto + (cfg.fraseTexto ? ' • ' + cfg.fraseTexto : '')
+          : 'PORTAL DO CLIENTE';
+
+        var socialsEl = document.getElementById('footerSocials');
+        socialsEl.innerHTML = '';
+
+        var waDigits = String(cfg.whatsapp || '').replace(/\D/g, '');
+        if (waDigits) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            'https://wa.me/' + waDigits,
+            'Fale pelo WhatsApp',
+            'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z'
+          ));
+        }
+        var igUrl = urlSegura02_(cfg.instagram);
+        if (igUrl) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            igUrl,
+            'Siga no Instagram',
+            'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z'
+          ));
+        }
+        var fbUrl = urlSegura02_(cfg.facebook);
+        if (fbUrl) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            fbUrl,
+            'Curta no Facebook',
+            'M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z'
+          ));
+        }
+        var liUrl = urlSegura02_(cfg.linkedin);
+        if (liUrl) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            liUrl,
+            'Conecte-se no LinkedIn',
+            'M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z'
+          ));
+        }
+        var ytUrl = urlSegura02_(cfg.youtube);
+        if (ytUrl) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            ytUrl,
+            'Inscreva-se no YouTube',
+            'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'
+          ));
+        }
+        var xLink = urlSegura02_(cfg.x);
+        if (xLink) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            xLink,
+            'Siga no X',
+            'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'
+          ));
+        }
+        var ttUrl = urlSegura02_(cfg.tiktok);
+        if (ttUrl) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            ttUrl,
+            'Siga no TikTok',
+            'M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z'
+          ));
+        }
+        var siteLink = urlSegura02_(cfg.siteUrl);
+        if (siteLink) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            siteLink,
+            'Visite o Site',
+            'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zm2.34-6H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z'
+          ));
+        }
+        var emailLimpo = String(cfg.emailContato || '').trim();
+        if (emailLimpo && emailLimpo.indexOf('@') !== -1 && !/[\r\n]/.test(emailLimpo)) {
+          socialsEl.appendChild(criarLinkSocial02_(
+            'mailto:' + encodeURIComponent(emailLimpo),
+            'Envie um E-mail',
+            'M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z'
+          ));
+        }
+
+        if (!cfg.ativo) {
+          document.getElementById('areaConteudo').style.display = 'none';
+          document.getElementById('telaManutencao').style.display = 'block';
+          if (waDigits) {
+            var btnWa = document.getElementById('btnWaManutencao');
+            btnWa.href = 'https://wa.me/' + waDigits;
+            btnWa.style.display = 'inline-block';
+          }
+        }
       }
-    }
 
-    function renderDetalhe() {
-      const p = estado.processoAtual;
-      if (!p) return;
+      window.addEventListener('DOMContentLoaded', function() {
+        fetch(API_URL + '?acao=config&p=' + encodeURIComponent(perfilAtual))
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            if (data && data.sucesso && data.cfg) {
+              aplicarTemaDinamico(data.cfg);
+            }
+            document.getElementById('telaCarregando').style.display = 'none';
+            document.getElementById('mainWrapper').style.display = 'block';
+          })
+          .catch(function() {
+            document.getElementById('telaCarregando').style.display = 'none';
+            document.getElementById('mainWrapper').style.display = 'block';
+          });
+      });
 
-      document.getElementById("andListaProcessos").style.display = "none";
-      document.getElementById("btnAndVoltarLista").style.display = "inline-block";
-      document.getElementById("andDetalheProcesso").style.display = "flex";
-
-      const assuntosTexto = Array.isArray(p.assuntos) && p.assuntos.length
-        ? p.assuntos.join(" • ")
-        : "Não informado";
-
-      document.getElementById("andDetCnj").textContent = p.numeroProcesso || "—";
-      document.getElementById("andDetSubtitulo").textContent = (p.area || "Processo") + " • " + (p.tribunal || "Não informado");
-      document.getElementById("andDetGrauBadge").textContent = p.grau || "Grau não informado";
-
-      document.getElementById("andCampoCnj").textContent = p.numeroProcesso || "—";
-      document.getElementById("andCampoTribunal").textContent = p.tribunal || "Não informado";
-      document.getElementById("andCampoGrau").textContent = p.grau || "Não informado";
-      document.getElementById("andCampoOrgao").textContent = p.orgao || "Não informado";
-      document.getElementById("andCampoClasse").textContent = p.classe || "Não informado";
-      document.getElementById("andCampoAssuntos").textContent = assuntosTexto;
-      document.getElementById("andCampoSistema").textContent = p.sistema || "Não informado";
-      document.getElementById("andCampoAjuizamento").textContent = p.dataAjuizamentoBr || "—";
-      document.getElementById("andCampoAtualizacao").textContent = p.ultimaAtualizacaoBr || "—";
-
-      const partes = Array.isArray(p.partes) ? p.partes : [];
-      const contPartes = document.getElementById("andDetPartes");
-      if (!partes.length) {
-        contPartes.innerHTML = '<div class="and-meta">Nenhuma parte informada.</div>';
-      } else {
-        contPartes.innerHTML = partes.map(function (pt) {
-          return '<div class="and-parte-chip"><strong>' + esc(pt.papel || "Parte") + ':</strong> ' + esc(pt.nome || "—") + '</div>';
-        }).join("");
+      var inputLoginCpfEl = document.getElementById('loginCpf');
+      if (inputLoginCpfEl) {
+        inputLoginCpfEl.addEventListener('input', function(e) {
+          var v = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})/);
+          e.target.value = !v[2] ? v[1] : v[1] + '.' + v[2] + (v[3] ? '.' + v[3] : '') + (v[4] ? '-' + v[4] : '');
+        });
       }
 
-      renderTimeline();
-    }
+      function fazerLogin(e) {
+        e.preventDefault();
+        var cpf = document.getElementById('loginCpf').value;
+        var senha = document.getElementById('loginSenha').value;
+        var btn = document.getElementById('btnEntrar');
+        var erro = document.getElementById('erroBox');
 
-    function carregarLista() {
-      const cpf = obterCpfAtual();
-      if (!cpf || cpf.length !== 11) {
-        mostrarStatus("CPF do cliente não identificado na sessão. Faça login novamente.", true);
-        return;
+        btn.disabled = true;
+        btn.innerText = "VERIFICANDO...";
+        erro.style.display = 'none';
+
+        chamarApiPost({ acao: 'validarLogin', cpf: cpf, senha: senha, perfilAtual: perfilAtual })
+          .then(function(res) {
+            if (res.sucesso) {
+              var hora = new Date().getHours();
+              var textoSaudacao = "Boa noite";
+              if (hora >= 5 && hora < 12) { textoSaudacao = "Bom dia"; }
+              else if (hora >= 12 && hora < 18) { textoSaudacao = "Boa tarde"; }
+              document.getElementById('saudacaoTempo').innerText = textoSaudacao;
+
+              cpfLogado = String(cpf).replace(/\D/g, '');
+              nomeLogado = res.nomeCompleto;
+              primeiroNomeLogado = res.nome;
+              document.getElementById('nomeCliente').innerText = res.nome;
+              documentosJaEnviadosMap = (res.documentosEnviados && typeof res.documentosEnviados === 'object')
+                ? res.documentosEnviados
+                : {};
+              advogadosProcuracaoCache = Array.isArray(res.advogadosProcuracao)
+                ? res.advogadosProcuracao
+                : [];
+
+              documentosNaoAplicaveisSet = {};
+              var listaNaoApl = Array.isArray(res.documentosNaoAplicaveis) ? res.documentosNaoAplicaveis : [];
+              for (var n = 0; n < listaNaoApl.length; n++) {
+                documentosNaoAplicaveisSet[normalizarStatusPerfil02_(listaNaoApl[n])] = true;
+              }
+
+              desenharCartoes(res.perfil);
+
+              document.getElementById('telaLogin').style.display = 'none';
+              document.getElementById('telaPortal').style.display = 'block';
+              alternarAbaPortal02('nenhuma');
+            } else {
+              btn.disabled = false;
+              btn.innerText = "ACESSAR PORTAL";
+              erro.innerText = res.mensagem;
+              erro.style.display = 'block';
+            }
+          })
+          .catch(function(err) {
+            btn.disabled = false;
+            btn.innerText = "ACESSAR PORTAL";
+            erro.innerText = "Erro de conexão com o servidor: " + err.message;
+            erro.style.display = 'block';
+          });
       }
 
-      mostrarStatus("Consultando processos vinculados...", false);
-      const cont = document.getElementById("andListaProcessos");
-      if (cont) cont.innerHTML = "";
+      function obterInfoJaEnviado_(idCartao, titulo) {
+        if (!documentosJaEnviadosMap) return null;
+        if (documentosJaEnviadosMap[idCartao]) return documentosJaEnviadosMap[idCartao];
+        if (titulo && documentosJaEnviadosMap[titulo]) return documentosJaEnviadosMap[titulo];
+        return null;
+      }
 
-      chamarServidor(
-        "listarProcessosClienteAndamentos",
-        { cpf: cpf },
-        function (res) {
-          if (!res || !res.sucesso) {
-            mostrarStatus((res && (res.erro || res.mensagem)) || "Não foi possível carregar os processos.", true);
+      function cartaoPermiteNaoAplica_(idCartao) {
+        return SEMPRE_OBRIGATORIOS_SEM_NAO_APLICA.indexOf(idCartao) === -1 && idCartao !== 'outros-documentos';
+      }
+
+      function cartaoEstaMarcadoNaoAplica_(idCartao, titulo) {
+        if (!cartaoPermiteNaoAplica_(idCartao)) return false;
+        if (documentosNaoAplicaveisSet[normalizarStatusPerfil02_(idCartao)]) return true;
+        if (titulo && documentosNaoAplicaveisSet[normalizarStatusPerfil02_(titulo)]) return true;
+        return false;
+      }
+
+      function coletarDocumentosNaoAplicaveis_() {
+        var lista = [];
+        for (var idCartao in registroCartoes) {
+          if (!Object.prototype.hasOwnProperty.call(registroCartoes, idCartao)) continue;
+          var info = registroCartoes[idCartao];
+          if (!info || info.prioritario || !cartaoPermiteNaoAplica_(idCartao)) continue;
+          var chk = document.getElementById('nao-aplica-' + idCartao);
+          if (chk && chk.checked) {
+            lista.push(idCartao);
+          }
+        }
+        return lista;
+      }
+
+      function alternarNaoAplicavelCartao_(idCartao) {
+        if (envioEmAndamento) return;
+        var info = registroCartoes[idCartao];
+        if (!info || !cartaoPermiteNaoAplica_(idCartao)) return;
+
+        var chk = document.getElementById('nao-aplica-' + idCartao);
+        var marcado = Boolean(chk && chk.checked);
+
+        if (marcado) {
+          documentosNaoAplicaveisSet[normalizarStatusPerfil02_(idCartao)] = true;
+          if (info.titulo) documentosNaoAplicaveisSet[normalizarStatusPerfil02_(info.titulo)] = true;
+          info.arquivos = [];
+        } else {
+          delete documentosNaoAplicaveisSet[normalizarStatusPerfil02_(idCartao)];
+          if (info.titulo) delete documentosNaoAplicaveisSet[normalizarStatusPerfil02_(info.titulo)];
+        }
+
+        atualizarEstadoVisualNaoAplicavel_(idCartao, marcado);
+        document.getElementById('alertaFaltantes').style.display = 'none';
+      }
+
+      function atualizarEstadoVisualNaoAplicavel_(idCartao, marcado) {
+        var info = registroCartoes[idCartao];
+        var jaEnviado = info ? obterInfoJaEnviado_(idCartao, info.titulo) : null;
+        var cardEl = document.getElementById('card-' + idCartao);
+        var badgeEl = document.getElementById('badge-card-' + idCartao);
+        var statusEl = document.getElementById('status-card-' + idCartao);
+        var listEl = document.getElementById('list-card-' + idCartao);
+
+        if (!cardEl) return;
+
+        if (marcado) {
+          if (listEl) listEl.innerHTML = '';
+          cardEl.classList.remove('missing-error', 'loaded', 'success', 'already-sent');
+          cardEl.classList.add('not-applicable');
+          if (badgeEl) {
+            badgeEl.className = 'badge-req badge-nao-aplica';
+            badgeEl.innerText = 'Não se aplica ao meu processo';
+          }
+          if (statusEl) {
+            statusEl.style.color = '#49505b';
+            statusEl.innerText = 'Marcado como "Não se aplica ao meu processo".';
+          }
+        } else {
+          cardEl.classList.remove('not-applicable');
+          if (jaEnviado) {
+            cardEl.classList.add('already-sent');
+            if (badgeEl) {
+              badgeEl.className = 'badge-req badge-enviado';
+              badgeEl.innerText = '✓ Já enviado';
+            }
+            if (statusEl) {
+              statusEl.style.color = '#1b5e20';
+              statusEl.innerText = '✓ Este documento já foi enviado anteriormente.';
+            }
+          } else if (info) {
+            if (badgeEl) {
+              badgeEl.className = info.obrigatorio ? 'badge-req badge-obrigatorio' : 'badge-req badge-opcional';
+              badgeEl.innerText = info.obrigatorio ? 'Obrigatório' : 'Opcional';
+            }
+            if (statusEl) {
+              statusEl.style.color = '#8c939d';
+              statusEl.innerText = 'Aguardando arquivo...';
+            }
+          }
+        }
+      }
+
+      function desenharCartoes(perfil) {
+        var gridPrioritarios = document.getElementById('grid-prioritarios');
+        var gridDocumentos = document.getElementById('grid-documentos');
+        var gridOutros = document.getElementById('grid-outros-documentos');
+        var gridBotoes = document.getElementById('grid-botoes-declaracao');
+        gridPrioritarios.innerHTML = '';
+        gridDocumentos.innerHTML = '';
+        gridOutros.innerHTML = '';
+        gridBotoes.innerHTML = '';
+        registroCartoes = {};
+
+        var cartoesDocumentos = [];
+        var cartoesDeclaracoes = [];
+
+        var p = perfil || {};
+        var trabNorm = normalizarStatusPerfil02_(p.trabalho);
+        var irNorm = normalizarStatusPerfil02_(p.ir);
+        var patNorm = normalizarStatusPerfil02_(p.patrimonio);
+        var ecNorm = normalizarStatusPerfil02_(p.estadoCivil);
+        var conjugeNaoSeAplica = Boolean(p.conjugeNaoSeAplica);
+
+        function buildCardHtml(id, titulo, subtitulo, obrigatorio, multiplo, ehDestaque, mostrarBadge, ehPrioritario) {
+          var jaEnviado = obterInfoJaEnviado_(id, titulo);
+          var marcadoNaoAplica = !ehPrioritario && cartaoEstaMarcadoNaoAplica_(id, titulo);
+          var permiteNaoAplica = !ehPrioritario && cartaoPermiteNaoAplica_(id);
+
+          var classeDestaque = ehDestaque ? ' highlight' : '';
+          var classeEnviado = (!marcadoNaoAplica && jaEnviado) ? ' already-sent' : '';
+          var classeNaoAplica = marcadoNaoAplica ? ' not-applicable' : '';
+
+          var badgeHtml = '';
+          if (mostrarBadge !== false) {
+            if (marcadoNaoAplica) {
+              badgeHtml = '<span class="badge-req badge-nao-aplica" id="badge-card-' + id + '">Não se aplica ao meu processo</span>';
+            } else if (jaEnviado) {
+              badgeHtml = '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>';
+            } else {
+              badgeHtml = obrigatorio
+                ? '<span class="badge-req badge-obrigatorio" id="badge-card-' + id + '">Obrigatório</span>'
+                : '<span class="badge-req badge-opcional" id="badge-card-' + id + '">Opcional</span>';
+            }
+          } else if (jaEnviado) {
+            badgeHtml = '<span class="badge-req badge-enviado" id="badge-card-' + id + '">✓ Já enviado</span>';
+          }
+
+          var attrMultiple = multiplo ? 'multiple' : '';
+          var textoBotao = jaEnviado
+            ? (multiplo ? 'Reenviar / Selecionar Arquivo(s)' : 'Reenviar / Selecionar Arquivo')
+            : (multiplo ? 'Selecionar Arquivo(s)' : 'Selecionar Arquivo');
+
+          var statusInicial = marcadoNaoAplica
+            ? 'Marcado como "Não se aplica ao meu processo".'
+            : (jaEnviado
+                ? '✓ Este documento já foi enviado anteriormente.'
+                : 'Aguardando arquivo...');
+
+          var bannerEnviadoHtml = jaEnviado
+            ? '<div class="sent-banner" id="sent-banner-' + id + '">✓ Documento já enviado ao escritório' +
+              (jaEnviado.nomeSalvo ? ' (' + escaparHtml02_(jaEnviado.nomeSalvo) + ')' : '') +
+              '. Você pode reenviar para substituir.</div>'
+            : '<div class="sent-banner" id="sent-banner-' + id + '" style="display:none;"></div>';
+
+          var naoAplicaHtml = permiteNaoAplica
+            ? '<div class="nao-aplica-box">' +
+                '<label class="nao-aplica-check">' +
+                  '<input type="checkbox" id="nao-aplica-' + id + '"' + (marcadoNaoAplica ? ' checked' : '') + ' onchange="alternarNaoAplicavelCartao_(\'' + id + '\')">' +
+                  '<span>Não se aplica ao meu processo</span>' +
+                '</label>' +
+              '</div>'
+            : '';
+
+          return `
+            <div class="upload-card${classeDestaque}${classeEnviado}${classeNaoAplica}" id="card-${id}">
+              <div>${badgeHtml}<h4>${escaparHtml02_(titulo)}</h4><p>${escaparHtml02_(subtitulo)}</p></div>
+              <div>
+                <label class="upload-btn" id="btn-label-card-${id}">
+                  ${textoBotao}
+                  <input type="file" ${attrMultiple} onchange="carregarNaFila(this, '${id}')">
+                </label>
+                <div class="status-text" id="status-card-${id}">${statusInicial}</div>
+                ${bannerEnviadoHtml}
+                <div class="file-list" id="list-card-${id}"></div>
+                ${naoAplicaHtml}
+              </div>
+            </div>`;
+        }
+
+        function addPriorityCard(id, titulo, subtitulo, multiplo = false) {
+          registroCartoes[id] = {
+            id: id,
+            titulo: titulo,
+            obrigatorio: false,
+            multiplo: multiplo,
+            prioritario: true,
+            arquivos: []
+          };
+          gridPrioritarios.innerHTML += buildCardHtml(id, titulo, subtitulo, false, multiplo, true, false, true);
+        }
+
+        function addCard(id, titulo, subtitulo, obrigatorio = true, multiplo = false, ehDestaque = false, ehDeclaracao = false) {
+          registroCartoes[id] = {
+            id: id,
+            titulo: titulo,
+            obrigatorio: obrigatorio,
+            multiplo: multiplo,
+            prioritario: false,
+            arquivos: []
+          };
+          var itemConfig = {
+            id: id,
+            titulo: titulo,
+            subtitulo: subtitulo,
+            obrigatorio: obrigatorio,
+            multiplo: multiplo,
+            ehDestaque: ehDestaque
+          };
+          if (ehDeclaracao) {
+            cartoesDeclaracoes.push(itemConfig);
+          } else {
+            cartoesDocumentos.push(itemConfig);
+          }
+        }
+
+        function addDeclaracao(id, titulo, codigoId) {
+          var btnHtml = `<button id="btn-dec-${codigoId}" class="btn-gerar" onclick="gerarDeclaracao('${codigoId}', 'btn-dec-${codigoId}')">📄 GERAR ${escaparHtml02_(titulo)}</button>`;
+          gridBotoes.innerHTML += btnHtml;
+        }
+
+        addPriorityCard('proc-assinada', 'Procuração Assinada', 'Anexe a procuração assinada (Gov.br, digital ou manuscrita)', false);
+        addPriorityCard('contrato-assinado', 'Contrato Assinado', 'Anexe o contrato assinado referente ao seu atendimento', false);
+
+        addDeclaracao('procuracao', 'PROCURAÇÃO AD JUDICIA', 'Procuracao');
+        addDeclaracao('hipossuficiencia', 'DECLARAÇÃO DE HIPOSSUFICIÊNCIA', 'Hipossuficiencia');
+
+        // 1. Documentos e comprovantes principais (RG/CNH e Comprovante de Endereço sempre obrigatórios e arquivo único)
+        addCard('rg', 'RG/CNH', 'Frente e verso legível (ou versão digital) — 1 arquivo', true, false);
+        addCard('endereco', 'Comprovante de Endereço', 'Conta de água, luz ou internet mais recente — 1 arquivo', true, false);
+        addCard('registrato', 'Relatório do Registrato (CCS)', 'Documento(s) do Banco Central (Meu BC)', true, true);
+        addCard('extratos', 'Extratos Bancários', 'Últimos 3 meses (Conta Corrente e Poupança)', true, true);
+
+        if (trabNorm === 'clt') {
+          addCard('carteira-trabalho', 'Carteira de Trabalho', 'CTPS Digital ou páginas de identificação e contratos', true, true, false);
+          addCard('holerites', '3 Últimos Holerites', 'Contracheques recentes', true, true);
+          addCard('contrato-trabalho', 'Contrato de Trabalho', 'Cópia do contrato de trabalho, se possuir', true, false);
+        } else if (trabNorm === 'pj' || trabNorm === 'pessoa juridica') {
+          addCard('contrato-servicos-pj', 'Contrato de Prestação de Serviços', 'Contrato de prestação de serviços vigente ou referente ao caso', true, false, true);
+        } else if (trabNorm === 'aposentado') {
+          addDeclaracao('dec-aposentadoria', 'DECLARAÇÃO DE APOSENTADORIA', 'Aposentadoria');
+          addCard('dec-aposentadoria-upload', 'Declaração de Aposentadoria', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+          addCard('inss', 'Extrato do INSS', 'Comprovante do benefício', true, false);
+        } else if (trabNorm === 'autonomo') {
+          addDeclaracao('dec-autonomo', 'DECLARAÇÃO DE ATIVIDADE PROFISSIONAL E RENDA', 'AtividadeAutonoma');
+          addCard('dec-autonomo-upload', 'Declaração de Atividade Profissional e Renda', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+        } else if (trabNorm === 'afastado') {
+          addDeclaracao('dec-afastamento', 'DECLARAÇÃO DE AFASTAMENTO LABORAL', 'AfastamentoLaboral');
+          addCard('dec-afast-upload', 'Declaração de Afastamento Laboral', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+          addCard('comprovante-afastamento', 'Atestado ou Extrato INSS', 'Se houver no caso', true, false);
+        } else if (trabNorm === 'beneficio social') {
+          addDeclaracao('dec-beneficio', 'DECLARAÇÃO DE BENEFÍCIO SOCIAL', 'BeneficioSocial');
+          addCard('dec-beneficio-upload', 'Declaração de Benefício Social', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+        } else if (trabNorm === 'sem renda fixa') {
+          addDeclaracao('dec-semvinculo', 'DECLARAÇÃO DE AUSÊNCIA DE VÍNCULO', 'AusenciaVinculo');
+          addCard('dec-semvinculo-upload', 'Declaração de Ausência de Vínculo', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+        }
+
+        if (irNorm === 'declarante') {
+          addCard('dirpf', 'Imposto de Renda (DIRPF)', 'Declaração Completa + Recibo', true, false);
+        } else {
+          addCard('certidao-ir', 'Certidão de Regularidade (IR)', 'Emitida no site da Receita', true, false);
+        }
+
+        if (patNorm === 'apenas imoveis' || patNorm === 'ambos') {
+          addCard('matricula', 'Matrícula ou Contrato de Imóvel', 'Documentação dos imóveis', true, true);
+        }
+        if (patNorm === 'apenas veiculos' || patNorm === 'ambos') {
+          addCard('crlv', 'Documento do Veículo (CRLV)', 'CRLV de cada veículo', true, true);
+        }
+
+        if (patNorm === 'nenhum') {
+          addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO DE INEXISTÊNCIA DE IMÓVEIS', 'InexistenciaImoveis');
+          addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+          addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO DE INEXISTÊNCIA DE VEÍCULOS', 'InexistenciaVeiculos');
+          addCard('up-inexist-veiculos', 'Declaração de Inexistência de Veículos', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+        } else if (patNorm === 'apenas imoveis') {
+          addDeclaracao('dec-bens-veiculos', 'DECLARAÇÃO DE INEXISTÊNCIA DE VEÍCULOS', 'InexistenciaVeiculos');
+          addCard('up-inexist-veiculos', 'Declaração de Inexistência de Veículos', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+        } else if (patNorm === 'apenas veiculos') {
+          addDeclaracao('dec-bens-imoveis', 'DECLARAÇÃO DE INEXISTÊNCIA DE IMÓVEIS', 'InexistenciaImoveis');
+          addCard('up-inexist-imoveis', 'Declaração de Inexistência de Imóveis', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+        }
+
+        if ((ecNorm.indexOf('casado') !== -1 || ecNorm.indexOf('estavel') !== -1) && !conjugeNaoSeAplica) {
+          addCard('casamento', 'Certidão de Casamento', 'Atualizada (ou documento de União Estável)', true, false);
+          addCard('rg-conjuge', 'RG ou CNH do Cônjuge', 'Frente e verso legível', true, false, true);
+          addCard('registrato-conjuge', 'Relatório do Registrato do Cônjuge', 'Documento(s) do Banco Central (Meu BC)', true, true, true);
+          addCard('extrato-conjuge', 'Extratos Bancários do Cônjuge', 'Últimos 3 meses', true, true, true);
+        }
+
+        addCard('provas', 'Provas do Caso', 'Contratos, prints, fotos ou recibos relacionados', true, true);
+
+        // 2. Declarações sempre ao final
+        addCard('hipo-assinada', 'Declaração de Hipossuficiência', 'Anexe o documento gerado acima devidamente assinado', true, false, false, true);
+
+        var listaOrdenadaFinal = cartoesDocumentos.concat(cartoesDeclaracoes);
+        for (var idxCard = 0; idxCard < listaOrdenadaFinal.length; idxCard++) {
+          var itemC = listaOrdenadaFinal[idxCard];
+          gridDocumentos.innerHTML += buildCardHtml(
+            itemC.id,
+            itemC.titulo,
+            itemC.subtitulo,
+            itemC.obrigatorio,
+            itemC.multiplo,
+            itemC.ehDestaque,
+            true,
+            false
+          );
+        }
+
+        // 3. Seção final opcional: Outros Documentos
+        registroCartoes['outros-documentos'] = {
+          id: 'outros-documentos',
+          titulo: 'Outros Documentos',
+          obrigatorio: false,
+          multiplo: true,
+          prioritario: false,
+          arquivos: []
+        };
+        gridOutros.innerHTML = buildCardHtml(
+          'outros-documentos',
+          'Outros Documentos',
+          'Você pode selecionar um ou mais arquivos sem destino específico',
+          false,
+          true,
+          false,
+          true,
+          false
+        );
+      }
+
+      function carregarNaFila(inputElement, idCartao) {
+        if (envioEmAndamento) return;
+
+        var infoCartao = registroCartoes[idCartao];
+        if (!infoCartao) return;
+
+        if (!infoCartao.prioritario && cartaoEstaMarcadoNaoAplica_(idCartao, infoCartao.titulo)) {
+          inputElement.value = "";
+          return;
+        }
+
+        var arquivosSelecionados = Array.from(inputElement.files);
+        if (arquivosSelecionados.length === 0) return;
+
+        if (!infoCartao.multiplo) {
+          infoCartao.arquivos = [arquivosSelecionados[0]];
+        } else {
+          for (var i = 0; i < arquivosSelecionados.length; i++) {
+            infoCartao.arquivos.push(arquivosSelecionados[i]);
+          }
+        }
+
+        inputElement.value = "";
+        atualizarVisualCartao(idCartao);
+        document.getElementById('alertaFaltantes').style.display = 'none';
+        document.getElementById('alertaPrioritarios').style.display = 'none';
+      }
+
+      function removerArquivoDaFila(idCartao, indiceArquivo) {
+        if (envioEmAndamento) return;
+        var infoCartao = registroCartoes[idCartao];
+        if (!infoCartao) return;
+
+        infoCartao.arquivos.splice(indiceArquivo, 1);
+        atualizarVisualCartao(idCartao);
+      }
+
+      function marcarCartaoComoEnviadoVisual_(idCartao, nomeSalvo) {
+        var infoCartao = registroCartoes[idCartao];
+        var titulo = infoCartao ? infoCartao.titulo : idCartao;
+
+        documentosJaEnviadosMap[idCartao] = {
+          tipoDoc: titulo,
+          nomeSalvo: nomeSalvo || '',
+          enviadoEm: new Date().toISOString()
+        };
+        if (titulo) {
+          documentosJaEnviadosMap[titulo] = documentosJaEnviadosMap[idCartao];
+        }
+
+        var cardEl = document.getElementById('card-' + idCartao);
+        var statusEl = document.getElementById('status-card-' + idCartao);
+        var badgeEl = document.getElementById('badge-card-' + idCartao);
+        var bannerEl = document.getElementById('sent-banner-' + idCartao);
+        var labelBtnEl = document.getElementById('btn-label-card-' + idCartao);
+        var listEl = document.getElementById('list-card-' + idCartao);
+
+        if (listEl) {
+          listEl.innerHTML = '';
+        }
+        if (cardEl) {
+          cardEl.classList.remove('missing-error', 'loaded', 'success', 'not-applicable');
+          cardEl.classList.add('already-sent');
+        }
+        if (badgeEl) {
+          badgeEl.className = 'badge-req badge-enviado';
+          badgeEl.innerText = '✓ Já enviado';
+        }
+        if (labelBtnEl && infoCartao) {
+          var inputEl = labelBtnEl.querySelector('input[type="file"]');
+          var novoTexto = infoCartao.multiplo ? 'Reenviar / Selecionar Arquivo(s)' : 'Reenviar / Selecionar Arquivo';
+          if (inputEl) {
+            labelBtnEl.innerHTML = novoTexto + '<input type="file" ' + (infoCartao.multiplo ? 'multiple' : '') + ' onchange="carregarNaFila(this, \'' + idCartao + '\')">';
+          }
+        }
+        if (statusEl) {
+          statusEl.style.color = '#1b5e20';
+          statusEl.innerText = '✓ Este documento já foi enviado anteriormente.';
+        }
+        if (bannerEl) {
+          bannerEl.style.display = 'block';
+          bannerEl.innerHTML = '✓ Documento já enviado ao escritório' +
+            (nomeSalvo ? ' (' + escaparHtml02_(nomeSalvo) + ')' : '') +
+            '. Você pode reenviar para substituir.';
+        }
+      }
+
+      function atualizarVisualCartao(idCartao) {
+        var infoCartao = registroCartoes[idCartao];
+        var cardEl = document.getElementById('card-' + idCartao);
+        var statusEl = document.getElementById('status-card-' + idCartao);
+        var listEl = document.getElementById('list-card-' + idCartao);
+        var jaEnviado = obterInfoJaEnviado_(idCartao, infoCartao ? infoCartao.titulo : '');
+        var marcadoNaoAplica = !infoCartao.prioritario && cartaoEstaMarcadoNaoAplica_(idCartao, infoCartao.titulo);
+
+        cardEl.classList.remove('missing-error', 'loaded', 'success', 'not-applicable');
+        if (marcadoNaoAplica) {
+          cardEl.classList.add('not-applicable');
+          listEl.innerHTML = '';
+          statusEl.style.color = '#49505b';
+          statusEl.innerText = 'Marcado como "Não se aplica ao meu processo".';
+          return;
+        }
+
+        if (jaEnviado) {
+          cardEl.classList.add('already-sent');
+        }
+        listEl.innerHTML = '';
+
+        if (infoCartao.arquivos.length === 0) {
+          statusEl.style.color = jaEnviado ? '#1b5e20' : '#8c939d';
+          statusEl.innerText = jaEnviado
+            ? '✓ Este documento já foi enviado anteriormente.'
+            : 'Aguardando arquivo...';
+          return;
+        }
+
+        cardEl.classList.add('loaded');
+        statusEl.style.color = 'var(--cor-destaque-hover)';
+        statusEl.innerText = jaEnviado
+          ? '✓ Novo arquivo selecionado (substituirá o anterior)'
+          : '✓ Carregado (aguardando envio)';
+
+        for (var i = 0; i < infoCartao.arquivos.length; i++) {
+          var item = document.createElement('div');
+          item.className = 'file-item';
+          item.innerHTML =
+            '<span title="' + escaparHtml02_(infoCartao.arquivos[i].name) + '">📄 ' + escaparHtml02_(infoCartao.arquivos[i].name) + '</span>' +
+            '<button type="button" class="btn-remove-file" title="Remover arquivo" onclick="removerArquivoDaFila(\'' + idCartao + '\', ' + i + ')">✕</button>';
+          listEl.appendChild(item);
+        }
+      }
+
+      function enviarItemUnicoPromessa_(itemFila, suprimirEmailPrioritario) {
+        return new Promise(function(resolve, reject) {
+          var leitor = new FileReader();
+          leitor.onload = function(e) {
+            var payload = {
+              perfilAtual: perfilAtual,
+              bytes: e.target.result.split(',')[1],
+              mimeType: itemFila.arquivo.type,
+              nomeOriginal: itemFila.arquivo.name,
+              tipoDoc: itemFila.tipoDoc,
+              idCartao: itemFila.idCartao,
+              cpf: cpfLogado,
+              nomeCompleto: nomeLogado,
+              suprimirEmailPrioritario: Boolean(suprimirEmailPrioritario)
+            };
+
+            chamarApiPost({ acao: 'salvarDocumento', dados: payload })
+              .then(function(res) {
+                if (res && res.sucesso) {
+                  resolve(res);
+                } else {
+                  reject(new Error((res && res.mensagem) || 'Falha ao enviar documento.'));
+                }
+              })
+              .catch(function(err) {
+                reject(err);
+              });
+          };
+          leitor.onerror = function() {
+            reject(new Error('Falha ao ler o arquivo selecionado.'));
+          };
+          leitor.readAsDataURL(itemFila.arquivo);
+        });
+      }
+
+      function iniciarEnvioPrioritarios() {
+        if (envioEmAndamento) return;
+
+        var alertaPrio = document.getElementById('alertaPrioritarios');
+        var feedbackPrio = document.getElementById('feedbackPrioritarios');
+        alertaPrio.style.display = 'none';
+        feedbackPrio.style.display = 'none';
+
+        var filaPrio = [];
+        for (var i = 0; i < PRIORITARIOS_IDS.length; i++) {
+          var idP = PRIORITARIOS_IDS[i];
+          var infoP = registroCartoes[idP];
+          if (infoP && infoP.arquivos.length > 0) {
+            for (var j = 0; j < infoP.arquivos.length; j++) {
+              filaPrio.push({
+                idCartao: idP,
+                tipoDoc: infoP.titulo,
+                arquivo: infoP.arquivos[j]
+              });
+            }
+          }
+        }
+
+        if (filaPrio.length === 0) {
+          alertaPrio.innerHTML = '<strong>Atenção:</strong> Selecione a Procuração Assinada e/ou o Contrato Assinado antes de clicar em enviar.';
+          alertaPrio.style.display = 'block';
+          return;
+        }
+
+        envioEmAndamento = true;
+        var btnPrio = document.getElementById('btnEnviarPrioritarios');
+        btnPrio.disabled = true;
+        btnPrio.innerText = 'ENVIANDO...';
+
+        var idx = 0;
+        var enviadosSucesso = [];
+        var itensParaNotificar = [];
+
+        function proximoPrio() {
+          if (idx >= filaPrio.length) {
+            chamarApiPost({
+              acao: 'notificarEnvioPrioritarios',
+              cpf: cpfLogado,
+              itensEnviados: itensParaNotificar,
+              perfilAtual: perfilAtual
+            }).catch(function() {});
+
+            envioEmAndamento = false;
+            btnPrio.disabled = false;
+            btnPrio.innerText = 'ENVIAR PROCURAÇÃO / CONTRATO ASSINADO';
+
+            for (var k = 0; k < PRIORITARIOS_IDS.length; k++) {
+              var idLimpo = PRIORITARIOS_IDS[k];
+              if (registroCartoes[idLimpo] && registroCartoes[idLimpo].arquivos.length > 0) {
+                registroCartoes[idLimpo].arquivos = [];
+                var listP = document.getElementById('list-card-' + idLimpo);
+                if (listP) listP.innerHTML = '';
+              }
+            }
+
+            feedbackPrio.innerHTML = '✓ Enviado com sucesso (' + escaparHtml02_(enviadosSucesso.join(', ')) + '). O arquivo anterior foi substituído sem duplicar e o cartão já consta como enviado.';
+            feedbackPrio.style.display = 'block';
             return;
           }
-          estado.processos = Array.isArray(res.processos) ? res.processos : [];
-          mostrarStatus("", false);
-          renderLista();
-        },
-        function (err) {
-          mostrarStatus("Falha ao consultar os processos: " + ((err && err.message) || "erro de conexão"), true);
+
+          var atual = filaPrio[idx];
+          var statusEl = document.getElementById('status-card-' + atual.idCartao);
+          if (statusEl) {
+            statusEl.style.color = 'var(--cor-destaque-hover)';
+            statusEl.innerText = 'Enviando e substituindo no escritório...';
+          }
+
+          enviarItemUnicoPromessa_(atual, true)
+            .then(function(res) {
+              var nomeSalvo = res.nomeSalvo || atual.tipoDoc;
+              enviadosSucesso.push(atual.tipoDoc);
+              itensParaNotificar.push({ tipoDoc: atual.tipoDoc, nomeSalvo: nomeSalvo });
+              marcarCartaoComoEnviadoVisual_(atual.idCartao, nomeSalvo);
+              idx++;
+              proximoPrio();
+            })
+            .catch(function(err) {
+              envioEmAndamento = false;
+              btnPrio.disabled = false;
+              btnPrio.innerText = 'ENVIAR PROCURAÇÃO / CONTRATO ASSINADO';
+              if (statusEl) {
+                statusEl.style.color = '#b71c1c';
+                statusEl.innerText = 'Erro: ' + err.message;
+              }
+              alertaPrio.innerHTML = '<strong>Erro no envio:</strong> ' + escaparHtml02_(err.message);
+              alertaPrio.style.display = 'block';
+            });
         }
-      );
-    }
 
-    function abrirDetalhe(numeroProcesso) {
-      const cpf = obterCpfAtual();
-      estado.limiteVisivel = TAMANHO_PAGINA;
-      mostrarStatus("Atualizando dados do processo...", false);
+        proximoPrio();
+      }
 
-      chamarServidor(
-        "obterAndamentosProcessoDataJud",
-        { cpf: cpf, numeroProcesso: numeroProcesso },
-        function (res) {
-          if (!res || !res.sucesso || !res.processo) {
-            mostrarStatus((res && (res.erro || res.mensagem)) || "Não foi possível carregar os detalhes do processo.", true);
+      function iniciarEnvioEmLote() {
+        if (envioEmAndamento) return;
+
+        var faltantes = [];
+        var filaSecaoBaixo = [];
+        var filaPrioritariosAnexados = [];
+        var listaNaoAplicaveis = coletarDocumentosNaoAplicaveis_();
+
+        for (var idCartao in registroCartoes) {
+          if (Object.prototype.hasOwnProperty.call(registroCartoes, idCartao)) {
+            var info = registroCartoes[idCartao];
+
+            if (info.prioritario) {
+              for (var p = 0; p < info.arquivos.length; p++) {
+                filaPrioritariosAnexados.push({
+                  idCartao: idCartao,
+                  tipoDoc: info.titulo,
+                  arquivo: info.arquivos[p]
+                });
+              }
+              continue;
+            }
+
+            var cardEl = document.getElementById('card-' + idCartao);
+            var jaEnviado = obterInfoJaEnviado_(idCartao, info.titulo);
+            var marcadoNaoAplica = cartaoEstaMarcadoNaoAplica_(idCartao, info.titulo);
+
+            if (marcadoNaoAplica) {
+              cardEl.classList.remove('missing-error');
+              continue;
+            }
+
+            if (info.obrigatorio && info.arquivos.length === 0 && !jaEnviado) {
+              faltantes.push(info.titulo);
+              cardEl.classList.add('missing-error');
+              document.getElementById('status-card-' + idCartao).innerText = "⚠ Documento obrigatório pendente";
+            } else {
+              cardEl.classList.remove('missing-error');
+              for (var j = 0; j < info.arquivos.length; j++) {
+                filaSecaoBaixo.push({
+                  idCartao: idCartao,
+                  tipoDoc: info.titulo,
+                  arquivo: info.arquivos[j]
+                });
+              }
+            }
+          }
+        }
+
+        var alertaEl = document.getElementById('alertaFaltantes');
+
+        if (faltantes.length > 0) {
+          var listaHtml = '<strong>Atenção:</strong> Antes de enviar, anexe os seguintes documentos obrigatórios que ainda estão faltando:<ul>';
+          for (var f = 0; f < faltantes.length; f++) {
+            listaHtml += '<li>' + escaparHtml02_(faltantes[f]) + '</li>';
+          }
+          listaHtml += '</ul>';
+          alertaEl.innerHTML = listaHtml;
+          alertaEl.style.display = 'block';
+          return;
+        }
+
+        var filaCompleta = filaPrioritariosAnexados.concat(filaSecaoBaixo);
+
+        if (filaCompleta.length === 0 && listaNaoAplicaveis.length === 0) {
+          alertaEl.innerHTML = '<strong>Atenção:</strong> Selecione pelo menos um novo documento ou marque "Não se aplica ao meu processo" nos itens que não cabem ao seu caso.';
+          alertaEl.style.display = 'block';
+          return;
+        }
+
+        alertaEl.style.display = 'none';
+        envioEmAndamento = true;
+
+        var btnEnviar = document.getElementById('btnEnviarTudo');
+        btnEnviar.disabled = true;
+        btnEnviar.innerText = "ENVIANDO DOCUMENTOS...";
+
+        var boxProgresso = document.getElementById('boxProgresso');
+        var barra = document.getElementById('barraProgresso');
+        var textoProg = document.getElementById('textoProgresso');
+        boxProgresso.style.display = 'block';
+        barra.style.width = '0%';
+        textoProg.innerText = 'Iniciando transferência segura... 0%';
+
+        var total = filaCompleta.length;
+        var indiceAtual = 0;
+        var arquivosSalvosNomes = [];
+
+        function enviarProximoDaFila() {
+          if (indiceAtual >= total) {
+            barra.style.width = '100%';
+            textoProg.innerText = '100% — Finalizando e enviando confirmações por e-mail...';
+
+            chamarApiPost({
+              acao: 'finalizarEnvioDocumentos',
+              cpf: cpfLogado,
+              listaArquivosEnviados: arquivosSalvosNomes,
+              perfilAtual: perfilAtual,
+              documentosNaoAplicaveis: listaNaoAplicaveis
+            })
+              .then(function(resFinal) {
+                envioEmAndamento = false;
+                exibirTelaConclusao(resFinal, arquivosSalvosNomes);
+              })
+              .catch(function() {
+                envioEmAndamento = false;
+                exibirTelaConclusao({ sucesso: false, emailCliente: '' }, arquivosSalvosNomes);
+              });
             return;
           }
-          estado.processoAtual = res.processo;
-          mostrarStatus("", false);
-          renderDetalhe();
-        },
-        function (err) {
-          mostrarStatus("Falha ao atualizar os detalhes: " + ((err && err.message) || "erro de conexão"), true);
+
+          var itemFila = filaCompleta[indiceAtual];
+          var pctAtual = Math.round((indiceAtual / total) * 100);
+          barra.style.width = pctAtual + '%';
+          textoProg.innerText = 'Enviando ' + (indiceAtual + 1) + ' de ' + total + ' (' + itemFila.tipoDoc + ') — ' + pctAtual + '%';
+
+          var statusEl = document.getElementById('status-card-' + itemFila.idCartao);
+          statusEl.style.color = 'var(--cor-destaque-hover)';
+          statusEl.innerText = 'Enviando para o escritório...';
+
+          enviarItemUnicoPromessa_(itemFila, false)
+            .then(function(res) {
+              var nomeSalvo = res.nomeSalvo || itemFila.tipoDoc;
+              arquivosSalvosNomes.push(nomeSalvo);
+              marcarCartaoComoEnviadoVisual_(itemFila.idCartao, nomeSalvo);
+
+              indiceAtual++;
+              var pctConcluido = Math.round((indiceAtual / total) * 100);
+              barra.style.width = pctConcluido + '%';
+              textoProg.innerText = 'Progresso do envio: ' + pctConcluido + '%';
+
+              enviarProximoDaFila();
+            })
+            .catch(function() {
+              envioEmAndamento = false;
+              btnEnviar.disabled = false;
+              btnEnviar.innerText = "TENTAR NOVAMENTE";
+              statusEl.style.color = '#b71c1c';
+              statusEl.innerText = "Falha de conexão.";
+              textoProg.innerText = "Falha de conexão com o servidor. Clique em Tentar Novamente.";
+            });
         }
-      );
-    }
 
-    window.andamentosAbrirTela = function (cpf) {
-      estado.cpf = String(cpf || obterCpfAtual() || "").replace(/\D/g, "");
-      estado.processoAtual = null;
-      estado.limiteVisivel = TAMANHO_PAGINA;
-
-      const btnVoltar = document.getElementById("btnAndVoltarLista");
-      const det = document.getElementById("andDetalheProcesso");
-      if (btnVoltar) btnVoltar.style.display = "none";
-      if (det) det.style.display = "none";
-      carregarLista();
-    };
-
-    window.iniciarTelaAndamentosPortal02 = function () {
-      window.andamentosAbrirTela(obterCpfAtual());
-    };
-
-    window.andamentosAtualizar_ = function () {
-      if (estado.processoAtual) {
-        const p = estado.processoAtual;
-        abrirDetalhe(p.numeroProcesso || p.idProcesso);
-      } else {
-        carregarLista();
+        enviarProximoDaFila();
       }
-    };
 
-    window.andamentosVoltarLista_ = function () {
-      estado.processoAtual = null;
-      estado.limiteVisivel = TAMANHO_PAGINA;
-      const btnVoltar = document.getElementById("btnAndVoltarLista");
-      const det = document.getElementById("andDetalheProcesso");
-      if (btnVoltar) btnVoltar.style.display = "none";
-      if (det) det.style.display = "none";
-      renderLista();
-    };
+      function exibirTelaConclusao(resFinal, listaNomes) {
+        document.getElementById('telaPortal').style.display = 'none';
+        document.getElementById('telaSucessoEnvio').style.display = 'block';
 
-    window.andamentosAbrirDetalhe_ = abrirDetalhe;
+        document.getElementById('nomeSucesso').innerText = primeiroNomeLogado;
+        document.getElementById('emailSucesso').innerText = (resFinal && resFinal.emailCliente) ? resFinal.emailCliente : 'seu e-mail cadastrado';
 
-    window.andamentosVerMaisMovs_ = function () {
-      const p = estado.processoAtual;
-      const total = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica.length : 0;
-      estado.limiteVisivel = Math.min(estado.limiteVisivel + TAMANHO_PAGINA, total);
-      renderTimeline();
-    };
+        var htmlResumo = '<strong>Documentos enviados (' + listaNomes.length + '):</strong><ul style="margin: 8px 0 0; padding-left: 20px;">';
+        for (var i = 0; i < listaNomes.length; i++) {
+          htmlResumo += '<li>' + escaparHtml02_(listaNomes[i]) + '</li>';
+        }
+        htmlResumo += '</ul>';
+        document.getElementById('resumoArquivosSucesso').innerHTML = htmlResumo;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
 
-    window.andamentosRecolherMovs_ = function () {
-      estado.limiteVisivel = TAMANHO_PAGINA;
-      renderTimeline();
-    };
-  })();
-</script>
+      function popularSelectAdvogadosProcuracao_(lista) {
+        var sel = document.getElementById('selectAdvogadoProcuracao');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">Selecione o advogado...</option>';
+        for (var i = 0; i < lista.length; i++) {
+          var adv = lista[i];
+          var opt = document.createElement('option');
+          opt.value = adv.id || adv.nome;
+          opt.textContent = adv.nome;
+          sel.appendChild(opt);
+        }
+      }
+
+      function abrirModalAdvogadoProcuracao_(btnId) {
+        procuracaoBtnIdPendente = btnId || '';
+        var overlay = document.getElementById('modalAdvogadoProcuracao');
+        var erroEl = document.getElementById('erroModalAdvogado');
+        var btnConfirmar = document.getElementById('btnConfirmarProcuracao');
+        if (erroEl) { erroEl.style.display = 'none'; erroEl.innerText = ''; }
+        if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerText = 'Gerar Procuração'; }
+
+        if (advogadosProcuracaoCache && advogadosProcuracaoCache.length > 0) {
+          popularSelectAdvogadosProcuracao_(advogadosProcuracaoCache);
+        } else {
+          var sel = document.getElementById('selectAdvogadoProcuracao');
+          if (sel) sel.innerHTML = '<option value="">Carregando advogados...</option>';
+          chamarApiPost({ acao: 'listarAdvogadosProcuracao' })
+            .then(function(res) {
+              if (res && res.sucesso && Array.isArray(res.advogados) && res.advogados.length > 0) {
+                advogadosProcuracaoCache = res.advogados;
+                popularSelectAdvogadosProcuracao_(advogadosProcuracaoCache);
+              } else if (erroEl) {
+                erroEl.innerText = 'Não foi possível carregar a lista de advogados.';
+                erroEl.style.display = 'block';
+              }
+            })
+            .catch(function() {
+              if (erroEl) {
+                erroEl.innerText = 'Falha ao buscar advogados no servidor.';
+                erroEl.style.display = 'block';
+              }
+            });
+        }
+
+        if (overlay) overlay.style.display = 'flex';
+      }
+
+      function fecharModalAdvogadoProcuracao() {
+        var overlay = document.getElementById('modalAdvogadoProcuracao');
+        if (overlay) overlay.style.display = 'none';
+      }
+
+      function confirmarGerarProcuracao() {
+        var sel = document.getElementById('selectAdvogadoProcuracao');
+        var erroEl = document.getElementById('erroModalAdvogado');
+        var btnConfirmar = document.getElementById('btnConfirmarProcuracao');
+        var advogadoId = sel ? String(sel.value || '').trim() : '';
+
+        if (!advogadoId) {
+          if (erroEl) {
+            erroEl.innerText = 'Por favor, selecione o advogado que te atendeu.';
+            erroEl.style.display = 'block';
+          }
+          return;
+        }
+
+        if (erroEl) { erroEl.style.display = 'none'; erroEl.innerText = ''; }
+        if (btnConfirmar) { btnConfirmar.disabled = true; btnConfirmar.innerText = 'GERANDO PDF...'; }
+
+        executarGeracaoPDFDeclaracao_('Procuracao', procuracaoBtnIdPendente, advogadoId, function() {
+          if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerText = 'Gerar Procuração'; }
+          fecharModalAdvogadoProcuracao();
+        }, function(msgErro) {
+          if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerText = 'Gerar Procuração'; }
+          if (erroEl) {
+            erroEl.innerText = msgErro;
+            erroEl.style.display = 'block';
+          }
+        });
+      }
+
+      function executarGeracaoPDFDeclaracao_(codigoDoc, btnId, advogadoId, onOk, onErr) {
+        var btn = btnId ? document.getElementById(btnId) : null;
+        var textoOriginal = btn ? btn.innerText : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "⏳ GERANDO PDF...";
+        }
+
+        chamarApiPost({
+          acao: 'gerarPDFDeclaracao',
+          codigoDoc: codigoDoc,
+          cpf: cpfLogado,
+          perfilAtual: perfilAtual,
+          advogadoId: advogadoId || ''
+        })
+          .then(function(res) {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = textoOriginal;
+            }
+
+            if (res && res.sucesso) {
+              var link = document.createElement('a');
+              link.href = 'data:application/pdf;base64,' + res.base64;
+              link.download = res.nomeArquivo;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              if (typeof onOk === 'function') onOk();
+            } else {
+              var msg = (res && res.mensagem) ? res.mensagem : 'Erro desconhecido ao gerar documento.';
+              if (typeof onErr === 'function') onErr(msg);
+              else alert("Erro ao gerar documento: " + msg);
+            }
+          })
+          .catch(function() {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = textoOriginal;
+            }
+            if (typeof onErr === 'function') onErr("Falha ao comunicar com o servidor.");
+            else alert("Falha ao comunicar com o servidor.");
+          });
+      }
+
+      function gerarDeclaracao(codigoDoc, btnId) {
+        if (codigoDoc === 'Procuracao') {
+          abrirModalAdvogadoProcuracao_(btnId);
+          return;
+        }
+        executarGeracaoPDFDeclaracao_(codigoDoc, btnId, '');
+      }
+    </script>
+  </body>
+</html>
