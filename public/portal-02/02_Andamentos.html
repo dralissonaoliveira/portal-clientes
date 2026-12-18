@@ -1,6 +1,6 @@
 <!-- ==============================================================
      MÓDULO 02 — ANDAMENTOS / CONSULTA DE PROCESSOS (PORTAL 02)
-     Exibe os 11 itens selecionados (DataJud + base do processo) com
+     Exibe os campos selecionados (DataJud + base do processo) com
      paginação de 3 em 3 movimentações e escopo isolado.
      ============================================================== -->
 <style>
@@ -311,8 +311,8 @@
         <div id="andCampoAjuizamento" class="and-campo-valor">—</div>
       </div>
       <div class="and-campo-box">
-        <div class="and-campo-label">Última Atualização</div>
-        <div id="andCampoAtualizacao" class="and-campo-valor">—</div>
+        <div class="and-campo-label">Última Movimentação</div>
+        <div id="andCampoUltimaMov" class="and-campo-valor">—</div>
       </div>
     </div>
 
@@ -487,6 +487,14 @@
         ? p.assuntos.join(" • ")
         : "Não informado";
 
+      const movs = Array.isArray(p.linhaCronologica) ? p.linhaCronologica : [];
+      const ultMov = movs[0] || null;
+      const textoUltMov = ultMov
+        ? (ultMov.titulo || "Movimentação processual") + (ultMov.dataHoraBr ? " (" + ultMov.dataHoraBr + ")" : "")
+        : ((p.ultimaMovimentacao && p.ultimaMovimentacao !== "Sem movimentações registradas")
+            ? p.ultimaMovimentacao + (p.ultimaDataBr && p.ultimaDataBr !== "—" ? " (" + p.ultimaDataBr + ")" : "")
+            : "—");
+
       document.getElementById("andDetCnj").textContent = p.numeroProcesso || "—";
       document.getElementById("andDetSubtitulo").textContent = (p.area || "Processo") + " • " + (p.tribunal || "Não informado");
       document.getElementById("andDetGrauBadge").textContent = p.grau || "Grau não informado";
@@ -499,7 +507,7 @@
       document.getElementById("andCampoAssuntos").textContent = assuntosTexto;
       document.getElementById("andCampoSistema").textContent = p.sistema || "Não informado";
       document.getElementById("andCampoAjuizamento").textContent = p.dataAjuizamentoBr || "—";
-      document.getElementById("andCampoAtualizacao").textContent = p.ultimaAtualizacaoBr || "—";
+      document.getElementById("andCampoUltimaMov").textContent = textoUltMov;
 
       const partes = Array.isArray(p.partes) ? p.partes : [];
       const contPartes = document.getElementById("andDetPartes");
