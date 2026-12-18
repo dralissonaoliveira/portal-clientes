@@ -1,7 +1,7 @@
 <!-- ==============================================================
      MÓDULO 02 — ANDAMENTOS / CONSULTA DE PROCESSOS (PORTAL 02)
      Exibe os campos selecionados (DataJud + base do processo) com
-     paginação de 3 em 3 movimentações e escopo isolado.
+     paginação de 3 em 3 movimentações, botão Mostrar tudo e escopo isolado.
      ============================================================== -->
 <style>
   .and-wrap {
@@ -279,10 +279,6 @@
 
     <div class="and-grid-campos">
       <div class="and-campo-box">
-        <div class="and-campo-label">Número do Processo (CNJ)</div>
-        <div id="andCampoCnj" class="and-campo-valor">—</div>
-      </div>
-      <div class="and-campo-box">
         <div class="and-campo-label">Tribunal</div>
         <div id="andCampoTribunal" class="and-campo-valor">—</div>
       </div>
@@ -330,6 +326,9 @@
           <button type="button" id="btnAndVerMais" class="and-btn and-btn-primary" onclick="andamentosVerMaisMovs_()">
             Ver outras movimentações
           </button>
+          <button type="button" id="btnAndMostrarTudo" class="and-btn" style="display:none;" onclick="andamentosMostrarTudoMovs_()">
+            Mostrar tudo
+          </button>
           <button type="button" id="btnAndRecolher" class="and-btn" style="display:none;" onclick="andamentosRecolherMovs_()">
             Mostrar apenas as 3 mais recentes
           </button>
@@ -347,7 +346,8 @@
       cpf: "",
       processos: [],
       processoAtual: null,
-      limiteVisivel: TAMANHO_PAGINA
+      limiteVisivel: TAMANHO_PAGINA,
+      cliquesExpandir: 0
     });
 
     function esc(v) {
@@ -435,6 +435,7 @@
       const pagBox = document.getElementById("andPaginacaoBox");
       const infoEl = document.getElementById("andPaginacaoInfo");
       const btnMais = document.getElementById("btnAndVerMais");
+      const btnTudo = document.getElementById("btnAndMostrarTudo");
       const btnRecolher = document.getElementById("btnAndRecolher");
 
       if (!cont) return;
@@ -463,12 +464,21 @@
         pagBox.style.display = "flex";
         infoEl.textContent = "Exibindo " + limite + " de " + total + " movimentações";
         const restantes = total - limite;
+
         if (restantes > 0) {
           btnMais.style.display = "inline-block";
           btnMais.textContent = "Ver outras movimentações (+" + Math.min(TAMANHO_PAGINA, restantes) + ")";
         } else {
           btnMais.style.display = "none";
         }
+
+        if (estado.cliquesExpandir >= 1 && restantes > 0) {
+          btnTudo.style.display = "inline-block";
+          btnTudo.textContent = "Mostrar tudo (" + total + ")";
+        } else {
+          btnTudo.style.display = "none";
+        }
+
         btnRecolher.style.display = limite > TAMANHO_PAGINA ? "inline-block" : "none";
       } else {
         pagBox.style.display = "none";
@@ -499,7 +509,6 @@
       document.getElementById("andDetSubtitulo").textContent = (p.area || "Processo") + " • " + (p.tribunal || "Não informado");
       document.getElementById("andDetGrauBadge").textContent = p.grau || "Grau não informado";
 
-      document.getElementById("andCampoCnj").textContent = p.numeroProcesso || "—";
       document.getElementById("andCampoTribunal").textContent = p.tribunal || "Não informado";
       document.getElementById("andCampoGrau").textContent = p.grau || "Não informado";
       document.getElementById("andCampoOrgao").textContent = p.orgao || "Não informado";
@@ -551,14 +560,15 @@
       );
     }
 
-    function abrirDetalhe(numeroProcesso) {
+    function abrirDetalhe(numeroProcesso, forcarAtualizacao) {
       const cpf = obterCpfAtual();
       estado.limiteVisivel = TAMANHO_PAGINA;
-      mostrarStatus("Atualizando dados do processo...", false);
+      estado.cliquesExpandir = 0;
+      mostrarStatus(forcarAtualizacao ? "Atualizando no tribunal..." : "Carregando dados do processo...", false);
 
       chamarServidor(
         "obterAndamentosProcessoDataJud",
-        { cpf: cpf, numeroProcesso: numeroProcesso },
+        { cpf: cpf, numeroProcesso: numeroProcesso, forcarAtualizacao: Boolean(forcarAtualizacao) },
         function (res) {
           if (!res || !res.sucesso || !res.processo) {
             mostrarStatus((res && (res.erro || res.mensagem)) || "Não foi possível carregar os detalhes do processo.", true);
@@ -578,6 +588,7 @@
       estado.cpf = String(cpf || obterCpfAtual() || "").replace(/\D/g, "");
       estado.processoAtual = null;
       estado.limiteVisivel = TAMANHO_PAGINA;
+      estado.cliquesExpandir = 0;
 
       const btnVoltar = document.getElementById("btnAndVoltarLista");
       const det = document.getElementById("andDetalheProcesso");
@@ -593,7 +604,7 @@
     window.andamentosAtualizar_ = function () {
       if (estado.processoAtual) {
         const p = estado.processoAtual;
-        abrirDetalhe(p.numeroProcesso || p.idProcesso);
+        abrirDetalhe(p.numeroProcesso || p.idProcesso, true);
       } else {
         carregarLista();
       }
@@ -602,6 +613,7 @@
     window.andamentosVoltarLista_ = function () {
       estado.processoAtual = null;
       estado.limiteVisivel = TAMANHO_PAGINA;
+      estado.cliquesExpandir = 0;
       const btnVoltar = document.getElementById("btnAndVoltarLista");
       const det = document.getElementById("andDetalheProcesso");
       if (btnVoltar) btnVoltar.style.display = "none";
@@ -609,17 +621,28 @@
       renderLista();
     };
 
-    window.andamentosAbrirDetalhe_ = abrirDetalhe;
+    window.andamentosAbrirDetalhe_ = function (numeroProcesso) {
+      abrirDetalhe(numeroProcesso, false);
+    };
 
     window.andamentosVerMaisMovs_ = function () {
       const p = estado.processoAtual;
       const total = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica.length : 0;
       estado.limiteVisivel = Math.min(estado.limiteVisivel + TAMANHO_PAGINA, total);
+      estado.cliquesExpandir += 1;
+      renderTimeline();
+    };
+
+    window.andamentosMostrarTudoMovs_ = function () {
+      const p = estado.processoAtual;
+      const total = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica.length : 0;
+      estado.limiteVisivel = total;
       renderTimeline();
     };
 
     window.andamentosRecolherMovs_ = function () {
       estado.limiteVisivel = TAMANHO_PAGINA;
+      estado.cliquesExpandir = 0;
       renderTimeline();
     };
   })();
