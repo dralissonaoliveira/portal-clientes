@@ -1,0 +1,412 @@
+<!-- PORTAL 02: MÓDULO 02_Andamentos.html (CONSULTA DE PROCESSOS) -->
+<style>
+  .and-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .and-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--cor-destaque);
+  }
+  .and-title {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+    margin: 0;
+  }
+  .and-btn-sec {
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: 1.5px solid var(--cor-destaque);
+    background: #ffffff;
+    color: var(--cor-texto-principal);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .and-btn-sec:hover {
+    background: var(--cor-principal);
+    color: var(--cor-texto-botao);
+  }
+  .and-list {
+    display: grid;
+    gap: 14px;
+  }
+  .and-card {
+    background: #ffffff;
+    border: 1.5px solid #c2c8d1;
+    border-left: 4px solid var(--cor-destaque);
+    border-radius: 9px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  }
+  .and-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--cor-destaque);
+    background: #fcfaf5;
+  }
+  .and-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .and-cnj {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+  }
+  .and-pill {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #faf3e6;
+    color: var(--cor-destaque-hover);
+    border: 1px solid #e0c899;
+  }
+  .and-meta {
+    font-size: 13.5px;
+    color: #49505b;
+    line-height: 1.5;
+  }
+  .and-last-mov {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e4e7ed;
+    font-size: 13px;
+    color: #24282e;
+  }
+  .and-detail-box {
+    display: none;
+    background: #ffffff;
+    border: 1.5px solid #c2c8d1;
+    border-top: 4px solid var(--cor-destaque);
+    border-radius: 10px;
+    padding: 24px 22px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+  }
+  .and-grid-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 22px;
+  }
+  @media (max-width: 640px) {
+    .and-grid-info { grid-template-columns: 1fr; }
+  }
+  .and-info-item {
+    background: #fcfaf5;
+    border: 1px solid #e4e7ed;
+    border-radius: 7px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+  }
+  .and-info-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+  .and-partes-list {
+    margin: 8px 0 24px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .and-parte-row {
+    background: #f8f9fb;
+    border: 1px solid #dce1e8;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+  .and-timeline {
+    position: relative;
+    margin-top: 14px;
+    padding-left: 24px;
+    border-left: 3px solid var(--cor-destaque);
+    display: grid;
+    gap: 16px;
+  }
+  .and-tl-item {
+    position: relative;
+    background: #fcfaf5;
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .and-tl-item::before {
+    content: '';
+    position: absolute;
+    left: -31px;
+    top: 16px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--cor-principal);
+    border: 2.5px solid var(--cor-destaque);
+  }
+  .and-tl-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cor-destaque-hover);
+    margin-bottom: 4px;
+  }
+  .and-tl-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+  }
+  .and-tl-desc {
+    font-size: 13px;
+    color: #49505b;
+    margin-top: 5px;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .and-msg-box {
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .and-msg-err {
+    background: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #e57373;
+  }
+  .and-msg-empty {
+    background: #ffffff;
+    color: #49505b;
+    border: 1px solid #c2c8d1;
+  }
+</style>
+
+<div class="and-wrap">
+  <div class="and-top-bar">
+    <h3 class="and-title">Meus Processos</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="andBtnVoltarLista" class="and-btn-sec" style="display:none;" onclick="andVoltarParaLista_()">← Todos os Processos</button>
+      <button type="button" class="and-btn-sec" onclick="window.iniciarTelaAndamentosPortal02(true)">↻ Atualizar</button>
+    </div>
+  </div>
+
+  <div id="andEstadoBox" style="text-align:center;padding:30px 12px;">
+    <div class="spinner"></div>
+    <p style="font-size:14px;color:#49505b;">Consultando processos vinculados ao seu CPF...</p>
+  </div>
+
+  <div id="andListaProcessos" class="and-list" style="display:none;"></div>
+
+  <div id="andDetalheProcesso" class="and-detail-box">
+    <div class="and-card-top">
+      <div class="and-cnj" id="andDetCnj">—</div>
+      <span class="and-pill" id="andDetArea">—</span>
+    </div>
+
+    <div class="and-grid-info">
+      <div class="and-info-item"><span class="and-info-label">Tribunal</span><span id="andDetTribunal">—</span></div>
+      <div class="and-info-item"><span class="and-info-label">Órgão / Vara</span><span id="andDetOrgao">—</span></div>
+      <div class="and-info-item"><span class="and-info-label">Cadastro</span><span id="andDetCadastro">—</span></div>
+      <div class="and-info-item"><span class="and-info-label">Status de Documentos</span><span id="andDetDocs">—</span></div>
+      <div class="and-info-item" style="grid-column: 1 / -1;"><span class="and-info-label">Breve Relato</span><span id="andDetRelato">—</span></div>
+    </div>
+
+    <div class="and-info-label" style="margin-bottom:6px;">Partes Envolvidas</div>
+    <ul id="andDetPartes" class="and-partes-list"></ul>
+
+    <div class="and-info-label">Linha Cronológica de Movimentações</div>
+    <div id="andDetTimeline" class="and-timeline"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var processosCache_ = [];
+
+    function esc_(v) {
+      return typeof escaparHtml02_ === 'function' ? escaparHtml02_(v) : String(v || '');
+    }
+
+    function mostrarEstado_(html, classeExtra) {
+      var box = document.getElementById('andEstadoBox');
+      var lista = document.getElementById('andListaProcessos');
+      var det = document.getElementById('andDetalheProcesso');
+      var btnVoltar = document.getElementById('andBtnVoltarLista');
+      if (lista) lista.style.display = 'none';
+      if (det) det.style.display = 'none';
+      if (btnVoltar) btnVoltar.style.display = 'none';
+      if (box) {
+        box.style.display = 'block';
+        box.innerHTML = '<div class="and-msg-box ' + (classeExtra || '') + '">' + html + '</div>';
+      }
+    }
+
+    function renderizarLista_(processos) {
+      var box = document.getElementById('andEstadoBox');
+      var lista = document.getElementById('andListaProcessos');
+      var det = document.getElementById('andDetalheProcesso');
+      var btnVoltar = document.getElementById('andBtnVoltarLista');
+      if (box) box.style.display = 'none';
+      if (det) det.style.display = 'none';
+      if (btnVoltar) btnVoltar.style.display = 'none';
+      if (!lista) return;
+
+      if (!processos || processos.length === 0) {
+        mostrarEstado_('Nenhum processo encontrado para o seu CPF no momento.', 'and-msg-empty');
+        return;
+      }
+
+      lista.innerHTML = processos.map(function(p, idx) {
+        var cnjTxt = p.semNumeroCnj ? 'Processo em triagem / sem CNJ' : p.numeroProcesso;
+        var origemInfo = (p.tribunal && p.tribunal !== 'Não informado')
+          ? p.tribunal + (p.orgao && p.orgao !== 'Não informado' ? ' • ' + p.orgao : '')
+          : 'Área: ' + (p.area || 'Em Triagem');
+
+        return '' +
+          '<div class="and-card" onclick="andAbrirDetalhe_(' + idx + ')">' +
+            '<div class="and-card-top">' +
+              '<div class="and-cnj">' + esc_(cnjTxt) + '</div>' +
+              '<span class="and-pill">' + esc_(p.area || 'Processo') + '</span>' +
+            '</div>' +
+            '<div class="and-meta">' + esc_(origemInfo) + '</div>' +
+            '<div class="and-last-mov">' +
+              '<strong>Última movimentação:</strong> ' + esc_(p.ultimaMovimentacao || '—') +
+              ' <span style="color:#6b7280;">(' + esc_(p.ultimaDataBr || '—') + ')</span>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+
+      lista.style.display = 'grid';
+    }
+
+    function preencherDetalhe_(p) {
+      var lista = document.getElementById('andListaProcessos');
+      var det = document.getElementById('andDetalheProcesso');
+      var btnVoltar = document.getElementById('andBtnVoltarLista');
+      if (lista) lista.style.display = 'none';
+      if (btnVoltar) btnVoltar.style.display = 'inline-block';
+
+      document.getElementById('andDetCnj').textContent = p.semNumeroCnj ? 'Processo em triagem / sem CNJ' : p.numeroProcesso;
+      document.getElementById('andDetArea').textContent = p.area || 'Processo';
+      document.getElementById('andDetTribunal').textContent = p.tribunal || 'Não informado';
+      document.getElementById('andDetOrgao').textContent = p.orgao || 'Não informado';
+      document.getElementById('andDetCadastro').textContent = p.statusCadastro || '—';
+      document.getElementById('andDetDocs').textContent = p.statusDocumentos || 'Pendente';
+      document.getElementById('andDetRelato').textContent = p.statusRelato || 'Pendente';
+
+      var partes = Array.isArray(p.partes) ? p.partes : [];
+      var partesEl = document.getElementById('andDetPartes');
+      partesEl.innerHTML = partes.length
+        ? partes.map(function(pt) {
+            var docFmt = pt.documento ? ' — Doc: ' + esc_(pt.documento) : '';
+            return '<li class="and-parte-row"><strong>' + esc_(pt.papel || 'Parte') + ':</strong> ' + esc_(pt.nome || '—') + docFmt + '</li>';
+          }).join('')
+        : '<li class="and-parte-row">Nenhuma parte adicional registrada.</li>';
+
+      var movs = Array.isArray(p.linhaCronologica) ? p.linhaCronologica : [];
+      var tlEl = document.getElementById('andDetTimeline');
+      tlEl.innerHTML = movs.length
+        ? movs.map(function(m) {
+            return '' +
+              '<div class="and-tl-item">' +
+                '<div class="and-tl-date">' + esc_(m.dataHoraBr || '—') + ' • ' + esc_(m.origem || 'METATRON') + '</div>' +
+                '<div class="and-tl-title">' + esc_(m.titulo || 'Movimentação') + '</div>' +
+                (m.detalhe ? '<div class="and-tl-desc">' + esc_(m.detalhe) + '</div>' : '') +
+              '</div>';
+          }).join('')
+        : '<div class="and-tl-item"><div class="and-tl-title">Nenhuma movimentação registrada até o momento.</div></div>';
+
+      if (det) det.style.display = 'block';
+    }
+
+    window.andAbrirDetalhe_ = function(idx) {
+      var p = processosCache_[idx];
+      if (!p) return;
+
+      preencherDetalhe_(p);
+
+      var cpf = (typeof cpfLogado !== 'undefined') ? String(cpfLogado || '').replace(/\D/g, '') : '';
+      var perfil = (typeof perfilAtual !== 'undefined') ? perfilAtual : '';
+      if (!cpf || typeof chamarApiPost !== 'function') return;
+
+      chamarApiPost({
+        acao: 'obterAndamentosProcesso',
+        cpf: cpf,
+        numeroProcesso: p.semNumeroCnj ? '' : p.numeroProcesso,
+        idProcesso: p.idProcesso,
+        perfilAtual: perfil
+      })
+        .then(function(res) {
+          if (res && res.sucesso && res.processo) {
+            processosCache_[idx] = res.processo;
+            if (document.getElementById('andDetalheProcesso').style.display === 'block') {
+              preencherDetalhe_(res.processo);
+            }
+          }
+        })
+        .catch(function() {});
+    };
+
+    window.andVoltarParaLista_ = function() {
+      renderizarLista_(processosCache_);
+    };
+
+    window.iniciarTelaAndamentosPortal02 = function(forcar) {
+      if (!forcar && processosCache_.length > 0) {
+        renderizarLista_(processosCache_);
+        return;
+      }
+
+      var cpf = (typeof cpfLogado !== 'undefined') ? String(cpfLogado || '').replace(/\D/g, '') : '';
+      var perfil = (typeof perfilAtual !== 'undefined') ? perfilAtual : '';
+      if (!cpf) {
+        mostrarEstado_('Sessão não identificada. Faça login novamente para consultar seus processos.', 'and-msg-err');
+        return;
+      }
+
+      var box = document.getElementById('andEstadoBox');
+      var lista = document.getElementById('andListaProcessos');
+      var det = document.getElementById('andDetalheProcesso');
+      if (lista) lista.style.display = 'none';
+      if (det) det.style.display = 'none';
+      if (box) {
+        box.style.display = 'block';
+        box.innerHTML = '<div class="spinner"></div><p style="font-size:14px;color:#49505b;">Consultando processos vinculados ao seu CPF...</p>';
+      }
+
+      chamarApiPost({ acao: 'listarProcessosCliente', cpf: cpf, perfilAtual: perfil })
+        .then(function(res) {
+          if (!res || !res.sucesso) {
+            mostrarEstado_(esc_((res && (res.erro || res.mensagem)) || 'Não foi possível carregar os processos.'), 'and-msg-err');
+            return;
+          }
+          processosCache_ = Array.isArray(res.processos) ? res.processos : [];
+          renderizarLista_(processosCache_);
+        })
+        .catch(function(err) {
+          mostrarEstado_('Erro de conexão ao consultar processos: ' + esc_(err && err.message ? err.message : ''), 'and-msg-err');
+        });
+    };
+  })();
+</script>
