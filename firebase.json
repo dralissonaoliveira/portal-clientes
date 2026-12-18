@@ -1,1 +1,17 @@
-{"hosting":{"public":"public","ignore":["firebase.json","**/.*","**/node_modules/**"],"cleanUrls":true}} 
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": true,
+    "redirects": [
+      { "source": "/", "destination": "/portal-01/portal-01", "type": 301 },
+      { "source": "/index.html", "destination": "/portal-01/portal-01", "type": 301 },
+      { "source": "/portal", "destination": "/portal-02/portal-02", "type": 301 },
+      { "source": "/portal.html", "destination": "/portal-02/portal-02", "type": 301 }
+    ]
+  }
+}
