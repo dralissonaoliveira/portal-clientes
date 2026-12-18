@@ -1,7 +1,7 @@
 <!-- ==============================================================
      MÓDULO 02 — ANDAMENTOS / CONSULTA DE PROCESSOS (PORTAL 02)
      Exibe os 11 itens selecionados (DataJud + base do processo) com
-     paginação de 3 em 3 movimentações.
+     paginação de 3 em 3 movimentações e escopo isolado.
      ============================================================== -->
 <style>
   .and-wrap {
@@ -277,7 +277,6 @@
       <span id="andDetGrauBadge" class="and-badge"></span>
     </div>
 
-    <!-- 10 itens de capa/identificação (o 11º é a linha cronológica abaixo) -->
     <div class="and-grid-campos">
       <div class="and-campo-box">
         <div class="and-campo-label">Número do Processo (CNJ)</div>
@@ -322,7 +321,6 @@
       <div id="andDetPartes" class="and-partes"></div>
     </div>
 
-    <!-- 11º item: Linha cronológica paginada de 3 em 3 -->
     <div>
       <h4 class="and-bloco-titulo">Linha Cronológica de Movimentações</h4>
       <div id="andDetTimeline" class="and-timeline"></div>
@@ -342,255 +340,268 @@
 </div>
 
 <script>
-  const ANDAMENTOS_TAMANHO_PAGINA_ = 3;
+  (function () {
+    const TAMANHO_PAGINA = 3;
 
-  let andamentosState_ = {
-    cpf: "",
-    processos: [],
-    processoAtual: null,
-    limiteVisivel: ANDAMENTOS_TAMANHO_PAGINA_
-  };
+    const estado = window.__andamentosPortal02State || (window.__andamentosPortal02State = {
+      cpf: "",
+      processos: [],
+      processoAtual: null,
+      limiteVisivel: TAMANHO_PAGINA
+    });
 
-  function andamentosEsc_(v) {
-    return String(v || "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
-  }
-
-  function andamentosMostrarStatus_(msg, ehErro) {
-    const box = document.getElementById("andStatusBox");
-    if (!box) return;
-    if (!msg) {
-      box.style.display = "none";
-      box.textContent = "";
-      box.className = "and-status";
-      return;
+    function esc(v) {
+      return String(v || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-    box.style.display = "block";
-    box.textContent = msg;
-    box.className = ehErro ? "and-status err" : "and-status";
-  }
 
-  function andamentosObterCpfAtual_() {
-    if (andamentosState_.cpf) return andamentosState_.cpf;
-    if (typeof cpfClienteAtual !== "undefined" && cpfClienteAtual) return String(cpfClienteAtual);
-    const inp = document.getElementById("cpfBusca") || document.getElementById("inputCpf");
-    return inp ? String(inp.value || "") : "";
-  }
-
-  function andamentosAbrirTela(cpf) {
-    andamentosState_.cpf = String(cpf || andamentosObterCpfAtual_() || "").replace(/\D/g, "");
-    andamentosState_.processoAtual = null;
-    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
-
-    document.getElementById("btnAndVoltarLista").style.display = "none";
-    document.getElementById("andDetalheProcesso").style.display = "none";
-    andamentosCarregarLista_();
-  }
-
-  function andamentosAtualizar_() {
-    if (andamentosState_.processoAtual) {
-      const p = andamentosState_.processoAtual;
-      andamentosAbrirDetalhe_(p.numeroProcesso || p.idProcesso);
-    } else {
-      andamentosCarregarLista_();
-    }
-  }
-
-  function andamentosVoltarLista_() {
-    andamentosState_.processoAtual = null;
-    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
-    document.getElementById("btnAndVoltarLista").style.display = "none";
-    document.getElementById("andDetalheProcesso").style.display = "none";
-    andamentosRenderLista_();
-  }
-
-  function andamentosChamarServidor_(funcNome, payload, onOk, onErr) {
-    if (typeof google !== "undefined" && google.script && google.script.run) {
-      google.script.run
-        .withSuccessHandler(onOk)
-        .withFailureHandler(onErr)[funcNome](payload);
-      return;
-    }
-    if (typeof chamarBackendPortal02 === "function") {
-      chamarBackendPortal02(funcNome, payload).then(onOk).catch(onErr);
-      return;
-    }
-    onErr(new Error("Canal de comunicação indisponível."));
-  }
-
-  function andamentosCarregarLista_() {
-    const cpf = andamentosObterCpfAtual_();
-    andamentosMostrarStatus_("Consultando processos vinculados...", false);
-    document.getElementById("andListaProcessos").innerHTML = "";
-
-    andamentosChamarServidor_(
-      "listarProcessosClienteAndamentos",
-      { cpf: cpf },
-      function (res) {
-        if (!res || !res.sucesso) {
-          andamentosMostrarStatus_((res && res.erro) || "Não foi possível carregar os processos.", true);
-          return;
-        }
-        andamentosState_.processos = Array.isArray(res.processos) ? res.processos : [];
-        andamentosMostrarStatus_("", false);
-        andamentosRenderLista_();
-      },
-      function () {
-        andamentosMostrarStatus_("Falha ao consultar os processos no momento.", true);
+    function mostrarStatus(msg, ehErro) {
+      const box = document.getElementById("andStatusBox");
+      if (!box) return;
+      if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
+        box.className = "and-status";
+        return;
       }
-    );
-  }
-
-  function andamentosRenderLista_() {
-    const cont = document.getElementById("andListaProcessos");
-    const lista = andamentosState_.processos || [];
-    cont.style.display = "grid";
-
-    if (!lista.length) {
-      cont.innerHTML = '<div class="and-status">Nenhum processo com número CNJ encontrado para este cadastro.</div>';
-      return;
+      box.style.display = "block";
+      box.textContent = msg;
+      box.className = ehErro ? "and-status err" : "and-status";
     }
 
-    cont.innerHTML = lista.map(function (p) {
-      const cnj = andamentosEsc_(p.numeroProcesso || "—");
-      const area = andamentosEsc_(p.area || "Processo");
-      const trib = andamentosEsc_(p.tribunal || "Não informado");
-      const orgao = andamentosEsc_(p.orgao || "Não informado");
-      const ult = andamentosEsc_(p.ultimaMovimentacao || "Sem movimentações registradas");
-      const dataUlt = andamentosEsc_(p.ultimaDataBr || "—");
+    function obterCpfAtual() {
+      if (estado.cpf) return estado.cpf;
+      if (typeof cpfClienteAtual !== "undefined" && cpfClienteAtual) return String(cpfClienteAtual);
+      const inp = document.getElementById("cpfBusca") || document.getElementById("inputCpf");
+      return inp ? String(inp.value || "") : "";
+    }
 
-      return (
-        '<button type="button" class="and-card" onclick="andamentosAbrirDetalhe_(\'' + andamentosEsc_(p.numeroProcesso || p.idProcesso) + '\')">' +
-          '<div class="and-card-top">' +
-            '<span class="and-cnj">' + cnj + '</span>' +
-            '<span class="and-badge">' + area + '</span>' +
-          '</div>' +
-          '<div class="and-meta"><strong>' + trib + '</strong> • ' + orgao + '</div>' +
-          '<div class="and-meta">Último registro: ' + ult + ' (' + dataUlt + ')</div>' +
-        '</button>'
-      );
-    }).join("");
-  }
-
-  function andamentosAbrirDetalhe_(numeroProcesso) {
-    const cpf = andamentosObterCpfAtual_();
-    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
-    andamentosMostrarStatus_("Atualizando dados do processo...", false);
-
-    andamentosChamarServidor_(
-      "obterAndamentosProcessoDataJud",
-      { cpf: cpf, numeroProcesso: numeroProcesso },
-      function (res) {
-        if (!res || !res.sucesso || !res.processo) {
-          andamentosMostrarStatus_((res && res.erro) || "Não foi possível carregar os detalhes do processo.", true);
-          return;
-        }
-        andamentosState_.processoAtual = res.processo;
-        andamentosMostrarStatus_("", false);
-        andamentosRenderDetalhe_();
-      },
-      function () {
-        andamentosMostrarStatus_("Falha ao atualizar os detalhes do processo.", true);
+    function chamarServidor(funcNome, payload, onOk, onErr) {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onOk)
+          .withFailureHandler(onErr)[funcNome](payload);
+        return;
       }
-    );
-  }
+      if (typeof chamarBackendPortal02 === "function") {
+        chamarBackendPortal02(funcNome, payload).then(onOk).catch(onErr);
+        return;
+      }
+      onErr(new Error("Canal de comunicação indisponível."));
+    }
 
-  function andamentosRenderDetalhe_() {
-    const p = andamentosState_.processoAtual;
-    if (!p) return;
+    function renderLista() {
+      const cont = document.getElementById("andListaProcessos");
+      const lista = estado.processos || [];
+      if (!cont) return;
+      cont.style.display = "grid";
 
-    document.getElementById("andListaProcessos").style.display = "none";
-    document.getElementById("btnAndVoltarLista").style.display = "inline-block";
-    document.getElementById("andDetalheProcesso").style.display = "flex";
+      if (!lista.length) {
+        cont.innerHTML = '<div class="and-status">Nenhum processo com número CNJ encontrado para este cadastro.</div>';
+        return;
+      }
 
-    const assuntosTexto = Array.isArray(p.assuntos) && p.assuntos.length
-      ? p.assuntos.join(" • ")
-      : "Não informado";
+      cont.innerHTML = lista.map(function (p) {
+        const cnj = esc(p.numeroProcesso || "—");
+        const area = esc(p.area || "Processo");
+        const trib = esc(p.tribunal || "Não informado");
+        const orgao = esc(p.orgao || "Não informado");
+        const ult = esc(p.ultimaMovimentacao || "Sem movimentações registradas");
+        const dataUlt = esc(p.ultimaDataBr || "—");
+        const idAlvo = esc(p.numeroProcesso || p.idProcesso || "");
 
-    document.getElementById("andDetCnj").textContent = p.numeroProcesso || "—";
-    document.getElementById("andDetSubtitulo").textContent = (p.area || "Processo") + " • " + (p.tribunal || "Não informado");
-    document.getElementById("andDetGrauBadge").textContent = p.grau || "Grau não informado";
-
-    document.getElementById("andCampoCnj").textContent = p.numeroProcesso || "—";
-    document.getElementById("andCampoTribunal").textContent = p.tribunal || "Não informado";
-    document.getElementById("andCampoGrau").textContent = p.grau || "Não informado";
-    document.getElementById("andCampoOrgao").textContent = p.orgao || "Não informado";
-    document.getElementById("andCampoClasse").textContent = p.classe || "Não informado";
-    document.getElementById("andCampoAssuntos").textContent = assuntosTexto;
-    document.getElementById("andCampoSistema").textContent = p.sistema || "Não informado";
-    document.getElementById("andCampoAjuizamento").textContent = p.dataAjuizamentoBr || "—";
-    document.getElementById("andCampoAtualizacao").textContent = p.ultimaAtualizacaoBr || "—";
-
-    const partes = Array.isArray(p.partes) ? p.partes : [];
-    const contPartes = document.getElementById("andDetPartes");
-    if (!partes.length) {
-      contPartes.innerHTML = '<div class="and-meta">Nenhuma parte informada.</div>';
-    } else {
-      contPartes.innerHTML = partes.map(function (pt) {
-        return '<div class="and-parte-chip"><strong>' + andamentosEsc_(pt.papel || "Parte") + ':</strong> ' + andamentosEsc_(pt.nome || "—") + '</div>';
+        return (
+          '<button type="button" class="and-card" onclick="andamentosAbrirDetalhe_(\'' + idAlvo + '\')">' +
+            '<div class="and-card-top">' +
+              '<span class="and-cnj">' + cnj + '</span>' +
+              '<span class="and-badge">' + area + '</span>' +
+            '</div>' +
+            '<div class="and-meta"><strong>' + trib + '</strong> • ' + orgao + '</div>' +
+            '<div class="and-meta">Último registro: ' + ult + ' (' + dataUlt + ')</div>' +
+          '</button>'
+        );
       }).join("");
     }
 
-    andamentosRenderTimeline_();
-  }
+    function renderTimeline() {
+      const p = estado.processoAtual;
+      const movs = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica : [];
+      const cont = document.getElementById("andDetTimeline");
+      const pagBox = document.getElementById("andPaginacaoBox");
+      const infoEl = document.getElementById("andPaginacaoInfo");
+      const btnMais = document.getElementById("btnAndVerMais");
+      const btnRecolher = document.getElementById("btnAndRecolher");
 
-  function andamentosRenderTimeline_() {
-    const p = andamentosState_.processoAtual;
-    const movs = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica : [];
-    const cont = document.getElementById("andDetTimeline");
-    const pagBox = document.getElementById("andPaginacaoBox");
-    const infoEl = document.getElementById("andPaginacaoInfo");
-    const btnMais = document.getElementById("btnAndVerMais");
-    const btnRecolher = document.getElementById("btnAndRecolher");
+      if (!cont) return;
 
-    if (!movs.length) {
-      cont.innerHTML = '<div class="and-mov-item"><div class="and-mov-titulo">Nenhuma movimentação processual registrada até o momento.</div></div>';
-      pagBox.style.display = "none";
-      return;
-    }
-
-    const total = movs.length;
-    const limite = Math.min(andamentosState_.limiteVisivel, total);
-    const visiveis = movs.slice(0, limite);
-
-    cont.innerHTML = visiveis.map(function (m) {
-      return (
-        '<div class="and-mov-item">' +
-          '<div class="and-mov-data">' + andamentosEsc_(m.dataHoraBr || "—") + '</div>' +
-          '<div class="and-mov-titulo">' + andamentosEsc_(m.titulo || "Movimentação processual") + '</div>' +
-          '<div class="and-mov-origem">Origem: ' + andamentosEsc_(m.origem || "Processo") + '</div>' +
-        '</div>'
-      );
-    }).join("");
-
-    if (total > ANDAMENTOS_TAMANHO_PAGINA_) {
-      pagBox.style.display = "flex";
-      infoEl.textContent = "Exibindo " + limite + " de " + total + " movimentações";
-      const restantes = total - limite;
-      if (restantes > 0) {
-        btnMais.style.display = "inline-block";
-        btnMais.textContent = "Ver outras movimentações (+" + Math.min(ANDAMENTOS_TAMANHO_PAGINA_, restantes) + ")";
-      } else {
-        btnMais.style.display = "none";
+      if (!movs.length) {
+        cont.innerHTML = '<div class="and-mov-item"><div class="and-mov-titulo">Nenhuma movimentação processual registrada até o momento.</div></div>';
+        if (pagBox) pagBox.style.display = "none";
+        return;
       }
-      btnRecolher.style.display = limite > ANDAMENTOS_TAMANHO_PAGINA_ ? "inline-block" : "none";
-    } else {
-      pagBox.style.display = "none";
+
+      const total = movs.length;
+      const limite = Math.min(estado.limiteVisivel, total);
+      const visiveis = movs.slice(0, limite);
+
+      cont.innerHTML = visiveis.map(function (m) {
+        return (
+          '<div class="and-mov-item">' +
+            '<div class="and-mov-data">' + esc(m.dataHoraBr || "—") + '</div>' +
+            '<div class="and-mov-titulo">' + esc(m.titulo || "Movimentação processual") + '</div>' +
+            '<div class="and-mov-origem">Origem: ' + esc(m.origem || "Processo") + '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      if (total > TAMANHO_PAGINA) {
+        pagBox.style.display = "flex";
+        infoEl.textContent = "Exibindo " + limite + " de " + total + " movimentações";
+        const restantes = total - limite;
+        if (restantes > 0) {
+          btnMais.style.display = "inline-block";
+          btnMais.textContent = "Ver outras movimentações (+" + Math.min(TAMANHO_PAGINA, restantes) + ")";
+        } else {
+          btnMais.style.display = "none";
+        }
+        btnRecolher.style.display = limite > TAMANHO_PAGINA ? "inline-block" : "none";
+      } else {
+        pagBox.style.display = "none";
+      }
     }
-  }
 
-  function andamentosVerMaisMovs_() {
-    const p = andamentosState_.processoAtual;
-    const total = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica.length : 0;
-    andamentosState_.limiteVisivel = Math.min(andamentosState_.limiteVisivel + ANDAMENTOS_TAMANHO_PAGINA_, total);
-    andamentosRenderTimeline_();
-  }
+    function renderDetalhe() {
+      const p = estado.processoAtual;
+      if (!p) return;
 
-  function andamentosRecolherMovs_() {
-    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
-    andamentosRenderTimeline_();
-  }
+      document.getElementById("andListaProcessos").style.display = "none";
+      document.getElementById("btnAndVoltarLista").style.display = "inline-block";
+      document.getElementById("andDetalheProcesso").style.display = "flex";
+
+      const assuntosTexto = Array.isArray(p.assuntos) && p.assuntos.length
+        ? p.assuntos.join(" • ")
+        : "Não informado";
+
+      document.getElementById("andDetCnj").textContent = p.numeroProcesso || "—";
+      document.getElementById("andDetSubtitulo").textContent = (p.area || "Processo") + " • " + (p.tribunal || "Não informado");
+      document.getElementById("andDetGrauBadge").textContent = p.grau || "Grau não informado";
+
+      document.getElementById("andCampoCnj").textContent = p.numeroProcesso || "—";
+      document.getElementById("andCampoTribunal").textContent = p.tribunal || "Não informado";
+      document.getElementById("andCampoGrau").textContent = p.grau || "Não informado";
+      document.getElementById("andCampoOrgao").textContent = p.orgao || "Não informado";
+      document.getElementById("andCampoClasse").textContent = p.classe || "Não informado";
+      document.getElementById("andCampoAssuntos").textContent = assuntosTexto;
+      document.getElementById("andCampoSistema").textContent = p.sistema || "Não informado";
+      document.getElementById("andCampoAjuizamento").textContent = p.dataAjuizamentoBr || "—";
+      document.getElementById("andCampoAtualizacao").textContent = p.ultimaAtualizacaoBr || "—";
+
+      const partes = Array.isArray(p.partes) ? p.partes : [];
+      const contPartes = document.getElementById("andDetPartes");
+      if (!partes.length) {
+        contPartes.innerHTML = '<div class="and-meta">Nenhuma parte informada.</div>';
+      } else {
+        contPartes.innerHTML = partes.map(function (pt) {
+          return '<div class="and-parte-chip"><strong>' + esc(pt.papel || "Parte") + ':</strong> ' + esc(pt.nome || "—") + '</div>';
+        }).join("");
+      }
+
+      renderTimeline();
+    }
+
+    function carregarLista() {
+      const cpf = obterCpfAtual();
+      mostrarStatus("Consultando processos vinculados...", false);
+      const cont = document.getElementById("andListaProcessos");
+      if (cont) cont.innerHTML = "";
+
+      chamarServidor(
+        "listarProcessosClienteAndamentos",
+        { cpf: cpf },
+        function (res) {
+          if (!res || !res.sucesso) {
+            mostrarStatus((res && res.erro) || "Não foi possível carregar os processos.", true);
+            return;
+          }
+          estado.processos = Array.isArray(res.processos) ? res.processos : [];
+          mostrarStatus("", false);
+          renderLista();
+        },
+        function () {
+          mostrarStatus("Falha ao consultar os processos no momento.", true);
+        }
+      );
+    }
+
+    function abrirDetalhe(numeroProcesso) {
+      const cpf = obterCpfAtual();
+      estado.limiteVisivel = TAMANHO_PAGINA;
+      mostrarStatus("Atualizando dados do processo...", false);
+
+      chamarServidor(
+        "obterAndamentosProcessoDataJud",
+        { cpf: cpf, numeroProcesso: numeroProcesso },
+        function (res) {
+          if (!res || !res.sucesso || !res.processo) {
+            mostrarStatus((res && res.erro) || "Não foi possível carregar os detalhes do processo.", true);
+            return;
+          }
+          estado.processoAtual = res.processo;
+          mostrarStatus("", false);
+          renderDetalhe();
+        },
+        function () {
+          mostrarStatus("Falha ao atualizar os detalhes do processo.", true);
+        }
+      );
+    }
+
+    window.andamentosAbrirTela = function (cpf) {
+      estado.cpf = String(cpf || obterCpfAtual() || "").replace(/\D/g, "");
+      estado.processoAtual = null;
+      estado.limiteVisivel = TAMANHO_PAGINA;
+
+      const btnVoltar = document.getElementById("btnAndVoltarLista");
+      const det = document.getElementById("andDetalheProcesso");
+      if (btnVoltar) btnVoltar.style.display = "none";
+      if (det) det.style.display = "none";
+      carregarLista();
+    };
+
+    window.andamentosAtualizar_ = function () {
+      if (estado.processoAtual) {
+        const p = estado.processoAtual;
+        abrirDetalhe(p.numeroProcesso || p.idProcesso);
+      } else {
+        carregarLista();
+      }
+    };
+
+    window.andamentosVoltarLista_ = function () {
+      estado.processoAtual = null;
+      estado.limiteVisivel = TAMANHO_PAGINA;
+      const btnVoltar = document.getElementById("btnAndVoltarLista");
+      const det = document.getElementById("andDetalheProcesso");
+      if (btnVoltar) btnVoltar.style.display = "none";
+      if (det) det.style.display = "none";
+      renderLista();
+    };
+
+    window.andamentosAbrirDetalhe_ = abrirDetalhe;
+
+    window.andamentosVerMaisMovs_ = function () {
+      const p = estado.processoAtual;
+      const total = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica.length : 0;
+      estado.limiteVisivel = Math.min(estado.limiteVisivel + TAMANHO_PAGINA, total);
+      renderTimeline();
+    };
+
+    window.andamentosRecolherMovs_ = function () {
+      estado.limiteVisivel = TAMANHO_PAGINA;
+      renderTimeline();
+    };
+  })();
 </script>
