@@ -1,502 +1,596 @@
-<!-- PORTAL 02: MÓDULO 02_Andamentos.html (CONSULTA DE PROCESSOS) -->
+<!-- ==============================================================
+     MÓDULO 02 — ANDAMENTOS / CONSULTA DE PROCESSOS (PORTAL 02)
+     Exibe os 11 itens selecionados (DataJud + base do processo) com
+     paginação de 3 em 3 movimentações.
+     ============================================================== -->
 <style>
   .and-wrap {
-    max-width: 780px;
-    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
-  .and-top-bar {
+
+  .and-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--cor-destaque);
+    gap: 10px;
   }
+
   .and-title {
-    font-family: 'Cinzel', serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--cor-texto-principal);
     margin: 0;
+    font-size: 1.08rem;
+    letter-spacing: 0.06em;
+    color: var(--ouro-escuro, #8a6428);
   }
-  .and-btn-sec {
-    padding: 9px 14px;
-    border-radius: 7px;
-    border: 1.5px solid var(--cor-destaque);
-    background: #ffffff;
-    color: var(--cor-texto-principal);
-    font-size: 13px;
-    font-weight: 700;
+
+  .and-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .and-btn {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 8px 14px !important;
+    border-radius: 8px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
     cursor: pointer;
-    transition: all 0.2s ease;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #1f2937 !important;
   }
-  .and-btn-sec:hover {
-    background: var(--cor-principal);
-    color: var(--cor-texto-botao);
+
+  .and-btn-primary {
+    background: #121418 !important;
+    color: #f3d28f !important;
+    border-color: #b38b4d !important;
   }
-  .and-list {
+
+  .and-status {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+  }
+
+  .and-status.err {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  .and-lista {
     display: grid;
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
   }
+
   .and-card {
-    background: #ffffff;
-    border: 1.5px solid #c2c8d1;
-    border-left: 4px solid var(--cor-destaque);
-    border-radius: 9px;
-    padding: 18px 20px;
+    text-align: left !important;
+    width: 100% !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #d5d9e2 !important;
+    border-radius: 10px !important;
+    padding: 14px 16px !important;
     cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    color: #111827 !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
   }
+
   .and-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--cor-destaque);
-    background: #fcfaf5;
+    border-color: #b38b4d !important;
+    background: #fffdf8 !important;
   }
+
   .and-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 8px;
   }
+
   .and-cnj {
-    font-family: 'Cinzel', serif;
-    font-size: 16px;
     font-weight: 700;
-    color: var(--cor-texto-principal);
+    font-size: 0.94rem;
+    color: #111827;
   }
-  .and-pill {
-    font-size: 11px;
+
+  .and-badge {
+    font-size: 0.72rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: 999px;
-    background: #faf3e6;
-    color: var(--cor-destaque-hover);
-    border: 1px solid #e0c899;
+    background: #fdf8ef;
+    color: #8a6428;
+    border: 1px solid #e5d2a7;
+    white-space: nowrap;
   }
+
   .and-meta {
-    font-size: 13.5px;
-    color: #49505b;
-    line-height: 1.5;
+    font-size: 0.82rem;
+    color: #4b5563;
   }
-  .and-last-mov {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #e4e7ed;
-    font-size: 13px;
-    color: #24282e;
-  }
-  .and-detail-box {
-    display: none;
+
+  .and-detalhe {
     background: #ffffff;
-    border: 1.5px solid #c2c8d1;
-    border-top: 4px solid var(--cor-destaque);
-    border-radius: 10px;
-    padding: 24px 22px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
-  }
-  .and-grid-info {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 16px 0 22px;
-  }
-  @media (max-width: 640px) {
-    .and-grid-info { grid-template-columns: 1fr; }
-  }
-  .and-info-item {
-    background: #fcfaf5;
-    border: 1px solid #e4e7ed;
-    border-radius: 7px;
-    padding: 12px 14px;
-    font-size: 13.5px;
-  }
-  .and-info-label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: #6b7280;
-    margin-bottom: 4px;
-  }
-  .and-partes-list {
-    margin: 8px 0 24px;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 8px;
-  }
-  .and-parte-row {
-    background: #f8f9fb;
-    border: 1px solid #dce1e8;
-    border-radius: 7px;
-    padding: 10px 14px;
-    font-size: 13.5px;
-  }
-  .and-timeline {
-    position: relative;
-    margin-top: 14px;
-    padding-left: 24px;
-    border-left: 3px solid var(--cor-destaque);
-    display: grid;
-    gap: 16px;
-  }
-  .and-tl-item {
-    position: relative;
-    background: #fcfaf5;
-    border: 1px solid #dce1e8;
-    border-radius: 8px;
-    padding: 12px 16px;
-  }
-  .and-tl-item::before {
-    content: '';
-    position: absolute;
-    left: -31px;
-    top: 16px;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--cor-principal);
-    border: 2.5px solid var(--cor-destaque);
-  }
-  .and-tl-date {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--cor-destaque-hover);
-    margin-bottom: 4px;
-  }
-  .and-tl-title {
-    font-size: 14.5px;
-    font-weight: 700;
-    color: var(--cor-texto-principal);
-  }
-  .and-tl-desc {
-    font-size: 13px;
-    color: #49505b;
-    margin-top: 5px;
-    line-height: 1.5;
-    white-space: pre-line;
-  }
-  .and-more-wrap {
-    margin-top: 14px;
+    border: 1.5px solid #d5d9e2;
+    border-radius: 12px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
+    gap: 16px;
+  }
+
+  .and-detalhe-topo {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .and-grid-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .and-campo-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .and-campo-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .and-campo-valor {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0f172a;
+    word-break: break-word;
+  }
+
+  .and-bloco-titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8a6428;
+    margin: 0 0 8px;
+  }
+
+  .and-partes {
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
-  .and-more-info {
-    font-size: 12.5px;
-    color: #6b7280;
-  }
-  .and-msg-box {
-    padding: 16px;
+
+  .and-parte-chip {
+    background: #fdf8ef;
+    border: 1px solid #e5d2a7;
     border-radius: 8px;
-    text-align: center;
-    font-size: 14px;
+    padding: 7px 11px;
+    font-size: 0.84rem;
+    color: #1f2937;
   }
-  .and-msg-err {
-    background: #fdecea;
-    color: #b71c1c;
-    border: 1px solid #e57373;
+
+  .and-timeline {
+    position: relative;
+    padding-left: 20px;
+    border-left: 2px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .and-msg-empty {
-    background: #ffffff;
-    color: #49505b;
-    border: 1px solid #c2c8d1;
+
+  .and-mov-item {
+    position: relative;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+
+  .and-mov-item::before {
+    content: "";
+    position: absolute;
+    left: -26px;
+    top: 15px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #b38b4d;
+    border: 2px solid #ffffff;
+  }
+
+  .and-mov-data {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #8a6428;
+  }
+
+  .and-mov-titulo {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #111827;
+    margin-top: 2px;
+  }
+
+  .and-mov-origem {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  .and-paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
   }
 </style>
 
-<div class="and-wrap">
-  <div class="and-top-bar">
-    <h3 class="and-title">Meus Processos</h3>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="andBtnVoltarLista" class="and-btn-sec" style="display:none;" onclick="andVoltarParaLista_()">← Todos os Processos</button>
-      <button type="button" class="and-btn-sec" onclick="window.iniciarTelaAndamentosPortal02(true)">↻ Atualizar</button>
+<div id="areaAndamentosPortal02" class="and-wrap">
+  <div class="and-header-row">
+    <h3 class="cinzel and-title">Meus Processos</h3>
+    <div class="and-actions">
+      <button type="button" id="btnAndVoltarLista" class="and-btn" style="display:none;" onclick="andamentosVoltarLista_()">
+        ← Todos os Processos
+      </button>
+      <button type="button" id="btnAndAtualizar" class="and-btn and-btn-primary" onclick="andamentosAtualizar_()">
+        ↻ Atualizar
+      </button>
     </div>
   </div>
 
-  <div id="andEstadoBox" style="text-align:center;padding:30px 12px;">
-    <div class="spinner"></div>
-    <p style="font-size:14px;color:#49505b;">Consultando processos vinculados ao seu CPF...</p>
-  </div>
+  <div id="andStatusBox" class="and-status" style="display:none;"></div>
+  <div id="andListaProcessos" class="and-lista"></div>
 
-  <div id="andListaProcessos" class="and-list" style="display:none;"></div>
-
-  <div id="andDetalheProcesso" class="and-detail-box">
-    <div class="and-card-top">
-      <div class="and-cnj" id="andDetCnj">—</div>
-      <span class="and-pill" id="andDetArea">—</span>
+  <div id="andDetalheProcesso" class="and-detalhe" style="display:none;">
+    <div class="and-detalhe-topo">
+      <div>
+        <div id="andDetCnj" class="and-cnj"></div>
+        <div id="andDetSubtitulo" class="and-meta"></div>
+      </div>
+      <span id="andDetGrauBadge" class="and-badge"></span>
     </div>
 
-    <div class="and-grid-info">
-      <div class="and-info-item"><span class="and-info-label">Tribunal</span><span id="andDetTribunal">—</span></div>
-      <div class="and-info-item"><span class="and-info-label">Órgão / Vara</span><span id="andDetOrgao">—</span></div>
+    <!-- 10 itens de capa/identificação (o 11º é a linha cronológica abaixo) -->
+    <div class="and-grid-campos">
+      <div class="and-campo-box">
+        <div class="and-campo-label">Número do Processo (CNJ)</div>
+        <div id="andCampoCnj" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Tribunal</div>
+        <div id="andCampoTribunal" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Grau</div>
+        <div id="andCampoGrau" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Órgão Julgador / Vara</div>
+        <div id="andCampoOrgao" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Classe Processual</div>
+        <div id="andCampoClasse" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Assuntos</div>
+        <div id="andCampoAssuntos" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Sistema</div>
+        <div id="andCampoSistema" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Data de Ajuizamento</div>
+        <div id="andCampoAjuizamento" class="and-campo-valor">—</div>
+      </div>
+      <div class="and-campo-box">
+        <div class="and-campo-label">Última Atualização</div>
+        <div id="andCampoAtualizacao" class="and-campo-valor">—</div>
+      </div>
     </div>
 
-    <div class="and-info-label" style="margin-bottom:6px;">Partes Envolvidas</div>
-    <ul id="andDetPartes" class="and-partes-list"></ul>
+    <div>
+      <h4 class="and-bloco-titulo">Partes Envolvidas</h4>
+      <div id="andDetPartes" class="and-partes"></div>
+    </div>
 
-    <div class="and-info-label">Linha Cronológica de Movimentações</div>
-    <div id="andDetTimeline" class="and-timeline"></div>
-    <div id="andMaisMovBox" class="and-more-wrap" style="display:none;">
-      <div id="andMaisMovInfo" class="and-more-info"></div>
-      <button type="button" id="andBtnMaisMov" class="and-btn-sec" onclick="andVerOutrasMovimentacoes_()">Ver outras movimentações</button>
+    <!-- 11º item: Linha cronológica paginada de 3 em 3 -->
+    <div>
+      <h4 class="and-bloco-titulo">Linha Cronológica de Movimentações</h4>
+      <div id="andDetTimeline" class="and-timeline"></div>
+      <div id="andPaginacaoBox" class="and-paginacao" style="display:none;">
+        <span id="andPaginacaoInfo" class="and-meta"></span>
+        <div class="and-actions">
+          <button type="button" id="btnAndVerMais" class="and-btn and-btn-primary" onclick="andamentosVerMaisMovs_()">
+            Ver outras movimentações
+          </button>
+          <button type="button" id="btnAndRecolher" class="and-btn" style="display:none;" onclick="andamentosRecolherMovs_()">
+            Mostrar apenas as 3 mais recentes
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  (function() {
-    var PASSO_MOV_ = 3;
-    var processosCache_ = [];
-    var movsDetalheCache_ = [];
-    var limiteMovVisiveis_ = PASSO_MOV_;
-    var indiceDetalheAtivo_ = -1;
+  const ANDAMENTOS_TAMANHO_PAGINA_ = 3;
 
-    function esc_(v) {
-      return typeof escaparHtml02_ === 'function' ? escaparHtml02_(v) : String(v || '');
+  let andamentosState_ = {
+    cpf: "",
+    processos: [],
+    processoAtual: null,
+    limiteVisivel: ANDAMENTOS_TAMANHO_PAGINA_
+  };
+
+  function andamentosEsc_(v) {
+    return String(v || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+  }
+
+  function andamentosMostrarStatus_(msg, ehErro) {
+    const box = document.getElementById("andStatusBox");
+    if (!box) return;
+    if (!msg) {
+      box.style.display = "none";
+      box.textContent = "";
+      box.className = "and-status";
+      return;
     }
+    box.style.display = "block";
+    box.textContent = msg;
+    box.className = ehErro ? "and-status err" : "and-status";
+  }
 
-    function timestampMov_(m) {
-      if (!m) return 0;
-      if (m.dataHoraIso) {
-        var tIso = new Date(m.dataHoraIso).getTime();
-        if (!isNaN(tIso)) return tIso;
-      }
-      var br = String(m.dataHoraBr || '').trim();
-      var match = br.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
-      if (match) {
-        var d = new Date(
-          parseInt(match[3], 10),
-          parseInt(match[2], 10) - 1,
-          parseInt(match[1], 10),
-          parseInt(match[4] || '0', 10),
-          parseInt(match[5] || '0', 10),
-          0
-        );
-        if (!isNaN(d.getTime())) return d.getTime();
-      }
-      return 0;
+  function andamentosObterCpfAtual_() {
+    if (andamentosState_.cpf) return andamentosState_.cpf;
+    if (typeof cpfClienteAtual !== "undefined" && cpfClienteAtual) return String(cpfClienteAtual);
+    const inp = document.getElementById("cpfBusca") || document.getElementById("inputCpf");
+    return inp ? String(inp.value || "") : "";
+  }
+
+  function andamentosAbrirTela(cpf) {
+    andamentosState_.cpf = String(cpf || andamentosObterCpfAtual_() || "").replace(/\D/g, "");
+    andamentosState_.processoAtual = null;
+    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
+
+    document.getElementById("btnAndVoltarLista").style.display = "none";
+    document.getElementById("andDetalheProcesso").style.display = "none";
+    andamentosCarregarLista_();
+  }
+
+  function andamentosAtualizar_() {
+    if (andamentosState_.processoAtual) {
+      const p = andamentosState_.processoAtual;
+      andamentosAbrirDetalhe_(p.numeroProcesso || p.idProcesso);
+    } else {
+      andamentosCarregarLista_();
     }
+  }
 
-    function ordenarMovDesc_(lista) {
-      return (Array.isArray(lista) ? lista.slice() : []).sort(function(a, b) {
-        return timestampMov_(b) - timestampMov_(a);
-      });
+  function andamentosVoltarLista_() {
+    andamentosState_.processoAtual = null;
+    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
+    document.getElementById("btnAndVoltarLista").style.display = "none";
+    document.getElementById("andDetalheProcesso").style.display = "none";
+    andamentosRenderLista_();
+  }
+
+  function andamentosChamarServidor_(funcNome, payload, onOk, onErr) {
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(onOk)
+        .withFailureHandler(onErr)[funcNome](payload);
+      return;
     }
-
-    function mostrarEstado_(html, classeExtra) {
-      var box = document.getElementById('andEstadoBox');
-      var lista = document.getElementById('andListaProcessos');
-      var det = document.getElementById('andDetalheProcesso');
-      var btnVoltar = document.getElementById('andBtnVoltarLista');
-      if (lista) lista.style.display = 'none';
-      if (det) det.style.display = 'none';
-      if (btnVoltar) btnVoltar.style.display = 'none';
-      if (box) {
-        box.style.display = 'block';
-        box.innerHTML = '<div class="and-msg-box ' + (classeExtra || '') + '">' + html + '</div>';
-      }
+    if (typeof chamarBackendPortal02 === "function") {
+      chamarBackendPortal02(funcNome, payload).then(onOk).catch(onErr);
+      return;
     }
+    onErr(new Error("Canal de comunicação indisponível."));
+  }
 
-    function renderizarLista_(processos) {
-      var box = document.getElementById('andEstadoBox');
-      var lista = document.getElementById('andListaProcessos');
-      var det = document.getElementById('andDetalheProcesso');
-      var btnVoltar = document.getElementById('andBtnVoltarLista');
-      if (box) box.style.display = 'none';
-      if (det) det.style.display = 'none';
-      if (btnVoltar) btnVoltar.style.display = 'none';
-      if (!lista) return;
+  function andamentosCarregarLista_() {
+    const cpf = andamentosObterCpfAtual_();
+    andamentosMostrarStatus_("Consultando processos vinculados...", false);
+    document.getElementById("andListaProcessos").innerHTML = "";
 
-      if (!processos || processos.length === 0) {
-        mostrarEstado_('Nenhum processo protocolado encontrado para o seu CPF no momento.', 'and-msg-empty');
-        return;
-      }
-
-      lista.innerHTML = processos.map(function(p, idx) {
-        var origemInfo = (p.tribunal && p.tribunal !== 'Não informado')
-          ? p.tribunal + (p.orgao && p.orgao !== 'Não informado' ? ' • ' + p.orgao : '')
-          : 'Área: ' + (p.area || 'Processo');
-
-        var movsOrdenadas = ordenarMovDesc_(p.linhaCronologica);
-        var topoMov = movsOrdenadas[0] || null;
-        var ultimaMov = topoMov
-          ? topoMov.titulo
-          : ((p.ultimaMovimentacao && !/metatron/i.test(p.ultimaMovimentacao))
-              ? p.ultimaMovimentacao
-              : 'Sem movimentações registradas');
-        var ultimaData = topoMov ? topoMov.dataHoraBr : p.ultimaDataBr;
-
-        return '' +
-          '<div class="and-card" onclick="andAbrirDetalhe_(' + idx + ')">' +
-            '<div class="and-card-top">' +
-              '<div class="and-cnj">' + esc_(p.numeroProcesso || '—') + '</div>' +
-              '<span class="and-pill">' + esc_(p.area || 'Processo') + '</span>' +
-            '</div>' +
-            '<div class="and-meta">' + esc_(origemInfo) + '</div>' +
-            '<div class="and-last-mov">' +
-              '<strong>Última movimentação:</strong> ' + esc_(ultimaMov) +
-              (ultimaData && ultimaData !== '—' ? ' <span style="color:#6b7280;">(' + esc_(ultimaData) + ')</span>' : '') +
-            '</div>' +
-          '</div>';
-      }).join('');
-
-      lista.style.display = 'grid';
-    }
-
-    function renderizarTimelinePaginada_() {
-      var tlEl = document.getElementById('andDetTimeline');
-      var maisBox = document.getElementById('andMaisMovBox');
-      var maisInfo = document.getElementById('andMaisMovInfo');
-      var btnMais = document.getElementById('andBtnMaisMov');
-      if (!tlEl) return;
-
-      var total = movsDetalheCache_.length;
-      if (!total) {
-        tlEl.innerHTML = '<div class="and-tl-item"><div class="and-tl-title">Nenhuma movimentação processual registrada até o momento.</div></div>';
-        if (maisBox) maisBox.style.display = 'none';
-        return;
-      }
-
-      var visiveis = movsDetalheCache_.slice(0, limiteMovVisiveis_);
-      tlEl.innerHTML = visiveis.map(function(m) {
-        var origemLimpa = (m.origem && !/metatron/i.test(m.origem)) ? m.origem : '';
-        var metaMov = origemLimpa
-          ? (esc_(m.dataHoraBr || '—') + ' • ' + esc_(origemLimpa))
-          : esc_(m.dataHoraBr || '—');
-        return '' +
-          '<div class="and-tl-item">' +
-            '<div class="and-tl-date">' + metaMov + '</div>' +
-            '<div class="and-tl-title">' + esc_(m.titulo || 'Movimentação') + '</div>' +
-            (m.detalhe ? '<div class="and-tl-desc">' + esc_(m.detalhe) + '</div>' : '') +
-          '</div>';
-      }).join('');
-
-      var restantes = total - visiveis.length;
-      if (maisBox && maisInfo && btnMais) {
-        if (restantes > 0) {
-          var proximoLote = Math.min(PASSO_MOV_, restantes);
-          maisInfo.textContent = 'Exibindo ' + visiveis.length + ' de ' + total + ' movimentações (da mais recente para a mais antiga).';
-          btnMais.textContent = 'Ver outras movimentações (+' + proximoLote + ')';
-          maisBox.style.display = 'flex';
-        } else {
-          maisBox.style.display = 'none';
+    andamentosChamarServidor_(
+      "listarProcessosClienteAndamentos",
+      { cpf: cpf },
+      function (res) {
+        if (!res || !res.sucesso) {
+          andamentosMostrarStatus_((res && res.erro) || "Não foi possível carregar os processos.", true);
+          return;
         }
+        andamentosState_.processos = Array.isArray(res.processos) ? res.processos : [];
+        andamentosMostrarStatus_("", false);
+        andamentosRenderLista_();
+      },
+      function () {
+        andamentosMostrarStatus_("Falha ao consultar os processos no momento.", true);
       }
+    );
+  }
+
+  function andamentosRenderLista_() {
+    const cont = document.getElementById("andListaProcessos");
+    const lista = andamentosState_.processos || [];
+    cont.style.display = "grid";
+
+    if (!lista.length) {
+      cont.innerHTML = '<div class="and-status">Nenhum processo com número CNJ encontrado para este cadastro.</div>';
+      return;
     }
 
-    window.andVerOutrasMovimentacoes_ = function() {
-      limiteMovVisiveis_ += PASSO_MOV_;
-      renderizarTimelinePaginada_();
-    };
+    cont.innerHTML = lista.map(function (p) {
+      const cnj = andamentosEsc_(p.numeroProcesso || "—");
+      const area = andamentosEsc_(p.area || "Processo");
+      const trib = andamentosEsc_(p.tribunal || "Não informado");
+      const orgao = andamentosEsc_(p.orgao || "Não informado");
+      const ult = andamentosEsc_(p.ultimaMovimentacao || "Sem movimentações registradas");
+      const dataUlt = andamentosEsc_(p.ultimaDataBr || "—");
 
-    function preencherDetalhe_(p, preservarLimite) {
-      var lista = document.getElementById('andListaProcessos');
-      var det = document.getElementById('andDetalheProcesso');
-      var btnVoltar = document.getElementById('andBtnVoltarLista');
-      if (lista) lista.style.display = 'none';
-      if (btnVoltar) btnVoltar.style.display = 'inline-block';
+      return (
+        '<button type="button" class="and-card" onclick="andamentosAbrirDetalhe_(\'' + andamentosEsc_(p.numeroProcesso || p.idProcesso) + '\')">' +
+          '<div class="and-card-top">' +
+            '<span class="and-cnj">' + cnj + '</span>' +
+            '<span class="and-badge">' + area + '</span>' +
+          '</div>' +
+          '<div class="and-meta"><strong>' + trib + '</strong> • ' + orgao + '</div>' +
+          '<div class="and-meta">Último registro: ' + ult + ' (' + dataUlt + ')</div>' +
+        '</button>'
+      );
+    }).join("");
+  }
 
-      document.getElementById('andDetCnj').textContent = p.numeroProcesso || '—';
-      document.getElementById('andDetArea').textContent = p.area || 'Processo';
-      document.getElementById('andDetTribunal').textContent = p.tribunal || 'Não informado';
-      document.getElementById('andDetOrgao').textContent = p.orgao || 'Não informado';
+  function andamentosAbrirDetalhe_(numeroProcesso) {
+    const cpf = andamentosObterCpfAtual_();
+    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
+    andamentosMostrarStatus_("Atualizando dados do processo...", false);
 
-      var partes = Array.isArray(p.partes) ? p.partes : [];
-      var partesEl = document.getElementById('andDetPartes');
-      partesEl.innerHTML = partes.length
-        ? partes.map(function(pt) {
-            return '<li class="and-parte-row"><strong>' + esc_(pt.papel || 'Parte') + ':</strong> ' + esc_(pt.nome || '—') + '</li>';
-          }).join('')
-        : '<li class="and-parte-row">Nenhuma parte adicional registrada.</li>';
-
-      movsDetalheCache_ = ordenarMovDesc_(p.linhaCronologica);
-      if (!preservarLimite) {
-        limiteMovVisiveis_ = PASSO_MOV_;
+    andamentosChamarServidor_(
+      "obterAndamentosProcessoDataJud",
+      { cpf: cpf, numeroProcesso: numeroProcesso },
+      function (res) {
+        if (!res || !res.sucesso || !res.processo) {
+          andamentosMostrarStatus_((res && res.erro) || "Não foi possível carregar os detalhes do processo.", true);
+          return;
+        }
+        andamentosState_.processoAtual = res.processo;
+        andamentosMostrarStatus_("", false);
+        andamentosRenderDetalhe_();
+      },
+      function () {
+        andamentosMostrarStatus_("Falha ao atualizar os detalhes do processo.", true);
       }
-      renderizarTimelinePaginada_();
+    );
+  }
 
-      if (det) det.style.display = 'block';
+  function andamentosRenderDetalhe_() {
+    const p = andamentosState_.processoAtual;
+    if (!p) return;
+
+    document.getElementById("andListaProcessos").style.display = "none";
+    document.getElementById("btnAndVoltarLista").style.display = "inline-block";
+    document.getElementById("andDetalheProcesso").style.display = "flex";
+
+    const assuntosTexto = Array.isArray(p.assuntos) && p.assuntos.length
+      ? p.assuntos.join(" • ")
+      : "Não informado";
+
+    document.getElementById("andDetCnj").textContent = p.numeroProcesso || "—";
+    document.getElementById("andDetSubtitulo").textContent = (p.area || "Processo") + " • " + (p.tribunal || "Não informado");
+    document.getElementById("andDetGrauBadge").textContent = p.grau || "Grau não informado";
+
+    document.getElementById("andCampoCnj").textContent = p.numeroProcesso || "—";
+    document.getElementById("andCampoTribunal").textContent = p.tribunal || "Não informado";
+    document.getElementById("andCampoGrau").textContent = p.grau || "Não informado";
+    document.getElementById("andCampoOrgao").textContent = p.orgao || "Não informado";
+    document.getElementById("andCampoClasse").textContent = p.classe || "Não informado";
+    document.getElementById("andCampoAssuntos").textContent = assuntosTexto;
+    document.getElementById("andCampoSistema").textContent = p.sistema || "Não informado";
+    document.getElementById("andCampoAjuizamento").textContent = p.dataAjuizamentoBr || "—";
+    document.getElementById("andCampoAtualizacao").textContent = p.ultimaAtualizacaoBr || "—";
+
+    const partes = Array.isArray(p.partes) ? p.partes : [];
+    const contPartes = document.getElementById("andDetPartes");
+    if (!partes.length) {
+      contPartes.innerHTML = '<div class="and-meta">Nenhuma parte informada.</div>';
+    } else {
+      contPartes.innerHTML = partes.map(function (pt) {
+        return '<div class="and-parte-chip"><strong>' + andamentosEsc_(pt.papel || "Parte") + ':</strong> ' + andamentosEsc_(pt.nome || "—") + '</div>';
+      }).join("");
     }
 
-    window.andAbrirDetalhe_ = function(idx) {
-      var p = processosCache_[idx];
-      if (!p) return;
+    andamentosRenderTimeline_();
+  }
 
-      indiceDetalheAtivo_ = idx;
-      preencherDetalhe_(p, false);
+  function andamentosRenderTimeline_() {
+    const p = andamentosState_.processoAtual;
+    const movs = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica : [];
+    const cont = document.getElementById("andDetTimeline");
+    const pagBox = document.getElementById("andPaginacaoBox");
+    const infoEl = document.getElementById("andPaginacaoInfo");
+    const btnMais = document.getElementById("btnAndVerMais");
+    const btnRecolher = document.getElementById("btnAndRecolher");
 
-      var cpf = (typeof cpfLogado !== 'undefined') ? String(cpfLogado || '').replace(/\D/g, '') : '';
-      var perfil = (typeof perfilAtual !== 'undefined') ? perfilAtual : '';
-      if (!cpf || typeof chamarApiPost !== 'function') return;
+    if (!movs.length) {
+      cont.innerHTML = '<div class="and-mov-item"><div class="and-mov-titulo">Nenhuma movimentação processual registrada até o momento.</div></div>';
+      pagBox.style.display = "none";
+      return;
+    }
 
-      chamarApiPost({
-        acao: 'obterAndamentosProcesso',
-        cpf: cpf,
-        numeroProcesso: p.semNumeroCnj ? '' : p.numeroProcesso,
-        idProcesso: p.idProcesso,
-        perfilAtual: perfil
-      })
-        .then(function(res) {
-          if (res && res.sucesso && res.processo) {
-            processosCache_[idx] = res.processo;
-            if (indiceDetalheAtivo_ === idx && document.getElementById('andDetalheProcesso').style.display === 'block') {
-              preencherDetalhe_(res.processo, true);
-            }
-          }
-        })
-        .catch(function() {});
-    };
+    const total = movs.length;
+    const limite = Math.min(andamentosState_.limiteVisivel, total);
+    const visiveis = movs.slice(0, limite);
 
-    window.andVoltarParaLista_ = function() {
-      indiceDetalheAtivo_ = -1;
-      renderizarLista_(processosCache_);
-    };
+    cont.innerHTML = visiveis.map(function (m) {
+      return (
+        '<div class="and-mov-item">' +
+          '<div class="and-mov-data">' + andamentosEsc_(m.dataHoraBr || "—") + '</div>' +
+          '<div class="and-mov-titulo">' + andamentosEsc_(m.titulo || "Movimentação processual") + '</div>' +
+          '<div class="and-mov-origem">Origem: ' + andamentosEsc_(m.origem || "Processo") + '</div>' +
+        '</div>'
+      );
+    }).join("");
 
-    window.iniciarTelaAndamentosPortal02 = function(forcar) {
-      if (!forcar && processosCache_.length > 0) {
-        renderizarLista_(processosCache_);
-        return;
+    if (total > ANDAMENTOS_TAMANHO_PAGINA_) {
+      pagBox.style.display = "flex";
+      infoEl.textContent = "Exibindo " + limite + " de " + total + " movimentações";
+      const restantes = total - limite;
+      if (restantes > 0) {
+        btnMais.style.display = "inline-block";
+        btnMais.textContent = "Ver outras movimentações (+" + Math.min(ANDAMENTOS_TAMANHO_PAGINA_, restantes) + ")";
+      } else {
+        btnMais.style.display = "none";
       }
+      btnRecolher.style.display = limite > ANDAMENTOS_TAMANHO_PAGINA_ ? "inline-block" : "none";
+    } else {
+      pagBox.style.display = "none";
+    }
+  }
 
-      var cpf = (typeof cpfLogado !== 'undefined') ? String(cpfLogado || '').replace(/\D/g, '') : '';
-      var perfil = (typeof perfilAtual !== 'undefined') ? perfilAtual : '';
-      if (!cpf) {
-        mostrarEstado_('Sessão não identificada. Faça login novamente para consultar seus processos.', 'and-msg-err');
-        return;
-      }
+  function andamentosVerMaisMovs_() {
+    const p = andamentosState_.processoAtual;
+    const total = (p && Array.isArray(p.linhaCronologica)) ? p.linhaCronologica.length : 0;
+    andamentosState_.limiteVisivel = Math.min(andamentosState_.limiteVisivel + ANDAMENTOS_TAMANHO_PAGINA_, total);
+    andamentosRenderTimeline_();
+  }
 
-      indiceDetalheAtivo_ = -1;
-      var box = document.getElementById('andEstadoBox');
-      var lista = document.getElementById('andListaProcessos');
-      var det = document.getElementById('andDetalheProcesso');
-      if (lista) lista.style.display = 'none';
-      if (det) det.style.display = 'none';
-      if (box) {
-        box.style.display = 'block';
-        box.innerHTML = '<div class="spinner"></div><p style="font-size:14px;color:#49505b;">Consultando processos vinculados ao seu CPF...</p>';
-      }
-
-      chamarApiPost({ acao: 'listarProcessosCliente', cpf: cpf, perfilAtual: perfil })
-        .then(function(res) {
-          if (!res || !res.sucesso) {
-            mostrarEstado_(esc_((res && (res.erro || res.mensagem)) || 'Não foi possível carregar os processos.'), 'and-msg-err');
-            return;
-          }
-          processosCache_ = Array.isArray(res.processos) ? res.processos : [];
-          renderizarLista_(processosCache_);
-        })
-        .catch(function(err) {
-          mostrarEstado_('Erro de conexão ao consultar processos: ' + esc_(err && err.message ? err.message : ''), 'and-msg-err');
-        });
-    };
-  })();
+  function andamentosRecolherMovs_() {
+    andamentosState_.limiteVisivel = ANDAMENTOS_TAMANHO_PAGINA_;
+    andamentosRenderTimeline_();
+  }
 </script>
