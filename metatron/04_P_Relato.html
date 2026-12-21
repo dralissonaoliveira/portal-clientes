@@ -377,6 +377,26 @@
       width: 100% !important;
     }
   }
+  .relato-mia-painel {
+    margin: 14px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border, #d5d9e2);
+    border-radius: 10px;
+    background: var(--bg-card, #fff);
+    color: var(--text-main, #1f2937);
+  }
+  .relato-mia-linha { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .relato-mia-linha > button { width:auto !important; margin:0 !important; padding:7px 12px !important; font-size:.8rem; }
+  .relato-mia-linha > select { flex:1 1 240px; min-width:0; margin:0; }
+  .relato-mia-modo { margin-right:auto; font-size:.8rem; font-weight:600; }
+  .relato-mia-descricao { font-size:.83rem; line-height:1.5; margin:8px 0; overflow-wrap:anywhere; }
+  .relato-mia-confirmacao { display:flex; gap:9px; align-items:flex-start; font-size:.83rem; font-weight:500; line-height:1.5; padding:10px 0; }
+  .relato-mia-confirmacao input { flex:none; width:auto; margin:4px 0 0; }
+  .relato-mia-andamento { margin-top:12px; padding-top:12px; border-top:1px solid var(--border, #d5d9e2); }
+  .relato-mia-andamento progress { width:100%; height:12px; margin-top:8px; accent-color:var(--primary, #b38b4d); }
+  .relato-mia-identificador { font-size:.72rem; overflow-wrap:anywhere; opacity:.8; margin:6px 0; }
+  .relato-mia-andamento details { margin:8px 0; font-size:.8rem; overflow-wrap:anywhere; }
+  .relato-mia-andamento ul { padding-left:20px; margin:8px 0; }
 </style>
 
 <div id="view-relato" class="view-section">
@@ -436,8 +456,47 @@
   <label for="transcricaoInput">Transcrição Bruta da Reunião (Fathom / Áudios / Atendimento)</label>
   <textarea id="transcricaoInput" rows="8" placeholder="Cole aqui a transcrição completa da reunião ou transcreva os áudios da pasta acima..."></textarea>
 
+  <section id="relatoMultiIAPainel" class="relato-mia-painel" aria-label="Processamento Multi-IA">
+    <div class="relato-mia-linha">
+      <strong>Multi-IA</strong>
+      <span id="relatoMiaModo" class="relato-mia-modo" aria-live="polite">Verificando configuração...</span>
+      <button type="button" class="btn-modal-cancel relato-btn-ornado" id="relatoMiaAtualizar" onclick="aoAbrirBreveRelatoMultiIA_()">↻ Atualizar</button>
+    </div>
+    <p id="relatoMiaDescricao" class="relato-mia-descricao">Consultando a configuração do Codex.</p>
+    <label id="relatoMiaConfirmacaoBox" class="relato-mia-confirmacao" style="display:none;">
+      <input type="checkbox" id="relatoMiaConfirmacao">
+      <span>Confirmo que o texto contém apenas dados fictícios, sem informações reais ou confidenciais.</span>
+    </label>
+    <div id="relatoMiaHistoricoBox" style="display:none;">
+      <label for="relatoMiaHistorico">Trabalhos Multi-IA salvos</label>
+      <div class="relato-mia-linha">
+        <select id="relatoMiaHistorico" class="relato-area-select"><option value="">Selecione um trabalho...</option></select>
+        <button type="button" class="btn-modal-cancel relato-btn-ornado" id="relatoMiaAbrir" onclick="abrirTrabalhoRelatoMultiIA_()">Abrir trabalho</button>
+      </div>
+      <p id="relatoMiaHistoricoAviso" class="relato-mia-descricao"></p>
+    </div>
+    <div id="relatoMiaAndamento" class="relato-mia-andamento" style="display:none;">
+      <div class="relato-mia-linha">
+        <strong id="relatoMiaEstado">Aguardando</strong>
+        <span id="relatoMiaPartes"></span>
+      </div>
+      <progress id="relatoMiaProgresso" value="0" max="1" aria-label="Partes concluídas"></progress>
+      <p id="relatoMiaMotor" class="relato-mia-descricao"></p>
+      <p id="relatoMiaMensagem" class="relato-mia-descricao" role="status"></p>
+      <p id="relatoMiaId" class="relato-mia-identificador"></p>
+      <details id="relatoMiaFalhasBox" style="display:none;">
+        <summary>Tentativas e motores</summary>
+        <ul id="relatoMiaFalhas"></ul>
+      </details>
+      <div class="relato-mia-linha">
+        <button type="button" id="relatoMiaRetomar" class="btn-primary relato-btn-ornado" style="display:none;" onclick="retomarTrabalhoRelatoMultiIA_()">▶ Retomar / verificar</button>
+        <button type="button" id="relatoMiaPausar" class="btn-modal-cancel relato-btn-ornado" style="display:none;" onclick="pausarTrabalhoRelatoMultiIA_()">Pausar acompanhamento</button>
+      </div>
+    </div>
+  </section>
+
   <div class="relato-gerar-acoes">
-    <button type="button" class="btn-primary relato-btn-ornado" id="btnGerarRelato" onclick="processarRelatoIA()">
+    <button type="button" class="btn-primary relato-btn-ornado" id="btnGerarRelato" disabled onclick="processarRelatoIA()">
       ✦ Gerar Breve Relato com IA
     </button>
     <button type="button" class="btn-modal-cancel relato-btn-ornado relato-btn-excluir relato-btn-cancelar-ia" id="btnCancelarGerarRelato" style="display: none;" onclick="cancelarGeracaoRelatoIA()">
@@ -451,6 +510,7 @@
   </div>
 
   <div id="areaResultadoRelato" style="display: none; margin-top: 22px;">
+    <div id="relatoMiaResultadoTeste" class="relato-rascunho-banner" style="display:none;">Resultado fictício de teste. Os campos estão disponíveis para revisão, mas a criação de documentos e o salvamento no cadastro real estão bloqueados.</div>
     <label for="nomeClienteRelato">Nome do Cliente</label>
     <input type="text" id="nomeClienteRelato" placeholder="Nome completo do cliente">
 
@@ -513,6 +573,9 @@
   let statusFilaAudio_ = {};
   let transcricaoAudioEmAndamento_ = false;
   let execucaoAudioToken_ = 0;
+  let relatoDocOperacao_ = false;
+  let relatoAudioBuscaSeq_ = 0;
+  let relatoAudioListaSeq_ = 0;
 
   function obterContextoUsuarioRelato_() {
     if (typeof obterContextoUsuarioCodex_ === 'function') {
@@ -531,7 +594,30 @@
     }
   }
 
-  function cancelarGeracaoRelatoIA() {
+  async function cancelarGeracaoRelatoIA() {
+    if (relatoMiaAtivoLocal_()) {
+      if (relatoMiaCancelando_ || relatoMiaCriacao_) return;
+      if (!window.confirm('Cancelar o trabalho? Os trechos temporários serão descartados no servidor. Uma chamada já iniciada pode terminar, mas seu resultado não será aproveitado.')) return;
+      const token = ++execucaoRelatoToken_, sessao = relatoMiaSessao_();
+      relatoMiaLimparTimer_();
+      relatoMiaEmCurso_ = false;
+      relatoMiaCancelando_ = true;
+      geracaoRelatoEmAndamento_ = true;
+      relatoMiaRenderJob_('Solicitando cancelamento ao servidor...');
+      relatoMiaStatus_('loading','Solicitando cancelamento ao servidor...');
+      try {
+        const res = await metatronChamarMultiIA_('multiIACancelarRelato',{idTrabalho:relatoMiaId_});
+        if (!relatoMiaVigente_(token,sessao)) return;
+        relatoMiaCancelando_ = false;
+        relatoMiaReceberJob_(res,token,sessao,false);
+      } catch (_) {
+        if (!relatoMiaVigente_(token,sessao)) return;
+        relatoMiaCancelando_ = false;
+        relatoMiaPausadoLocal_ = true;
+        relatoMiaFinalizarAcompanhamento_('Pausado','Cancelamento não confirmado. Consulte o trabalho ou tente cancelar novamente.','err');
+      }
+      return;
+    }
     if (!geracaoRelatoEmAndamento_) return;
 
     execucaoRelatoToken_++;
@@ -544,6 +630,7 @@
     if (btnFilaAudio) btnFilaAudio.disabled = audiosSubpastaAtual_.length === 0 || transcricaoAudioEmAndamento_;
     alternarBotaoCancelarRelatoIA_(false);
 
+    relatoMiaAtualizarBotoes_();
     mostrarStatus('statusRelato', 'ok', 'Geração do Breve Relato cancelada. Se o servidor responder depois, o resultado será ignorado.');
   }
 
@@ -616,16 +703,21 @@
       textoProg.textContent = textoProg.textContent + ' — Cancelado pelo usuário';
     }
 
+    relatoMiaAtualizarBotoes_();
     mostrarStatus('statusRelato', 'ok', 'Transcrição de áudio cancelada. Respostas anteriores pendentes serão ignoradas.');
   }
 
-  function reiniciarTelaBreveRelato() {
-    if (geracaoRelatoEmAndamento_) {
-      cancelarGeracaoRelatoIA();
+  function reiniciarTelaBreveRelato(silencioso) {
+    if (silencioso !== true) {
+      if (relatoDocOperacao_) { relatoMiaStatus_('err','Aguarde a operação de documento antes de reiniciar.'); return; }
+      if ((relatoMiaAtivoLocal_() || geracaoRelatoEmAndamento_) && !window.confirm('Reiniciar limpa a tela. Trabalhos Multi-IA já registrados permanecem no servidor e podem ser recuperados pela lista. Continuar?')) return;
     }
-    if (transcricaoAudioEmAndamento_) {
-      cancelarTranscricaoAudios();
-    }
+    relatoMiaDesvincular_();
+    ++execucaoAudioToken_;
+    ++relatoAudioBuscaSeq_;
+    ++relatoAudioListaSeq_;
+    transcricaoAudioEmAndamento_ = false;
+    relatoDocOperacao_ = false;
 
     if (docIdRascunhoRelato_) {
       try {
@@ -691,6 +783,10 @@
     }
 
     atualizarAvisoRascunhoDocs_();
+    const confirmacao = relatoMiaEl_('relatoMiaConfirmacao');
+    if(confirmacao) confirmacao.checked = false;
+    relatoMiaAtualizarBotoes_();
+    if(silencioso !== true) aoAbrirBreveRelatoMultiIA_();
   }
 
   function normalizarBuscaRelato_(txt) {
@@ -739,7 +835,7 @@
     }).join('');
 
     if (btnFila) {
-      btnFila.disabled = transcricaoAudioEmAndamento_;
+      btnFila.disabled = transcricaoAudioEmAndamento_ || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_();
     }
   }
 
@@ -780,7 +876,8 @@
   }
 
   function carregarSubpastasAudioRelato(exibirMensagem) {
-    if (transcricaoAudioEmAndamento_) return;
+    if (transcricaoAudioEmAndamento_ || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
+    const seq = ++relatoAudioBuscaSeq_, sessao = relatoMiaSessao_();
 
     const termoFiltro = (document.getElementById('buscaSubpastaAudioInput').value || '').trim();
     const btn = document.getElementById('btnAtualizarSubpastasAudio');
@@ -795,7 +892,9 @@
       usuarioContexto: obterContextoUsuarioRelato_()
     })
       .withSuccessHandler(function(res) {
+        if (seq !== relatoAudioBuscaSeq_ || sessao !== relatoMiaSessao_()) return;
         if (btn) btn.disabled = false;
+        if (geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
         if (!res || !res.sucesso) {
           mostrarStatus('statusRelato', 'err', (res && res.erro) ? res.erro : 'Não foi possível listar as subpastas de áudio.');
           return;
@@ -813,13 +912,16 @@
         }
       })
       .withFailureHandler(function(err) {
+        if (seq !== relatoAudioBuscaSeq_ || sessao !== relatoMiaSessao_()) return;
         if (btn) btn.disabled = false;
+        if (geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
         mostrarStatus('statusRelato', 'err', 'Erro ao buscar subpastas de áudio: ' + ((err && err.message) || 'Falha de comunicação'));
       });
   }
 
   function aoSelecionarSubpastaAudioRelato() {
-    if (transcricaoAudioEmAndamento_) return;
+    if (transcricaoAudioEmAndamento_ || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
+    const seq = ++relatoAudioListaSeq_, sessao = relatoMiaSessao_();
 
     const subpastaId = (document.getElementById('selectSubpastaAudio').value || '').trim();
     audiosSubpastaAtual_ = [];
@@ -838,6 +940,7 @@
       usuarioContexto: obterContextoUsuarioRelato_()
     })
       .withSuccessHandler(function(res) {
+        if(seq !== relatoAudioListaSeq_ || sessao !== relatoMiaSessao_() || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
         if (!res || !res.sucesso) {
           mostrarStatus('statusRelato', 'err', (res && res.erro) ? res.erro : 'Não foi possível listar os áudios.');
           return;
@@ -859,6 +962,7 @@
         );
       })
       .withFailureHandler(function(err) {
+        if(seq !== relatoAudioListaSeq_ || sessao !== relatoMiaSessao_() || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
         mostrarStatus('statusRelato', 'err', 'Erro ao listar áudios da subpasta: ' + ((err && err.message) || 'Falha de comunicação'));
       });
   }
@@ -890,7 +994,7 @@
   }
 
   function iniciarFilaTranscricaoAudios() {
-    if (transcricaoAudioEmAndamento_) return;
+    if (transcricaoAudioEmAndamento_ || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_() || relatoDocOperacao_) return;
 
     const subpastaId = (document.getElementById('selectSubpastaAudio').value || '').trim();
     if (!subpastaId || !audiosSubpastaAtual_.length) {
@@ -932,6 +1036,7 @@
         if (btnGerar) btnGerar.disabled = false;
         renderizarListaAudiosSubpasta_();
         atualizarProgressoAudioRelato_(total, total, '');
+        relatoMiaAtualizarBotoes_();
         mostrarStatus(
           'statusRelato',
           'ok',
@@ -1165,8 +1270,427 @@
     });
   }
 
-  function processarRelatoIA() {
-    if (geracaoRelatoEmAndamento_) return;
+  // Multi-IA: o servidor é a fonte de verdade. Nenhum motor ou texto é salvo no navegador.
+  let relatoMiaModo_ = null;
+  let relatoMiaJob_ = null;
+  let relatoMiaId_ = '';
+  let relatoMiaCriacao_ = null;
+  let relatoMiaTimer_ = null;
+  let relatoMiaErrosRede_ = 0;
+  let relatoMiaEmCurso_ = false;
+  let relatoMiaCancelando_ = false;
+  let relatoMiaConsultaSeq_ = 0;
+  let relatoMiaHistorico_ = [];
+  let relatoMiaPausadoLocal_ = false;
+  let relatoMiaConsultaInicial_ = false;
+  const RELATO_MIA_UUID_ = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+  function relatoMiaEl_(id) { return document.getElementById(id); }
+  function relatoMiaTexto_(id, v) { const el = relatoMiaEl_(id); if (el) el.textContent = String(v == null ? '' : v); }
+  function relatoMiaVisivel_(id, sim, display) { const el = relatoMiaEl_(id); if (el) el.style.display = sim ? (display || 'block') : 'none'; }
+  function relatoMiaSessao_() { return typeof obterGeracaoSessaoMetatron_ === 'function' ? obterGeracaoSessaoMetatron_() : -1; }
+  function relatoMiaSessaoValida_() { return typeof temSessaoMultiIAMetatron_ === 'function' && temSessaoMultiIAMetatron_() && typeof metatronChamarMultiIA_ === 'function'; }
+  function relatoMiaVigente_(token, sessao) { return token === execucaoRelatoToken_ && sessao === relatoMiaSessao_() && relatoMiaSessaoValida_(); }
+  function relatoMiaStatus_(tipo, texto) { mostrarStatus('statusRelato', tipo, escaparTexto(texto)); }
+  function relatoMiaTerminal_(j) { return !!j && (j.estado === 'CONCLUIDO' || j.estado === 'CANCELADO'); }
+  function relatoMiaAtivoLocal_() { return !!relatoMiaId_ && !relatoMiaTerminal_(relatoMiaJob_); }
+  function relatoMiaTesteResultado_() { return !!ultimoResultadoRelatoIA_ && ultimoResultadoRelatoIA_.origemMultiIA === true && ultimoResultadoRelatoIA_.somenteDadosFicticios !== false; }
+
+  function relatoMiaNovoUUID_() {
+    if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('O navegador não permite gerar um identificador seguro.');
+    if (typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    const b = window.crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+
+  function relatoMiaLimparTimer_() {
+    if (relatoMiaTimer_ !== null) clearTimeout(relatoMiaTimer_);
+    relatoMiaTimer_ = null;
+  }
+
+  function relatoMiaAtualizarBotoes_() {
+    const pendente = relatoMiaAtivoLocal_();
+    const bloqueado = geracaoRelatoEmAndamento_ || transcricaoAudioEmAndamento_ || relatoMiaCancelando_ || relatoDocOperacao_;
+    const btn = relatoMiaEl_('btnGerarRelato');
+    if (btn) btn.disabled = bloqueado || pendente || relatoMiaConsultaInicial_ || relatoMiaModo_ === null;
+    const campo = relatoMiaEl_('transcricaoInput');
+    if (campo) campo.readOnly = pendente || geracaoRelatoEmAndamento_;
+    const fila = relatoMiaEl_('btnIniciarFilaAudio');
+    if (fila) fila.disabled = bloqueado || pendente || !audiosSubpastaAtual_.length;
+    const abrir = relatoMiaEl_('relatoMiaAbrir');
+    if (abrir) abrir.disabled = bloqueado || pendente || relatoMiaConsultaInicial_;
+    const atualizar = relatoMiaEl_('relatoMiaAtualizar');
+    if (atualizar) atualizar.disabled = relatoMiaConsultaInicial_;
+    relatoMiaVisivel_('relatoMiaRetomar', pendente && !relatoMiaEmCurso_ && !relatoMiaCancelando_, 'inline-block');
+    relatoMiaVisivel_('relatoMiaPausar', pendente && relatoMiaEmCurso_ && !relatoMiaCancelando_, 'inline-block');
+    alternarBotaoCancelarRelatoIA_((pendente && !relatoMiaCancelando_ && !relatoMiaCriacao_) || (!relatoMiaId_ && geracaoRelatoEmAndamento_));
+    const revisar = relatoMiaEl_('btnRevisarRelatoDocs'), salvar = relatoMiaEl_('btnSalvarRelatoDrive');
+    if (revisar) revisar.disabled = relatoMiaTesteResultado_() || bloqueado || pendente;
+    if (salvar) salvar.disabled = relatoMiaTesteResultado_() || bloqueado || pendente;
+    relatoMiaVisivel_('relatoMiaResultadoTeste', relatoMiaTesteResultado_());
+  }
+
+  function relatoMiaEstadoRotulo_(estado) {
+    return ({PENDENTE:'Aguardando próxima etapa',PROCESSANDO:'Processando',PAUSADO:'Pausado',AGUARDANDO_COTA:'Aguardando cota',CONCLUIDO:'Concluído',CANCELADO:'Cancelado'})[estado] || 'Aguardando';
+  }
+
+  function relatoMiaRenderJob_(mensagem) {
+    const j = relatoMiaJob_ || {};
+    relatoMiaVisivel_('relatoMiaAndamento', !!relatoMiaId_);
+    if (!relatoMiaId_) return;
+    const total = Math.max(0, Number(j.totalPartes) || 0);
+    const concluidas = Math.min(total, Math.max(0, Number(j.partesConcluidas) || 0));
+    relatoMiaTexto_('relatoMiaEstado', relatoMiaCancelando_ ? 'Cancelando...' : relatoMiaPausadoLocal_ ? 'Acompanhamento pausado' : relatoMiaEstadoRotulo_(j.estado));
+    relatoMiaTexto_('relatoMiaPartes', total ? concluidas + ' de ' + total + ' parte(s) concluída(s)' : 'Preparando trabalho');
+    const prog = relatoMiaEl_('relatoMiaProgresso');
+    if (prog) { prog.max = total || 1; prog.value = concluidas; }
+    relatoMiaTexto_('relatoMiaMotor', (j.provedorAtual || j.modeloAtual ? 'Motor atual: ' + [j.provedorAtual,j.modeloAtual].filter(Boolean).join(' / ') + ' · ' : '') + 'Tentativas: ' + (Number(j.tentativas)||0));
+    relatoMiaTexto_('relatoMiaMensagem', mensagem || j.mensagem || 'O progresso é salvo no servidor a cada etapa.');
+    relatoMiaTexto_('relatoMiaId', 'ID: ' + relatoMiaId_);
+    const falhas = Array.isArray(j.falhas) ? j.falhas : [];
+    const usados = Array.isArray(j.modelosUsados) ? j.modelosUsados : [];
+    const lista = relatoMiaEl_('relatoMiaFalhas');
+    if (lista) {
+      lista.textContent = '';
+      usados.forEach(function(m) {
+        const li = document.createElement('li');
+        li.textContent = 'Utilizado: ' + (typeof m === 'string' ? m : [m && m.provedor, m && m.modelo].filter(Boolean).join(' / '));
+        lista.appendChild(li);
+      });
+      falhas.slice(-15).forEach(function(f) {
+        const li = document.createElement('li');
+        li.textContent = [f && f.provedor, f && f.modelo, f && (f.codigoErro || f.codigo || f.motivo), f && f.http ? 'HTTP ' + f.http : ''].filter(Boolean).join(' · ') || 'Tentativa sem resultado';
+        lista.appendChild(li);
+      });
+    }
+    relatoMiaVisivel_('relatoMiaFalhasBox', !!(falhas.length || usados.length));
+    relatoMiaAtualizarBotoes_();
+  }
+
+  function relatoMiaRenderHistorico_(res) {
+    const sel = relatoMiaEl_('relatoMiaHistorico');
+    if (!sel) return;
+    const anterior = sel.value;
+    sel.textContent = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = ''; placeholder.textContent = 'Selecione um trabalho...'; sel.appendChild(placeholder);
+    relatoMiaHistorico_ = (Array.isArray(res.trabalhos) ? res.trabalhos : []).filter(j => j && RELATO_MIA_UUID_.test(j.id));
+    relatoMiaHistorico_.forEach(function(j) {
+      const opt = document.createElement('option');
+      opt.value = j.id;
+      const data = new Date(j.atualizadoEm || j.criadoEm || '');
+      opt.textContent = relatoMiaEstadoRotulo_(j.estado) + ' — ' + (Number(j.partesConcluidas)||0) + '/' + (Number(j.totalPartes)||0) + ' — ' + (isNaN(data.getTime()) ? j.id.slice(0,8) : data.toLocaleString('pt-BR')) + ' · ' + j.id.slice(0,8);
+      sel.appendChild(opt);
+    });
+    if (relatoMiaHistorico_.some(j => j.id === anterior)) sel.value = anterior;
+    relatoMiaVisivel_('relatoMiaHistoricoBox', true);
+    relatoMiaTexto_('relatoMiaHistoricoAviso', res.truncado ? 'A lista está limitada. Os demais trabalhos permanecem no servidor.' : relatoMiaHistorico_.length ? 'Abra um trabalho para consultar, recuperar ou retomar.' : 'Nenhum trabalho salvo encontrado.');
+  }
+
+  async function aoAbrirBreveRelatoMultiIA_() {
+    if (!relatoMiaEl_('relatoMultiIAPainel') || relatoMiaConsultaInicial_) return;
+    const seq = ++relatoMiaConsultaSeq_, sessao = relatoMiaSessao_();
+    const valido = () => seq === relatoMiaConsultaSeq_ && sessao === relatoMiaSessao_() && relatoMiaSessaoValida_();
+    relatoMiaConsultaInicial_ = true;
+    relatoMiaAtualizarBotoes_();
+    if (!relatoMiaSessaoValida_()) {
+      relatoMiaModo_ = null;
+      relatoMiaTexto_('relatoMiaModo', 'Sessão necessária');
+      relatoMiaTexto_('relatoMiaDescricao', 'Entre novamente após atualizar o painel e o Apps Script.');
+      relatoMiaConsultaInicial_ = false;
+      relatoMiaAtualizarBotoes_();
+      return;
+    }
+    relatoMiaTexto_('relatoMiaModo', 'Consultando...');
+    try {
+      const res = await metatronChamarMultiIA_('multiIAObterStatus', {});
+      if (!valido()) return;
+      if (!res || !res.sucesso || !res.dados || typeof res.dados.ativa !== 'boolean') throw new Error((res && res.erro) || 'Configuração indisponível.');
+      relatoMiaModo_ = res.dados.ativa ? 'MULTI' : 'LEGADO';
+      relatoMiaTexto_('relatoMiaModo', res.dados.ativa ? 'Ativa · teste fictício' : 'Desativada · Gemini original');
+      relatoMiaTexto_('relatoMiaDescricao', res.dados.ativa ? 'Fila do Codex: ' + (Number(res.dados.quantidadeMotores)||0) + ' motor(es). Somente casos fictícios; não envie transcrições reais, CPFs ou informações confidenciais. O progresso será mantido no servidor.' : 'A Multi-IA está desativada. A geração utiliza o fluxo original do Gemini configurado no Codex.');
+      relatoMiaVisivel_('relatoMiaConfirmacaoBox', res.dados.ativa, 'flex');
+    } catch (e) {
+      if (!valido()) return;
+      relatoMiaModo_ = null;
+      relatoMiaTexto_('relatoMiaModo', 'Não foi possível verificar');
+      relatoMiaTexto_('relatoMiaDescricao', 'Atualize a configuração antes de gerar. Nenhum modelo será escolhido automaticamente.');
+      relatoMiaVisivel_('relatoMiaConfirmacaoBox', false);
+    }
+    try {
+      if (!valido()) return;
+      const lista = await metatronChamarMultiIA_('multiIAListarRelatosPendentes', {});
+      if (!valido()) return;
+      if (!lista || !lista.sucesso) throw new Error('Lista indisponível.');
+      relatoMiaRenderHistorico_(lista);
+    } catch (_) {
+      if (!valido()) return;
+      relatoMiaVisivel_('relatoMiaHistoricoBox', true);
+      relatoMiaTexto_('relatoMiaHistoricoAviso', 'Não foi possível atualizar a lista. Clique em Atualizar para tentar novamente.');
+    } finally {
+      if (seq === relatoMiaConsultaSeq_ && sessao === relatoMiaSessao_()) {
+        relatoMiaConsultaInicial_ = false;
+        relatoMiaAtualizarBotoes_();
+      }
+    }
+  }
+
+  function relatoMiaExibirResultado_(res) {
+    ultimoResultadoRelatoIA_ = res;
+    relatoMiaEl_('nomeClienteRelato').value = res.nomeCliente || '';
+    relatoMiaEl_('cpfClienteRelato').value = res.cpfCliente || '';
+    relatoMiaEl_('relatoEstruturado').value = res.relatoFormatado || res.dosFatos || '';
+    relatoMiaEl_('anotacoesAdvogadoRelato').value = res.anotacoes || 'não identificado';
+    popularSelectAreasRelato_(res.areaRecomendada || 'Outros');
+    sincronizarAreaNoTextoRelato_();
+    relatoMiaVisivel_('areaResultadoRelato', true);
+    relatoMiaAtualizarBotoes_();
+  }
+
+  function relatoMiaFinalizarAcompanhamento_(rotulo, texto, tipo) {
+    relatoMiaLimparTimer_();
+    relatoMiaEmCurso_ = false;
+    geracaoRelatoEmAndamento_ = false;
+    pararTimerRelato_(rotulo);
+    relatoMiaRenderJob_(texto);
+    relatoMiaStatus_(tipo || 'ok', texto);
+    relatoMiaAtualizarBotoes_();
+  }
+
+  function relatoMiaAgendar_(acao, atraso, token, sessao) {
+    relatoMiaLimparTimer_();
+    relatoMiaTimer_ = setTimeout(function() {
+      relatoMiaTimer_ = null;
+      if (relatoMiaVigente_(token,sessao) && relatoMiaEmCurso_) relatoMiaExecutar_(acao, token, sessao);
+    }, Math.max(300,Math.min(10000, Number(atraso)||500)));
+  }
+
+  function relatoMiaReceberJob_(res, token, sessao, executar) {
+    if (!relatoMiaVigente_(token,sessao)) return;
+    if (!res || res.sucesso !== true || !res.trabalho || res.trabalho.id !== relatoMiaId_) {
+      relatoMiaPausadoLocal_ = true;
+      relatoMiaFinalizarAcompanhamento_('Pausado', (res && res.erro) || 'Não foi possível consultar o trabalho. Verifique antes de continuar.', 'err');
+      return;
+    }
+    relatoMiaJob_ = res.trabalho;
+    relatoMiaCriacao_ = null;
+    relatoMiaErrosRede_ = 0;
+    relatoMiaRenderJob_();
+    if (relatoMiaJob_.estado === 'CONCLUIDO') {
+      if (!relatoMiaJob_.relato) {
+        relatoMiaFinalizarAcompanhamento_('Concluído', 'Resultado indisponível nesta resposta. Reabra o trabalho na lista.', 'err');
+        return;
+      }
+      const resultado = Object.assign({}, relatoMiaJob_.relato, {origemMultiIA:true,somenteDadosFicticios:true});
+      relatoMiaPausadoLocal_ = false;
+      relatoMiaExibirResultado_(resultado);
+      relatoMiaFinalizarAcompanhamento_('Concluído','Breve Relato de teste concluído. Revise o texto e as anotações.','ok');
+      aoAbrirBreveRelatoMultiIA_();
+      return;
+    }
+    if (relatoMiaJob_.estado === 'CANCELADO') {
+      relatoMiaPausadoLocal_ = false;
+      relatoMiaFinalizarAcompanhamento_('Cancelado','Trabalho Multi-IA cancelado no servidor.','ok');
+      aoAbrirBreveRelatoMultiIA_();
+      return;
+    }
+    if (relatoMiaJob_.proximaAcao === 'RETOMAR_MANUAL') {
+      relatoMiaPausadoLocal_ = false;
+      relatoMiaFinalizarAcompanhamento_('Pausado', relatoMiaJob_.mensagem || 'Fila esgotada. Ajuste o Codex ou aguarde a cota antes de retomar.', 'err');
+      return;
+    }
+    if (!executar || !relatoMiaEmCurso_) {
+      relatoMiaPausadoLocal_ = true;
+      relatoMiaFinalizarAcompanhamento_('Pausado','Trabalho recuperado. Clique em Retomar / verificar para continuar.', 'ok');
+      return;
+    }
+    if (relatoMiaJob_.proximaAcao === 'CONSULTAR' || relatoMiaJob_.proximaAcao === 'PROCESSAR') {
+      relatoMiaStatus_('loading', relatoMiaJob_.mensagem || 'Processando a próxima etapa da fila Multi-IA...');
+      relatoMiaAgendar_(relatoMiaJob_.proximaAcao, relatoMiaJob_.proximaAcao === 'CONSULTAR' ? (relatoMiaJob_.aguardarMs || 2000) : 350, token, sessao);
+      return;
+    }
+    relatoMiaPausadoLocal_ = true;
+    relatoMiaFinalizarAcompanhamento_('Pausado','Estado não reconhecido. Verifique o trabalho antes de prosseguir.', 'err');
+  }
+
+  async function relatoMiaExecutar_(acao, token, sessao) {
+    if (!relatoMiaVigente_(token,sessao) || !relatoMiaEmCurso_) return;
+    try {
+      let res;
+      if (acao === 'INICIAR') {
+        if (!relatoMiaCriacao_) throw new Error('Solicitação inicial indisponível.');
+        res = await metatronChamarMultiIA_('multiIAIniciarRelato', relatoMiaCriacao_);
+      } else if (acao === 'CONSULTAR' || acao === 'ABRIR') {
+        res = await metatronChamarMultiIA_('multiIAConsultarRelato', {idTrabalho:relatoMiaId_});
+      } else {
+        res = await metatronChamarMultiIA_('multiIARetomarRelato', {idTrabalho:relatoMiaId_, reiniciar:acao === 'REINICIAR'});
+      }
+      if (!relatoMiaVigente_(token,sessao)) return;
+      // Resposta de criação perdida: só reenvia a MESMA solicitação com o MESMO UUID,
+      // mediante retomada explícita do usuário, nunca cria um segundo trabalho.
+      if (acao === 'INICIAR' && (!res || !res.sucesso)) {
+        relatoMiaPausadoLocal_ = true;
+        relatoMiaFinalizarAcompanhamento_('Pausado', (res && res.erro) || 'Não foi possível confirmar a criação. Verifique ou retome com o mesmo ID.', 'err');
+        return;
+      }
+      relatoMiaReceberJob_(res,token,sessao,acao !== 'ABRIR');
+    } catch (e) {
+      if (!relatoMiaVigente_(token,sessao)) return;
+      relatoMiaErrosRede_++;
+      if (relatoMiaErrosRede_ <= 3 && !(e && /SESSAO/.test(e.codigoErro || ''))) {
+        relatoMiaRenderJob_('Resposta não confirmada. Consultando o trabalho salvo sem reenviar ao motor...');
+        relatoMiaStatus_('loading','Conexão instável. Verificando o progresso salvo...');
+        relatoMiaAgendar_(acao === 'ABRIR' ? 'ABRIR' : 'CONSULTAR', 2000 * relatoMiaErrosRede_,token,sessao);
+      } else {
+        relatoMiaPausadoLocal_ = true;
+        relatoMiaFinalizarAcompanhamento_('Pausado','Não foi possível confirmar a etapa. Clique em Retomar / verificar. O resultado anterior pode estar salvo no servidor.','err');
+      }
+    }
+  }
+
+  function relatoMiaIniciarAcompanhamento_(acao) {
+    if (!relatoMiaSessaoValida_() || !relatoMiaId_ || relatoMiaCancelando_ || transcricaoAudioEmAndamento_) return;
+    relatoMiaLimparTimer_();
+    const token = ++execucaoRelatoToken_, sessao = relatoMiaSessao_();
+    relatoMiaErrosRede_ = 0;
+    relatoMiaPausadoLocal_ = false;
+    relatoMiaEmCurso_ = true;
+    geracaoRelatoEmAndamento_ = true;
+    iniciarTimerRelato_('Multi-IA');
+    relatoMiaRenderJob_();
+    relatoMiaStatus_('loading', 'Verificando e processando o trabalho Multi-IA...');
+    relatoMiaExecutar_(acao,token,sessao);
+  }
+
+  function retomarTrabalhoRelatoMultiIA_() {
+    if (relatoMiaEmCurso_ || relatoMiaCancelando_ || relatoDocOperacao_ || !relatoMiaAtivoLocal_()) return;
+    // Quando a criação não foi confirmada, a tentativa idempotente utiliza o mesmo texto e ID.
+    // Caso exista job confirmado, sempre consulta antes de seguir (salvo retomada manual da fila).
+    const acao = relatoMiaCriacao_ ? 'INICIAR' : relatoMiaJob_ && relatoMiaJob_.proximaAcao === 'RETOMAR_MANUAL' ? 'REINICIAR' : 'CONSULTAR';
+    relatoMiaIniciarAcompanhamento_(acao);
+  }
+
+  function pausarTrabalhoRelatoMultiIA_() {
+    if (!relatoMiaEmCurso_ || !relatoMiaAtivoLocal_()) return;
+    ++execucaoRelatoToken_;
+    relatoMiaPausadoLocal_ = true;
+    relatoMiaFinalizarAcompanhamento_('Pausado','Acompanhamento pausado. Uma etapa já enviada pode terminar; o progresso ficará salvo.','ok');
+  }
+
+  function abrirTrabalhoRelatoMultiIA_() {
+    if (geracaoRelatoEmAndamento_ || transcricaoAudioEmAndamento_ || relatoDocOperacao_ || relatoMiaAtivoLocal_() || !relatoMiaSessaoValida_()) return;
+    const id = relatoMiaEl_('relatoMiaHistorico').value;
+    if (!RELATO_MIA_UUID_.test(id)) { relatoMiaStatus_('err','Selecione um trabalho salvo.'); return; }
+    if (docIdRascunhoRelato_) { relatoMiaStatus_('err','Conclua ou limpe o rascunho atual antes de abrir outro trabalho.'); return; }
+    if ((ultimoResultadoRelatoIA_ || relatoMiaEl_('transcricaoInput').value.trim()) && !window.confirm('Abrir outro trabalho limpa o texto atualmente exibido. Continuar?')) return;
+    relatoMiaEl_('transcricaoInput').value = '';
+    relatoMiaLimparResultado_();
+    relatoMiaId_ = id;
+    relatoMiaJob_ = null;
+    relatoMiaCriacao_ = null;
+    relatoMiaIniciarAcompanhamento_('ABRIR');
+  }
+
+  function relatoMiaLimparResultado_() {
+    ultimoResultadoRelatoIA_ = null;
+    docIdRascunhoRelato_ = '';
+    urlRascunhoRelato_ = '';
+    ['nomeClienteRelato','cpfClienteRelato','relatoEstruturado','anotacoesAdvogadoRelato'].forEach(id => { const el=relatoMiaEl_(id); if(el) el.value=''; });
+    relatoMiaVisivel_('areaResultadoRelato',false);
+    atualizarAvisoRascunhoDocs_();
+  }
+
+  function relatoMiaDesvincular_() {
+    ++execucaoRelatoToken_;
+    relatoMiaLimparTimer_();
+    relatoMiaEmCurso_ = false;
+    relatoMiaCancelando_ = false;
+    relatoMiaJob_ = null;
+    relatoMiaId_ = '';
+    relatoMiaCriacao_ = null;
+    relatoMiaPausadoLocal_ = false;
+    relatoMiaErrosRede_ = 0;
+    geracaoRelatoEmAndamento_ = false;
+    relatoMiaVisivel_('relatoMiaAndamento',false);
+  }
+
+  function limparSessaoMultiIARelato_() {
+    // Hook do painel: não cancela trabalhos persistidos, nem age com credenciais antigas.
+    relatoMiaDesvincular_();
+    ++relatoMiaConsultaSeq_;
+    relatoMiaConsultaInicial_ = false;
+    relatoMiaModo_ = null;
+    relatoMiaHistorico_ = [];
+    relatoMiaTexto_('relatoMiaModo','Verificando configuração...');
+    relatoMiaTexto_('relatoMiaDescricao','Entre no METATRON para consultar a configuração.');
+    relatoMiaVisivel_('relatoMiaConfirmacaoBox',false);
+    relatoMiaVisivel_('relatoMiaHistoricoBox',false);
+    const sel = relatoMiaEl_('relatoMiaHistorico');
+    if(sel) sel.textContent = '';
+    const check = relatoMiaEl_('relatoMiaConfirmacao');
+    if(check) check.checked = false;
+    // Limpa toda a interface, inclusive dados do fluxo legado, sem apagar documentos no Drive.
+    docIdRascunhoRelato_ = ''; urlRascunhoRelato_ = '';
+    reiniciarTelaBreveRelato(true);
+  }
+
+  async function processarRelatoIA() {
+    if (geracaoRelatoEmAndamento_ || transcricaoAudioEmAndamento_ || relatoDocOperacao_ || relatoMiaAtivoLocal_() || relatoMiaConsultaInicial_) return;
+    if (!relatoMiaSessaoValida_()) { relatoMiaStatus_('err','Entre novamente no METATRON para consultar a configuração.'); return; }
+    const texto = relatoMiaEl_('transcricaoInput').value;
+    if (!texto.trim()) { relatoMiaStatus_('err','Cole a transcrição antes de gerar o Breve Relato.'); return; }
+    if (docIdRascunhoRelato_) { relatoMiaStatus_('err','Conclua ou limpe o rascunho atual antes de gerar outro relato.'); return; }
+    // Verifica o estado ativo imediatamente antes de enviar qualquer transcrição.
+    const token = ++execucaoRelatoToken_, sessao = relatoMiaSessao_();
+    geracaoRelatoEmAndamento_ = true;
+    relatoMiaAtualizarBotoes_();
+    relatoMiaStatus_('loading','Verificando a configuração ativa do Codex...');
+    let modo;
+    try {
+      const res = await metatronChamarMultiIA_('multiIAObterStatus',{});
+      if (!relatoMiaVigente_(token,sessao)) return;
+      if (!res || !res.sucesso || !res.dados || typeof res.dados.ativa !== 'boolean') throw new Error('Configuração indisponível.');
+      modo = res.dados.ativa ? 'MULTI' : 'LEGADO';
+    } catch (_) {
+      if (!relatoMiaVigente_(token,sessao)) return;
+      geracaoRelatoEmAndamento_ = false;
+      relatoMiaModo_ = null;
+      relatoMiaStatus_('err','Não foi possível verificar o Codex. Nenhuma transcrição foi enviada. Clique em Atualizar.');
+      relatoMiaAtualizarBotoes_();
+      return;
+    }
+    geracaoRelatoEmAndamento_ = false;
+    if (modo !== relatoMiaModo_) {
+      relatoMiaModo_ = modo;
+      const check = relatoMiaEl_('relatoMiaConfirmacao'); if(check) check.checked = false;
+      relatoMiaStatus_('err','A configuração mudou. Confira o modo atualizado e clique em Gerar novamente.');
+      aoAbrirBreveRelatoMultiIA_();
+      relatoMiaAtualizarBotoes_();
+      return;
+    }
+    if (modo === 'MULTI' && !relatoMiaEl_('relatoMiaConfirmacao').checked) {
+      relatoMiaStatus_('err','Confirme que o texto contém somente dados fictícios antes de iniciar.');
+      relatoMiaAtualizarBotoes_(); return;
+    }
+    if (ultimoResultadoRelatoIA_ && !window.confirm('Gerar um novo relato substitui o resultado exibido. Continuar?')) { relatoMiaAtualizarBotoes_(); return; }
+    relatoMiaDesvincular_();
+    relatoMiaLimparResultado_();
+    if (modo === 'LEGADO') { processarRelatoIALegado_(); return; }
+    try {
+      relatoMiaId_ = relatoMiaNovoUUID_();
+      relatoMiaCriacao_ = {idSolicitacao:relatoMiaId_,transcricaoBruta:texto,confirmacaoDadosFicticios:true};
+      relatoMiaEl_('relatoMiaConfirmacao').checked = false;
+      relatoMiaIniciarAcompanhamento_('INICIAR');
+    } catch (_) {
+      relatoMiaDesvincular_(); relatoMiaAtualizarBotoes_();
+      relatoMiaStatus_('err','O navegador não conseguiu iniciar um trabalho seguro.');
+    }
+  }
+
+  function processarRelatoIALegado_() {
+    if (geracaoRelatoEmAndamento_ || relatoMiaModo_ !== 'LEGADO') return;
 
     const transcricao = document.getElementById('transcricaoInput').value;
     const btn = document.getElementById('btnGerarRelato');
@@ -1186,6 +1710,7 @@
     if (btn) btn.disabled = true;
     alternarBotaoCancelarRelatoIA_(true);
     iniciarTimerRelato_('IA');
+    relatoMiaAtualizarBotoes_();
     mostrarStatus('statusRelato', 'loading', 'Analisando transcrição e estruturando o Breve Relato com IA...');
 
     metatronChamarBackend("gerarBreveRelatoIA", {
@@ -1199,25 +1724,15 @@
         geracaoRelatoEmAndamento_ = false;
         alternarBotaoCancelarRelatoIA_(false);
         pararTimerRelato_('Concluído');
-        if (btn) btn.disabled = false;
+        relatoMiaAtualizarBotoes_();
 
         const res = (resp && resp.relato) ? resp.relato : resp;
         if (!res || (resp && resp.sucesso === false)) {
-          mostrarStatus('statusRelato', 'err', (resp && resp.erro) || 'Não foi possível gerar o Breve Relato.');
+          mostrarStatus('statusRelato', 'err', escaparTexto((resp && resp.erro) || 'Não foi possível gerar o Breve Relato.'));
           return;
         }
 
-        ultimoResultadoRelatoIA_ = res;
-
-        document.getElementById('nomeClienteRelato').value = res.nomeCliente || '';
-        document.getElementById('cpfClienteRelato').value = res.cpfCliente || '';
-        document.getElementById('relatoEstruturado').value = res.relatoFormatado || res.dosFatos || '';
-        document.getElementById('anotacoesAdvogadoRelato').value = res.anotacoes || 'não identificado';
-
-        popularSelectAreasRelato_(res.areaRecomendada || 'Outros');
-        sincronizarAreaNoTextoRelato_();
-
-        document.getElementById('areaResultadoRelato').style.display = 'block';
+        relatoMiaExibirResultado_(res);
         mostrarStatus('statusRelato', 'ok', 'Breve Relato gerado com sucesso. Confira os dados, as anotações e a área antes de salvar.');
       })
       .withFailureHandler(function(err) {
@@ -1227,12 +1742,15 @@
         geracaoRelatoEmAndamento_ = false;
         alternarBotaoCancelarRelatoIA_(false);
         pararTimerRelato_('Erro');
-        if (btn) btn.disabled = false;
-        mostrarStatus('statusRelato', 'err', 'Erro ao gerar Breve Relato: ' + ((err && err.message) || 'Falha de comunicação'));
+        relatoMiaAtualizarBotoes_();
+        mostrarStatus('statusRelato', 'err', 'Erro ao gerar Breve Relato: ' + escaparTexto((err && err.message) || 'Falha de comunicação'));
       });
   }
 
   function revisarBreveRelatoNoDocs() {
+    if (relatoMiaTesteResultado_()) { relatoMiaStatus_('err','Resultado fictício: revisão em Google Docs bloqueada nesta fase.'); return; }
+    if (relatoDocOperacao_ || geracaoRelatoEmAndamento_ || transcricaoAudioEmAndamento_ || relatoMiaAtivoLocal_()) return;
+    const sessao = relatoMiaSessao_();
     if (!urlRascunhoRelato_) {
       const linkEl = document.getElementById('linkRascunhoDocsDireto');
       if (linkEl && linkEl.href) {
@@ -1257,12 +1775,17 @@
     }
 
     const btnRevisar = document.getElementById('btnRevisarRelatoDocs');
+    relatoDocOperacao_ = true;
+    relatoMiaAtualizarBotoes_();
     if (btnRevisar) btnRevisar.disabled = true;
     iniciarTimerRelato_('Docs');
     mostrarStatus('statusRelato', 'loading', 'Preparando rascunho no Google Docs para revisão...');
 
     metatronChamarBackend("prepararRascunhoBreveRelatoDocs", { dadosRecebidos: payload })
       .withSuccessHandler(function(res) {
+        if(sessao !== relatoMiaSessao_()) return;
+        relatoDocOperacao_ = false;
+        relatoMiaAtualizarBotoes_();
         pararTimerRelato_('Concluído');
         if (btnRevisar) btnRevisar.disabled = false;
         if (!res || !res.sucesso) {
@@ -1285,6 +1808,9 @@
         );
       })
       .withFailureHandler(function(err) {
+        if(sessao !== relatoMiaSessao_()) return;
+        relatoDocOperacao_ = false;
+        relatoMiaAtualizarBotoes_();
         pararTimerRelato_('Erro');
         if (btnRevisar) btnRevisar.disabled = false;
         mostrarStatus('statusRelato', 'err', 'Erro ao abrir no Google Docs: ' + ((err && err.message) || 'Falha de comunicação'));
@@ -1292,6 +1818,9 @@
   }
 
   function confirmarSalvarRelatoNoDrive() {
+    if (relatoMiaTesteResultado_()) { relatoMiaStatus_('err','Resultado fictício: salvamento no cadastro real bloqueado.'); return; }
+    if (relatoDocOperacao_ || geracaoRelatoEmAndamento_ || transcricaoAudioEmAndamento_ || relatoMiaAtivoLocal_()) return;
+    const sessao = relatoMiaSessao_();
     const payload = montarPayloadRelato_();
     if (!payload.nomeCliente) {
       mostrarStatus('statusRelato', 'err', 'Informe o Nome do Cliente antes de salvar no Google Drive.');
@@ -1312,11 +1841,17 @@
       perigo: false,
       aoConfirmar: function() {
         const btnSalvar = document.getElementById('btnSalvarRelatoDrive');
+        if(sessao !== relatoMiaSessao_() || relatoMiaTesteResultado_() || relatoDocOperacao_) { fecharModalConfirmacao(); return; }
+        relatoDocOperacao_ = true;
+        relatoMiaAtualizarBotoes_();
         if (btnSalvar) btnSalvar.disabled = true;
         iniciarTimerRelato_('Drive');
 
         metatronChamarBackend("salvarNoGoogleDrive", { dadosRecebidos: payload })
           .withSuccessHandler(function(res) {
+            if(sessao !== relatoMiaSessao_()) return;
+            relatoDocOperacao_ = false;
+            relatoMiaAtualizarBotoes_();
             pararTimerRelato_('Salvo');
             fecharModalConfirmacao();
             if (btnSalvar) btnSalvar.disabled = false;
@@ -1356,6 +1891,9 @@
             );
           })
           .withFailureHandler(function(err) {
+            if(sessao !== relatoMiaSessao_()) return;
+            relatoDocOperacao_ = false;
+            relatoMiaAtualizarBotoes_();
             pararTimerRelato_('Erro');
             fecharModalConfirmacao();
             if (btnSalvar) btnSalvar.disabled = false;
@@ -1366,6 +1904,7 @@
   }
 
   function confirmarDescartarRelatoTela() {
+    if (relatoDocOperacao_ || geracaoRelatoEmAndamento_ || relatoMiaAtivoLocal_()) return;
     const nomeCliente = (document.getElementById('nomeClienteRelato').value || '').trim();
 
     abrirModalConfirmacao({
@@ -1375,6 +1914,7 @@
       textoConfirmar: 'Sim, Excluir',
       perigo: true,
       aoConfirmar: function() {
+        relatoMiaDesvincular_();
         const rascunhoAntigo = docIdRascunhoRelato_;
         if (rascunhoAntigo) {
           try {
@@ -1393,6 +1933,7 @@
         document.getElementById('anotacoesAdvogadoRelato').value = '';
         document.getElementById('areaResultadoRelato').style.display = 'none';
         fecharModalConfirmacao();
+        relatoMiaAtualizarBotoes_();
         mostrarStatus('statusRelato', 'ok', 'Breve Relato removido da tela.');
 
         exibirPopupConfirmacaoConcluido_(
