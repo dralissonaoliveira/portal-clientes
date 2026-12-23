@@ -1,13 +1,12 @@
-<!-- METATRON | 10_P_CentralIA.html | V2
+<!-- METATRON | 10_P_CentralIA.html | V3
      Fragmento GitHub Pages. Requer 01_P_Painel com:
        metatronChamarQIA_(acao,payload) -> Promise (sessão autenticada, mesmas
        proteções do transporte Multi-IA; não recebe token do fragmento);
        temSessaoMultiIAMetatron_(), obterGeracaoSessaoMetatron_(), usuarioEhAdmin.
      Navegação: prepararTelaCentralIA(); saída/logout: limparSessaoCentralIA_().
-     Requer 01 V4 / 10 V3 / 09 V17 / 03 V18.
-     A Central administra as cinco credenciais cloud, qualificação por função
-     e exportação JSON sanitizada. Ollama aguarda ponte. Não usa fila manual,
-     não chama provedores diretamente nem persiste chaves no navegador.
+     Requer 01 V5 / 10 V5 / 09 V17 / 03 V18.
+     A Central administra as cinco credenciais cloud, qualificação por função,
+     bancada contínua e exportação JSON sanitizada. Ollama aguarda ponte.
 -->
 <style>
   #view-central-ia { color:#27302e; }
@@ -121,6 +120,7 @@
           <div class="qia-actions">
             <strong>Automação</strong>
             <span class="qia-pill" id="qiaUiAutomacaoEstado">Não consultada</span>
+            <span class="qia-pill ok" id="qiaUiBancadaBadge">Bancada contínua</span>
             <span class="qia-pill warn">Somente dados fictícios</span>
           </div>
           <div class="qia-actions">
@@ -185,6 +185,12 @@
           <div class="qia-weight"><strong>5%</strong>Velocidade</div>
         </div>
         <form id="qiaUiFormConfig">
+          <div class="qia-section" style="margin-bottom:14px;">
+            <label class="qia-check">
+              <input type="checkbox" id="qiaUiBancadaContinua">
+              <span><strong>Bancada contínua</strong> — dispensa o teto interno diário de operações/reservas durante testes fictícios, mantendo limites reais das APIs e bloqueios de segurança.</span>
+            </label>
+          </div>
           <fieldset id="qiaUiCamposConfig"></fieldset>
           <div class="qia-actions" style="margin-top:14px;"><button type="submit" class="qia-btn primary" id="qiaUiSalvarConfig" disabled>Salvar regras</button><button type="button" class="qia-btn" id="qiaUiRestaurar">Descartar alterações</button><span class="qia-muted" id="qiaUiConfigStatus"></span></div>
         </form>
@@ -224,8 +230,8 @@
   };
   const GRUPOS=[
     ["Limites de operação",[
-      ["maxOperacoesDia","Operações totais por dia",1,40,""],["maxSondasPorProvedorDia","Testes por provedor/dia",1,10,""],
-      ["intervaloCatalogoHoras","Atualização do catálogo",6,168,"h"],["intervaloSondaHoras","Intervalo entre sondas",1,168,"h"],
+      ["maxOperacoesDia","Operações totais por dia",1,500,""],["maxSondasPorProvedorDia","Testes por provedor/dia",1,300,""],
+      ["intervaloCatalogoHoras","Atualização do catálogo",1,168,"h"],["intervaloSondaHoras","Intervalo entre sondas",1,168,"h"],
       ["intervaloBenchmarkHoras","Intervalo de benchmark",1,168,"h"],["intervaloRetesteDias","Reteste de arquivados",7,90,"dias"]
     ]],
     ["Critérios de aprovação",[
@@ -234,8 +240,8 @@
       ["minConfiabilidade","Confiabilidade mínima",70,100,"%"],["limiteIdadeAvaliacaoDias","Validade das avaliações",7,90,"dias"]
     ]],
     ["Tempo e desempenho",[
-      ["metaTempoSegundos","Meta indicativa",30,300,"s"],["timeoutSondaSegundos","Tempo máximo da sonda",10,30,"s"],
-      ["timeoutBenchmarkSegundos","Tempo máximo por tentativa de geração",30,120,"s"]
+      ["metaTempoSegundos","Meta indicativa",30,300,"s"],["timeoutSondaSegundos","Tempo máximo da sonda",10,60,"s"],
+      ["timeoutBenchmarkSegundos","Tempo máximo por tentativa de geração",30,180,"s"]
     ]]
   ];
   const CAMPOS=GRUPOS.flatMap(g=>g[1]);
@@ -278,8 +284,6 @@
     return f.estado||m.estado||"EM_QUALIFICACAO";
   }
   function fun(m,funcao){return arr(m.funcoes).find(f=>f.funcao===(funcao||el("qiaUiFuncao").value))||{};}
-  // Contagem de qualificados no catálogo, não promessa de cota disponível.
-  // Deduplicar provedores/modelos como o servidor e não incluir reservas.
   function candidatos(funcao){
     return new Set(listaMotores().filter(m=>["EXCELENTE","QUALIFICADO"].includes(statusMotor(m,fun(m,funcao))))
       .map(m=>m.provedor+"|"+m.modelo)).size;
@@ -300,6 +304,7 @@
     el("qiaUiRodada").disabled=!pode||cp.automacaoLiberada!==true||cfg.ativa!==true||dirty;
     el("qiaUiPausar").disabled=!pode||cfg.ativa!==true;
     el("qiaUiCamposConfig").disabled=!pode||cfg.ativa===true;
+    if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").disabled=!pode||cfg.ativa===true;
     el("qiaUiSalvarConfig").disabled=!pode||!dirty||cfg.ativa===true;
     el("qiaUiRestaurar").disabled=busy||!dados||!dirty;
     el("qiaUiCadastrar").disabled=!pode||dirty||!listaInst().length;
@@ -316,7 +321,14 @@
     const st=el("qiaUiAutomacaoEstado");
     st.className="qia-pill "+(cfg.ativa?"ok":cp.automacaoLiberada?"":"warn");
     st.textContent=cfg.ativa?"Ativa":cp.automacaoLiberada?"Pausada":"Aguardando integração";
-    texto("qiaUiUltimaRodada","Última rodada: "+data(cfg.ultimoFimEm||cfg.ultimoTickEm)+" · "+estado(cfg.ultimoResultado)[0]);
+    const bc=el("qiaUiBancadaBadge");
+    if(bc){
+      const ativaBancada=cfg.bancadaContinua===true;
+      bc.className="qia-pill "+(ativaBancada?"ok":"");
+      bc.textContent=ativaBancada?"Bancada contínua: ON":"Bancada contínua: OFF";
+    }
+    const rev=dados&&dados.revisaoAgendador?(" · "+dados.revisaoAgendador):"";
+    texto("qiaUiUltimaRodada","Última rodada: "+data(cfg.ultimoFimEm||cfg.ultimoTickEm)+" · "+estado(cfg.ultimoResultado)[0]+rev);
     const avisos=[];
     const integrada=cp.filaAutomaticaLiberada===true&&dados.rankingAutomaticoNaFila===true;
     if(!integrada)avisos.push("Integração incompleta: atualize todos os módulos antes de gerar relatos.");
@@ -425,8 +437,6 @@
     });
     if(!listaProv().length)grid.append(criar("div","qia-empty","Nenhum provedor retornado pelo servidor."));
   }
-  // A Central é o único local de gestão. Campos vazios preservam
-  // valores já cadastrados; revogar a confirmação não precisa excluir a chave.
   function credencialForm(p){
     const f=criar("form","qia-provider-form"),chave=criar("input"),conta=criar("input"),chk=criar("input"),c=cred(p);
     const indisponivel=ctx().ativa===true;
@@ -473,8 +483,19 @@
     });
     return f;
   }
+  function verificarDirtyConfig_(){
+    const cfg=ctx();
+    const bc=el("qiaUiBancadaContinua");
+    const mudouBancada=bc?bc.checked!==(cfg.bancadaContinua===true):false;
+    return mudouBancada||CAMPOS.some(f=>{const x=el("qiaUiCfg_"+f[0]);return x&&x.value!==String(cfg[f[0]]);});
+  }
   function renderConfig(){
     const cfg=ctx(),container=el("qiaUiCamposConfig");container.replaceChildren();
+    const bc=el("qiaUiBancadaContinua");
+    if(bc){
+      bc.checked=cfg.bancadaContinua===true;
+      bc.onchange=()=>{dirty=verificarDirtyConfig_();atualizarBotoes();};
+    }
     GRUPOS.forEach(g=>{
       const section=criar("div","qia-section"),grid=criar("div","qia-settings-grid");
       section.append(criar("h3","",g[0]));
@@ -482,7 +503,7 @@
         if(num(cfg[c[0]])===null)return;
         const w=criar("div","qia-field"),l=criar("label","",c[1]+(c[4]?" ("+c[4]+")":"")),input=criar("input");
         input.id="qiaUiCfg_"+c[0];l.htmlFor=input.id;input.type="number";input.min=c[2];input.max=c[3];input.step=1;input.required=true;input.value=cfg[c[0]];input.name=c[0];
-        input.addEventListener("input",()=>{dirty=CAMPOS.some(f=>{const x=el("qiaUiCfg_"+f[0]);return x&&x.value!==String(ctx()[f[0]]);});atualizarBotoes();});
+        input.addEventListener("input",()=>{dirty=verificarDirtyConfig_();atualizarBotoes();});
         w.append(l,input);grid.append(w);
       });
       section.append(grid);container.append(section);
@@ -565,8 +586,6 @@
       dados=d;precisaAtualizar=false;render();feedback("",r.mensagem||sucesso||"Atualizado.");
     }catch(e){
       if(vigente(id,g)){
-        // Um timeout não prova que a gravação falhou. Bloqueie repetição até
-        // nova leitura, inclusive em caso de gravação confirmada e refresh falho.
         precisaAtualizar=true;
         feedback("erro",confirmou?"Operação confirmada, mas não foi possível atualizar o painel. Clique em Atualizar dados.":
           e&&e.dominio?mensagemErro(e)+" Atualize os dados antes de tentar novamente.":
@@ -581,9 +600,10 @@
     el("qiaUiTabela").replaceChildren();el("qiaUiProvedoresGrid").replaceChildren();el("qiaUiCamposConfig").replaceChildren();
     el("qiaUiApelido").value="";el("qiaUiBusca").value="";el("qiaUiFiltroEstado").value="";el("qiaUiFiltroProvedor").replaceChildren(new Option("Todos",""));
     el("qiaUiFuncao").value="REDATOR";
+    if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").checked=false;
     ["qiaUiTotal","qiaUiQualificados","qiaUiInstalacoes","qiaUiOrcamento"].forEach(id=>texto(id,"—"));
     ["qiaUiHistorico","qiaUiProvedoresContagem","qiaUiUltimaRodada","qiaUiAviso","qiaUiFilaResumo","qiaUiBenchmark","qiaUiRankingNota","qiaUiContagem","qiaUiPagina"].forEach(id=>texto(id,""));
-    el("qiaUiOrcamentoBar").style.width="0%";texto("qiaUiAutomacaoEstado","Não consultada");
+    el("qiaUiOrcamentoBar").style.width="0%";texto("qiaUiAutomacaoEstado","Não consultada");texto("qiaUiBancadaBadge","Bancada contínua");
     escolherAba(0,false);atualizarBotoes();
   }
   window.prepararTelaCentralIA=function(){
@@ -593,8 +613,6 @@
     recarregar();
   };
   window.limparSessaoCentralIA_=limpar;
-  // Também chamar ao sair da tela durante uma requisição, para descartar
-  // resultados pendentes mesmo dentro da mesma sessão autenticada.
   window.suspenderTelaCentralIA_=limpar;
   TABS.forEach((a,i)=>{
     const b=el(a[0]);b.addEventListener("click",()=>escolherAba(i,false));
@@ -607,19 +625,19 @@
   el("qiaUiBaixarDiagnostico").addEventListener("click",baixarDiagnostico);
   el("qiaUiInicializar").addEventListener("click",()=>mutar("qiaInicializar",{},"Estrutura da central preparada."));
   el("qiaUiAtivar").addEventListener("click",()=>{if(!editar()||cap().automacaoLiberada!==true)return;if(window.confirm("Ativar os testes automáticos com casos fictícios? As cotas gratuitas dos provedores poderão ser utilizadas."))mutar("qiaAtivarAutomacao",{},"Automação ativada.");});
-  el("qiaUiRodada").addEventListener("click",()=>{if(cap().automacaoLiberada===true&&ctx().ativa===true)mutar("qiaExecutarRodada",{},"Rodada processada.");});
+  el("qiaUiRodada").addEventListener("click",()=>{if(cap().automacaoLiberada===true&&ctx().ativa===true)mutar("qiaExecutarRodada",{},"Lote processado.");});
   el("qiaUiPausar").addEventListener("click",()=>{if(ctx().ativa===true&&window.confirm("Pausar novos testes automáticos? Uma chamada já iniciada poderá terminar."))mutar("qiaPausarAutomacao",{},"Automação pausada.");});
-  el("qiaUiNovaInstalacao").addEventListener("submit",ev=>{ev.preventDefault();const a=el("qiaUiApelido").value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(a)){feedback("erro","Informe um apelido sem espaços ou caracteres especiais.");return;}mutar("qiaCadastrarInstalacao",{provedor:"ollama",apelido:a},"Registro criado; ponte ainda pendente.");});
+  el("qiaUiNovaInstalacao").addEventListener("submit",ev=>{ev.preventDefault();const a=el("qiaUiApelido").value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$/.test(a)){feedback("erro","Informe um apelido sem espaços ou caracteres especiais.");return;}mutar("qiaCadastrarInstalacao",{provedor:"ollama",apelido:a},"Registro criado; ponte ainda pendente.");});
   el("qiaUiRestaurar").addEventListener("click",()=>{if(!dados||busy)return;renderConfig();atualizarBotoes();});
   el("qiaUiFormConfig").addEventListener("submit",ev=>{
     ev.preventDefault();if(!editar()||!dirty||ctx().ativa===true)return;
-    const config={};
+    const config={bancadaContinua:!!(el("qiaUiBancadaContinua")&&el("qiaUiBancadaContinua").checked)};
     for(const c of CAMPOS){
       const input=el("qiaUiCfg_"+c[0]);if(!input)continue;
       const n=Number(input.value);if(input.value===""||!Number.isInteger(n)||n<c[2]||n>c[3]){feedback("erro","Valor inválido: "+c[1]+".");return;}
       config[c[0]]=n;
     }
-    if(config.notaReserva>config.notaCorte){feedback("erro","A nota de reserva não pode ultrapassar a nota de qualificação.");return;}
+    if(config.notaReserva>config.notaCorte){feedback("erro","A nota de reserva não pode ultrapassar a nota de corte.");return;}
     mutar("qiaSalvarConfiguracao",{configuracao:config},"Regras salvas.");
   });
   atualizarBotoes();
