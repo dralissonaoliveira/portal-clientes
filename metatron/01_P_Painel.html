@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- METATRON | 01_P_Painel.html | V3 — Central de IA integrada | 23/12/2026 -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -429,12 +430,10 @@
     const CHAVE_SESSAO_SALVA_METATRON_ = "metatron_sessao_ativa";
 
     // Credenciais de sessão mantidas exclusivamente em memória.
-    let tokenDiagnosticoMetatron_ = "";
     let tokenSessaoMultiIAMetatron_ = "";
     let geracaoSessaoMetatron_ = 0;
     const ACOES_MULTI_IA_METATRON_ = Object.freeze([
-      "multiIAObterConfiguracao", "multiIASalvarConfiguracao", "multiIAListarMotores",
-      "multiIATestarMotor", "multiIAIniciarRelato", "multiIAConsultarRelato",
+      "multiIAIniciarRelato", "multiIAConsultarRelato",
       "multiIARetomarRelato", "multiIACancelarRelato", "multiIAListarRelatosPendentes",
       "multiIAObterStatus"
     ]);
@@ -444,15 +443,30 @@
       "qiaObterPainel", "qiaInicializar", "qiaSalvarConfiguracao",
       "qiaCadastrarInstalacao", "qiaHabilitarInstalacao", "qiaObterRanking",
       "qiaMotorManual", "qiaSolicitarReteste", "qiaPausarAutomacao",
-      "qiaAtivarAutomacao", "qiaExecutarRodada", "qiaSalvarCredencialProvedor"
+      "qiaAtivarAutomacao", "qiaExecutarRodada", "qiaSalvarCredencialProvedor", "qiaExportarDiagnostico"
     ]);
-    const falhasComunicacaoDiagnosticoMetatron_ = [];
-    const acoesDiagnosticoComunicacao_ = ["gerarBreveRelatoIA", "transcreverAudioUnicoParaRelato"].concat(ACOES_MULTI_IA_METATRON_, ACOES_QIA_METATRON_);
-
-    function obterFalhasComunicacaoDiagnosticoMetatron_() {
-      return usuarioEhAdmin ? falhasComunicacaoDiagnosticoMetatron_.map(function(r) {
-        return Object.assign({}, r);
-      }) : [];
+    const ACOES_AUDIO_CENTRAL_METATRON_ = Object.freeze([
+      "listarSubpastasTranscricaoAudio", "listarAudiosSubpastaTranscricao", "transcreverAudioUnicoParaRelato"
+    ]);
+    // Bloqueio explícito: mesmo um fragmento antigo em cache não pode acionar a geração ou a configuração desativadas.
+    const ACOES_DESATIVADAS_METATRON_ = Object.freeze([
+      "gerarBreveRelatoIA", "obterRelatorioErrosMetatron", "obterConfiguracaoCodexPainel",
+      "salvarConfiguracaoCodexPainel", "atualizarListaMotoresGeminiCodex",
+      "testarUmMotorGeminiCodexPainel", "testarMotoresGeminiCodexPainel"
+    ]);
+    // Complemento local do único diagnóstico da Central. Nenhum payload, ID de trabalho,
+    // resposta HTTP bruta, endereço, nome, e-mail, chave ou texto de cliente é registrado.
+    const LIMITE_COMUNICACAO_CENTRAL_ = 100;
+    const falhasComunicacaoCentral_ = [];
+    let comunicacaoCentralTruncada_ = false;
+    function limparComunicacaoCentral_() {
+      falhasComunicacaoCentral_.length=0;
+      comunicacaoCentralTruncada_=false;
+    }
+    function resumoComunicacaoCentral_() {
+      return {somenteSessaoAtual:true,limite:LIMITE_COMUNICACAO_CENTRAL_,
+        truncado:comunicacaoCentralTruncada_,quantidade:falhasComunicacaoCentral_.length,
+        eventos:falhasComunicacaoCentral_.map(function(r){return Object.assign({},r);})};
     }
 
     function ehTelaCelular_() {
@@ -485,13 +499,9 @@
     function obterTimeoutBackendPorAcao_(acao) {
       const a = String(acao || "").trim();
       const limitesMultiIA = {
-        multiIAObterConfiguracao: 60000,
-        multiIASalvarConfiguracao: 180000,
-        multiIAListarMotores: 120000,
-        multiIATestarMotor: 180000,
         multiIAIniciarRelato: 60000,
         multiIAConsultarRelato: 60000,
-        multiIARetomarRelato: 240000,
+        multiIARetomarRelato: 330000,
         multiIACancelarRelato: 60000,
         multiIAListarRelatosPendentes: 60000,
         multiIAObterStatus: 60000
@@ -500,13 +510,14 @@
       if (ACOES_QIA_METATRON_.indexOf(a) >= 0) {
         // Leitura com paginação Firestore; inicialização e rodadas podem
         // levar mais tempo. Não é um prazo que reduz o conteúdo do relato.
-        if (a === "qiaExecutarRodada") return 240000;
+        if (a === "qiaExecutarRodada") return 330000;
         if (a === "qiaInicializar" || a === "qiaAtivarAutomacao") return 150000;
+        if (a === "qiaExportarDiagnostico") return 150000;
         if (a === "qiaObterPainel" || a === "qiaObterRanking") return 90000;
         return 60000;
       }
-      if (a === "obterRelatorioErrosMetatron") return 40000;
-      if (a === "gerarBreveRelatoIA" || a === "transcreverAudioUnicoParaRelato") return 95000;
+      if (a === "transcreverAudioUnicoParaRelato") return 330000;
+      if (ACOES_AUDIO_CENTRAL_METATRON_.includes(a)) return 90000;
       if (a === "gerarContratoAutomatizado" || a === "salvarNoGoogleDrive" || a === "prepararRascunhoBreveRelatoDocs") return 45000;
       return 20000;
     }
@@ -526,26 +537,31 @@
       return Boolean(emailUsuarioLogado && /^[a-f0-9]{64}$/i.test(tokenSessaoMultiIAMetatron_));
     }
 
-    // Mantém a interface antiga de callbacks e fornece transporte para os módulos Multi-IA.
+    // Preserva o contrato de callbacks dos demais módulos e autentica as três famílias de ações da Central.
     function metatronChamarBackend(acao, payloadObj) {
       const dadosBase = payloadObj && typeof payloadObj === "object" ? Object.assign({}, payloadObj) : {};
       dadosBase.acao = acao;
       const multiIA = ACOES_MULTI_IA_METATRON_.indexOf(acao) >= 0;
       const qia = ACOES_QIA_METATRON_.indexOf(acao) >= 0;
-      const diagnostico = acao === "obterRelatorioErrosMetatron";
+      const audioCentral = ACOES_AUDIO_CENTRAL_METATRON_.includes(acao);
       const logout = acao === "encerrarSessaoMetatron";
+      const sessaoProtegida = multiIA || qia || audioCentral;
       delete dadosBase.tokenSessaoMultiIA;
+      // Descarta inclusive tokens enviados por fragmentos antigos; só injeta a credencial em memória.
       delete dadosBase.tokenDiagnostico;
-      if (qia) {
-        // Nenhum dado fornecido pelo formulário define a identidade do ator.
-        ["atorContexto", "isAdmin", "nivelAcesso", "email", "emailUsuario"].forEach(function(k) { delete dadosBase[k]; });
+      if (sessaoProtegida) {
+        ["atorContexto","usuarioContexto","isAdmin","nivelAcesso","email","emailUsuario","emailSolicitante"].forEach(function(k){delete dadosBase[k];});
       }
-      if (multiIA || qia || logout) dadosBase.tokenSessaoMultiIA = tokenSessaoMultiIAMetatron_;
-      if (diagnostico || logout) dadosBase.tokenDiagnostico = tokenDiagnosticoMetatron_;
+      if (audioCentral && dadosBase.payload && typeof dadosBase.payload==="object") {
+        const p=dadosBase.payload;
+        dadosBase.payload={subpastaId:p.subpastaId,fileId:p.fileId||p.id,
+          confirmacaoDadosFicticios:p.confirmacaoDadosFicticios===true};
+      }
+      // Logout usa a credencial capturada ANTES da limpeza local; o servidor a revoga.
+      const tokenInicio = tokenSessaoMultiIAMetatron_;
+      if (sessaoProtegida || logout) dadosBase.tokenSessaoMultiIA = tokenInicio;
       const inicioComunicacao = Date.now();
-      const tokenInicio = tokenDiagnosticoMetatron_;
       const geracaoInicio = obterGeracaoSessaoMetatron_();
-      const sessaoProtegida = multiIA || qia || diagnostico;
       let httpComunicacao = null;
       let onSuccess = null;
       let onFailure = null;
@@ -573,14 +589,23 @@
       });
 
       const requisicao = Promise.resolve().then(function() {
-        if (/^qia/i.test(String(acao || "")) && !qia) {
-          throw erroTransporteMetatron_("ACAO_INVALIDA", "Ação da Central de IA inválida.");
+        if (ACOES_DESATIVADAS_METATRON_.includes(acao) ||
+            (/^qia/i.test(String(acao || "")) && !qia) ||
+            (/^multiIA/i.test(String(acao || "")) && !multiIA)) {
+          throw erroTransporteMetatron_("ACAO_INVALIDA", "Ação desativada ou inválida. Utilize a Central de IA.");
         }
-        if (qia && (!usuarioPodeAcessarCentralIA_() || geracaoInicio !== obterGeracaoSessaoMetatron_())) {
+        if (sessaoProtegida && geracaoInicio !== obterGeracaoSessaoMetatron_()) {
+          throw erroTransporteMetatron_("SESSAO_ENCERRADA", "A sessão mudou. Entre novamente.");
+        }
+        if (qia && !usuarioPodeAcessarCentralIA_()) {
           throw erroTransporteMetatron_("ACESSO_RESTRITO", "A Central de IA exige uma sessão administrativa válida.");
         }
-        if (multiIA && !dadosBase.tokenSessaoMultiIA) {
-          throw erroTransporteMetatron_("SESSAO_NECESSARIA", "Entre novamente no METATRON para acessar a Multi-IA.");
+        if ((multiIA || audioCentral) && (!temSessaoMultiIAMetatron_() || !/^[a-f0-9]{64}$/i.test(tokenInicio))) {
+          throw erroTransporteMetatron_("SESSAO_NECESSARIA", "Entre novamente no METATRON para acessar o Breve Relato e a transcrição.");
+        }
+        if (acao==="transcreverAudioUnicoParaRelato" &&
+          (dadosBase.payload||dadosBase).confirmacaoDadosFicticios!==true) {
+          throw erroTransporteMetatron_("PRIVACIDADE", "Confirme que o áudio contém exclusivamente dados fictícios.");
         }
         return fetch(METATRON_API_URL, {
           method: "POST",
@@ -607,7 +632,7 @@
       });
 
       function sessaoMudou() {
-        return sessaoProtegida && geracaoInicio !== obterGeracaoSessaoMetatron_();
+        return !logout && geracaoInicio !== obterGeracaoSessaoMetatron_();
       }
       function erroSessaoEncerrada() {
         return erroTransporteMetatron_("SESSAO_ENCERRADA", "A sessão mudou. Entre novamente se necessário.");
@@ -623,6 +648,14 @@
       Promise.race([requisicao, limite]).then(function(json) {
         clearTimeout(timerId);
         if (sessaoMudou()) { chamarHandler(onFailure, erroSessaoEncerrada()); return; }
+        if (acao==="qiaExportarDiagnostico" && usuarioPodeAcessarCentralIA_() && json.sucesso===true &&
+            json.diagnostico && json.diagnostico.formato==="METATRON_QIA_DIAGNOSTICO_V1" &&
+            json.diagnostico.somenteDadosFicticios===true && json.diagnostico.escopo &&
+            json.diagnostico.escopo.semDadosPessoaisOuCredenciais===true) {
+          json=Object.assign({},json,{diagnostico:Object.assign({},json.diagnostico,{
+            comunicacaoNavegador:resumoComunicacaoCentral_()
+          })});
+        }
         chamarHandler(onSuccess, json);
       }, function(err) {
         clearTimeout(timerId);
@@ -630,15 +663,20 @@
         const erro = err && err.codigoErro ? err : erroTransporteMetatron_(
           "FALHA_COMUNICACAO", "Erro de conexão com o servidor do Google.", httpComunicacao
         );
-        if ((multiIA || qia) && ["SESSAO_NECESSARIA","ACESSO_RESTRITO","ACAO_INVALIDA"].indexOf(erro.codigoErro) < 0) erro.resultadoIncerto = true;
-        if (tokenInicio && tokenInicio === tokenDiagnosticoMetatron_ && geracaoInicio === obterGeracaoSessaoMetatron_() &&
-            usuarioEhAdmin && acoesDiagnosticoComunicacao_.indexOf(acao) >= 0) {
-          falhasComunicacaoDiagnosticoMetatron_.unshift({
-            criadoEm: new Date().toISOString(), modulo: "NAVEGADOR", acao: acao,
-            duracaoMs: Date.now() - inicioComunicacao, http: httpComunicacao,
-            resultado: erro.codigoErro
+        if (sessaoProtegida && !["SESSAO_NECESSARIA","ACESSO_RESTRITO","ACAO_INVALIDA","SESSAO_ENCERRADA","PRIVACIDADE"].includes(erro.codigoErro)) erro.resultadoIncerto = true;
+        if (sessaoProtegida && tokenInicio && tokenInicio === tokenSessaoMultiIAMetatron_ &&
+            geracaoInicio === obterGeracaoSessaoMetatron_() && usuarioPodeAcessarCentralIA_() &&
+            ["HTTP_ERRO","TIMEOUT_NAVEGADOR","FALHA_COMUNICACAO","RESPOSTA_INVALIDA"].includes(erro.codigoErro)) {
+          // Só os quatro códigos técnicos de transporte; nunca mensagens, IDs, corpos ou parâmetros.
+          falhasComunicacaoCentral_.unshift({
+            criadoEm:new Date().toISOString(),modulo:"NAVEGADOR",acao:acao,
+            duracaoMs:Math.max(0,Date.now()-inicioComunicacao),
+            http:Number.isInteger(httpComunicacao)&&httpComunicacao>=100&&httpComunicacao<=599?httpComunicacao:null,
+            resultado:erro.codigoErro
           });
-          if (falhasComunicacaoDiagnosticoMetatron_.length > 100) falhasComunicacaoDiagnosticoMetatron_.pop();
+          if(falhasComunicacaoCentral_.length>LIMITE_COMUNICACAO_CENTRAL_){
+            falhasComunicacaoCentral_.pop();comunicacaoCentralTruncada_=true;
+          }
         }
         chamarHandler(onFailure, erro);
       });
@@ -700,6 +738,7 @@
     // O fragmento 10 é uma dependência opcional da tela administrativa.
     // Não faz parte do Promise.all que antecede o login.
     let promessaCentralIAMetatron_ = null;
+    let sessaoCarregamentoCentralIA_ = -1;
     let geracaoNavegacaoCentralIA_ = 0;
 
     function cancelarNavegacaoCentralIA_() {
@@ -715,7 +754,10 @@
       const existente = document.getElementById("view-central-ia");
       if (existente && host.contains(existente) && existente.dataset.qiaLigada === "1" &&
           typeof prepararTelaCentralIA === "function") return Promise.resolve(existente);
-      if (promessaCentralIAMetatron_) return promessaCentralIAMetatron_;
+      const sessao=obterGeracaoSessaoMetatron_();
+      if (promessaCentralIAMetatron_ && sessaoCarregamentoCentralIA_===sessao) return promessaCentralIAMetatron_;
+      sessaoCarregamentoCentralIA_=sessao;
+      const vigenteSessao=()=>sessao===obterGeracaoSessaoMetatron_()&&usuarioPodeAcessarCentralIA_();
 
       // Timeout local de download; um retorno atrasado não chega a inserir HTML.
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -727,6 +769,7 @@
         }, 20000);
       });
       const pedido = Promise.resolve().then(function() {
+        if(!vigenteSessao())throw new Error("Sessão encerrada.");
         return fetch("./" + encodeURIComponent("10_P_CentralIA.html"), {
           cache: "no-cache", signal: controller ? controller.signal : undefined
         });
@@ -741,7 +784,7 @@
         // O HTML é servido pelo mesmo site GitHub Pages, como os demais
         // fragmentos do METATRON, e não contém credenciais nem dados de clientes.
         // Não inserir o fragmento se a autenticação foi encerrada entretanto.
-        if (!usuarioPodeAcessarCentralIA_()) throw new Error("Sessão encerrada.");
+        if (!vigenteSessao()) throw new Error("Sessão encerrada.");
         host.innerHTML = html;
         executarScriptsEmOrdem_(host);
         const alvo = document.getElementById("view-central-ia");
@@ -751,11 +794,13 @@
         }
         return alvo;
       }).catch(function(err) {
-        host.replaceChildren();
+        if(vigenteSessao())host.replaceChildren();
         throw err;
       }).finally(function() {
         clearTimeout(timer);
-        promessaCentralIAMetatron_ = null;
+        if(sessaoCarregamentoCentralIA_===sessao){
+          promessaCentralIAMetatron_ = null;sessaoCarregamentoCentralIA_=-1;
+        }
       });
       return promessaCentralIAMetatron_;
     }
@@ -822,6 +867,9 @@
       promessaFragmentosMetatron_ = Promise.all([pEstilos, pViews]).then(function() {
         aplicarEspelhoLocalMetatron01_();
         return true;
+      }).catch(function(err){
+        promessaFragmentosMetatron_=null;
+        throw err;
       });
 
       return promessaFragmentosMetatron_;
@@ -857,9 +905,8 @@
 
     function limparSessaoPersistenteMetatron_() {
       geracaoSessaoMetatron_++;
-      tokenDiagnosticoMetatron_ = "";
       tokenSessaoMultiIAMetatron_ = "";
-      falhasComunicacaoDiagnosticoMetatron_.length = 0;
+      limparComunicacaoCentral_();
       try {
         localStorage.removeItem(CHAVE_SESSAO_SALVA_METATRON_);
         localStorage.removeItem('metatron_auth');
@@ -867,9 +914,7 @@
       try {
         if (typeof limparSessaoMultiIARelato_ === "function") limparSessaoMultiIARelato_();
       } catch (_) {}
-      try {
-        if (typeof limparSessaoMultiIAConfiguracoes_ === "function") limparSessaoMultiIAConfiguracoes_();
-      } catch (_) {}
+      promessaCentralIAMetatron_=null;sessaoCarregamentoCentralIA_=-1;
       geracaoNavegacaoCentralIA_++;
       try {
         if (typeof limparSessaoCentralIA_ === "function") limparSessaoCentralIA_();
@@ -880,11 +925,9 @@
       limparSessaoPersistenteMetatron_();
       emailUsuarioLogado = String((res && res.email) || emailFallback || '').trim().toLowerCase();
       usuarioEhAdmin = !!res && res.isAdmin === true;
-      tokenDiagnosticoMetatron_ = usuarioEhAdmin && /^[a-f0-9]{64}$/i.test(String(res && res.tokenDiagnostico || ""))
-        ? res.tokenDiagnostico : "";
       tokenSessaoMultiIAMetatron_ = /^[a-f0-9]{64}$/i.test(String(res && res.tokenSessaoMultiIA || ""))
         ? res.tokenSessaoMultiIA : "";
-      falhasComunicacaoDiagnosticoMetatron_.length = 0;
+      limparComunicacaoCentral_();
       nivelUsuarioLogado = normalizarNivelPainel_(res && res.nivelAcesso, usuarioEhAdmin);
       identidadeUsuarioLogado = String((res && res.identidade) || '').trim();
       nomeCompletoUsuarioLogado = String((res && res.nomeCompleto) || '').trim();
@@ -1097,24 +1140,15 @@
       return 'ASSOCIADO';
     }
 
-    function usuarioPodeAcessarCodex_() {
+    function usuarioPodeAcessarConfiguracoes_() {
       return Boolean(usuarioEhAdmin || nivelUsuarioLogado === 'ADM');
     }
 
     function atualizarVisibilidadeMenuConfiguracoes_() {
       const btnCfg = document.getElementById('navItemConfiguracoes');
-      if (btnCfg) btnCfg.style.display = usuarioPodeAcessarCodex_() ? 'flex' : 'none';
+      if (btnCfg) btnCfg.style.display = usuarioPodeAcessarConfiguracoes_() ? 'flex' : 'none';
       const btnIA = document.getElementById('navItemCentralIA');
       if (btnIA) btnIA.style.display = usuarioPodeAcessarCentralIA_() ? 'flex' : 'none';
-    }
-
-    function obterContextoUsuarioCodex_() {
-      return {
-        email: emailUsuarioLogado,
-        nivelAcesso: nivelUsuarioLogado,
-        isAdmin: usuarioEhAdmin,
-        manutencaoMetatronAtiva: manutencaoMetatronAtiva
-      };
     }
 
     function obterTratamentoUsuario_(genero, tratamentoBackend) {
@@ -1185,7 +1219,7 @@
 
     function navegar(idAlvo, elementoClicado) {
       cancelarNavegacaoCentralIA_();
-      if ((idAlvo === 'view-configuracoes' && !usuarioPodeAcessarCodex_()) ||
+      if ((idAlvo === 'view-configuracoes' && !usuarioPodeAcessarConfiguracoes_()) ||
           (idAlvo === 'view-central-ia' && !usuarioPodeAcessarCentralIA_()) ||
           idAlvo === 'view-central-ia-carregamento') {
         idAlvo = 'view-welcome';
