@@ -377,6 +377,11 @@
           Configurações
         </div>
 
+        <div class="nav-item" id="navItemCentralIA" role="button" tabindex="0" style="display: none;" aria-controls="metatron-central-ia-host" onclick="navegar('view-central-ia', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navegar('view-central-ia',this);}">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h2v3h2V3h2v3h2a1 1 0 0 1 1 1v2h3v2h-3v2h3v2h-3v2a1 1 0 0 1-1 1h-2v3h-2v-3h-2v3H9v-3H7a1 1 0 0 1-1-1v-2H3v-2h3v-2H3V9h3V7a1 1 0 0 1 1-1h2V3zm-1 5v8h8V8H8zm2 2h4v4h-4v-4z"/></svg>
+          Central de IA
+        </div>
+
         <div class="nav-item logout-btn" onclick="fecharMenuLateralMobile_(); fazerLogout()">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
           Sair do Sistema
@@ -398,6 +403,17 @@
       </div>
       <div id="metatron-views-dinamicas">
         <!-- 03_P_Inicio.html, 04_P_Relato.html, 05_P_Documentos.html, 06_P_Envios.html, 08_P_Configuracoes.html, 09_P_Layout.html -->
+      </div>
+      <!-- A Central de IA é independente da carga inicial e só é aberta por ADM. -->
+      <div id="metatron-central-ia-host">
+        <div id="view-central-ia-carregamento" class="view-section">
+          <h2 style="margin:0 0 12px;">Central de IA</h2>
+          <div id="centralIAStatusPainel" role="status" aria-live="polite" style="max-width:720px;padding:16px;background:#fff;border:1px solid var(--border,#ddd);border-radius:8px;color:var(--text-main,#263b31);">
+            Carregando a Central de IA...
+          </div>
+          <button type="button" id="centralIATentarNovamente" style="display:none;width:auto;margin-top:12px;" onclick="navegar('view-central-ia',document.getElementById('navItemCentralIA'))">Tentar novamente</button>
+        </div>
+        <div id="metatron-central-ia-fragmento"></div>
       </div>
     </main>
   </div>
@@ -422,8 +438,16 @@
       "multiIARetomarRelato", "multiIACancelarRelato", "multiIAListarRelatosPendentes",
       "multiIAObterStatus"
     ]);
+    // A Central usa o mesmo token de sessão em memória; a autorização
+    // administrativa efetiva sempre é determinada pelo Apps Script.
+    const ACOES_QIA_METATRON_ = Object.freeze([
+      "qiaObterPainel", "qiaInicializar", "qiaSalvarConfiguracao",
+      "qiaCadastrarInstalacao", "qiaHabilitarInstalacao", "qiaObterRanking",
+      "qiaMotorManual", "qiaSolicitarReteste", "qiaPausarAutomacao",
+      "qiaAtivarAutomacao", "qiaExecutarRodada", "qiaSalvarCredencialProvedor"
+    ]);
     const falhasComunicacaoDiagnosticoMetatron_ = [];
-    const acoesDiagnosticoComunicacao_ = ["gerarBreveRelatoIA", "transcreverAudioUnicoParaRelato"].concat(ACOES_MULTI_IA_METATRON_);
+    const acoesDiagnosticoComunicacao_ = ["gerarBreveRelatoIA", "transcreverAudioUnicoParaRelato"].concat(ACOES_MULTI_IA_METATRON_, ACOES_QIA_METATRON_);
 
     function obterFalhasComunicacaoDiagnosticoMetatron_() {
       return usuarioEhAdmin ? falhasComunicacaoDiagnosticoMetatron_.map(function(r) {
@@ -473,6 +497,14 @@
         multiIAObterStatus: 60000
       };
       if (ACOES_MULTI_IA_METATRON_.indexOf(a) >= 0) return limitesMultiIA[a];
+      if (ACOES_QIA_METATRON_.indexOf(a) >= 0) {
+        // Leitura com paginação Firestore; inicialização e rodadas podem
+        // levar mais tempo. Não é um prazo que reduz o conteúdo do relato.
+        if (a === "qiaExecutarRodada") return 240000;
+        if (a === "qiaInicializar" || a === "qiaAtivarAutomacao") return 150000;
+        if (a === "qiaObterPainel" || a === "qiaObterRanking") return 90000;
+        return 60000;
+      }
       if (a === "obterRelatorioErrosMetatron") return 40000;
       if (a === "gerarBreveRelatoIA" || a === "transcreverAudioUnicoParaRelato") return 95000;
       if (a === "gerarContratoAutomatizado" || a === "salvarNoGoogleDrive" || a === "prepararRascunhoBreveRelatoDocs") return 45000;
@@ -499,16 +531,21 @@
       const dadosBase = payloadObj && typeof payloadObj === "object" ? Object.assign({}, payloadObj) : {};
       dadosBase.acao = acao;
       const multiIA = ACOES_MULTI_IA_METATRON_.indexOf(acao) >= 0;
+      const qia = ACOES_QIA_METATRON_.indexOf(acao) >= 0;
       const diagnostico = acao === "obterRelatorioErrosMetatron";
       const logout = acao === "encerrarSessaoMetatron";
       delete dadosBase.tokenSessaoMultiIA;
       delete dadosBase.tokenDiagnostico;
-      if (multiIA || logout) dadosBase.tokenSessaoMultiIA = tokenSessaoMultiIAMetatron_;
+      if (qia) {
+        // Nenhum dado fornecido pelo formulário define a identidade do ator.
+        ["atorContexto", "isAdmin", "nivelAcesso", "email", "emailUsuario"].forEach(function(k) { delete dadosBase[k]; });
+      }
+      if (multiIA || qia || logout) dadosBase.tokenSessaoMultiIA = tokenSessaoMultiIAMetatron_;
       if (diagnostico || logout) dadosBase.tokenDiagnostico = tokenDiagnosticoMetatron_;
       const inicioComunicacao = Date.now();
       const tokenInicio = tokenDiagnosticoMetatron_;
       const geracaoInicio = obterGeracaoSessaoMetatron_();
-      const sessaoProtegida = multiIA || diagnostico;
+      const sessaoProtegida = multiIA || qia || diagnostico;
       let httpComunicacao = null;
       let onSuccess = null;
       let onFailure = null;
@@ -536,6 +573,12 @@
       });
 
       const requisicao = Promise.resolve().then(function() {
+        if (/^qia/i.test(String(acao || "")) && !qia) {
+          throw erroTransporteMetatron_("ACAO_INVALIDA", "Ação da Central de IA inválida.");
+        }
+        if (qia && (!usuarioPodeAcessarCentralIA_() || geracaoInicio !== obterGeracaoSessaoMetatron_())) {
+          throw erroTransporteMetatron_("ACESSO_RESTRITO", "A Central de IA exige uma sessão administrativa válida.");
+        }
         if (multiIA && !dadosBase.tokenSessaoMultiIA) {
           throw erroTransporteMetatron_("SESSAO_NECESSARIA", "Entre novamente no METATRON para acessar a Multi-IA.");
         }
@@ -587,7 +630,7 @@
         const erro = err && err.codigoErro ? err : erroTransporteMetatron_(
           "FALHA_COMUNICACAO", "Erro de conexão com o servidor do Google.", httpComunicacao
         );
-        if (multiIA && erro.codigoErro !== "SESSAO_NECESSARIA") erro.resultadoIncerto = true;
+        if ((multiIA || qia) && ["SESSAO_NECESSARIA","ACESSO_RESTRITO","ACAO_INVALIDA"].indexOf(erro.codigoErro) < 0) erro.resultadoIncerto = true;
         if (tokenInicio && tokenInicio === tokenDiagnosticoMetatron_ && geracaoInicio === obterGeracaoSessaoMetatron_() &&
             usuarioEhAdmin && acoesDiagnosticoComunicacao_.indexOf(acao) >= 0) {
           falhasComunicacaoDiagnosticoMetatron_.unshift({
@@ -607,6 +650,24 @@
     function metatronChamarMultiIA_(acao, payload) {
       if (ACOES_MULTI_IA_METATRON_.indexOf(acao) < 0) {
         return Promise.reject(erroTransporteMetatron_("ACAO_INVALIDA", "Ação Multi-IA inválida."));
+      }
+      return new Promise(function(resolve, reject) {
+        metatronChamarBackend(acao, payload).withSuccessHandler(resolve).withFailureHandler(reject);
+      });
+    }
+
+    function usuarioPodeAcessarCentralIA_() {
+      return usuarioEhAdmin === true && temSessaoMultiIAMetatron_();
+    }
+
+    // Transporte exclusivo da Central. O token nunca sai para o fragmento,
+    // para localStorage, URL, logs, query string ou provedores externos.
+    function metatronChamarQIA_(acao, payload) {
+      if (ACOES_QIA_METATRON_.indexOf(acao) < 0) {
+        return Promise.reject(erroTransporteMetatron_("ACAO_INVALIDA", "Ação da Central de IA inválida."));
+      }
+      if (!usuarioPodeAcessarCentralIA_()) {
+        return Promise.reject(erroTransporteMetatron_("ACESSO_RESTRITO", "A Central de IA exige uma sessão administrativa válida."));
       }
       return new Promise(function(resolve, reject) {
         metatronChamarBackend(acao, payload).withSuccessHandler(resolve).withFailureHandler(reject);
@@ -634,6 +695,97 @@
           }
           return resp.text();
         });
+    }
+
+    // O fragmento 10 é uma dependência opcional da tela administrativa.
+    // Não faz parte do Promise.all que antecede o login.
+    let promessaCentralIAMetatron_ = null;
+    let geracaoNavegacaoCentralIA_ = 0;
+
+    function cancelarNavegacaoCentralIA_() {
+      geracaoNavegacaoCentralIA_++;
+      try {
+        if (typeof suspenderTelaCentralIA_ === "function") suspenderTelaCentralIA_();
+      } catch (_) {}
+    }
+
+    function carregarCentralIAMetatron_() {
+      const host = document.getElementById("metatron-central-ia-fragmento");
+      if (!host || !usuarioPodeAcessarCentralIA_()) return Promise.reject(new Error("Acesso indisponível."));
+      const existente = document.getElementById("view-central-ia");
+      if (existente && host.contains(existente) && existente.dataset.qiaLigada === "1" &&
+          typeof prepararTelaCentralIA === "function") return Promise.resolve(existente);
+      if (promessaCentralIAMetatron_) return promessaCentralIAMetatron_;
+
+      // Timeout local de download; um retorno atrasado não chega a inserir HTML.
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      let timer;
+      const limite = new Promise(function(_, reject) {
+        timer = setTimeout(function() {
+          reject(new Error("Tempo de carregamento excedido."));
+          if (controller) { try { controller.abort(); } catch (_) {} }
+        }, 20000);
+      });
+      const pedido = Promise.resolve().then(function() {
+        return fetch("./" + encodeURIComponent("10_P_CentralIA.html"), {
+          cache: "no-cache", signal: controller ? controller.signal : undefined
+        });
+      }).then(function(resp) {
+        if (!resp.ok) throw new Error("Fragmento indisponível.");
+        return resp.text();
+      });
+      promessaCentralIAMetatron_ = Promise.race([pedido, limite]).then(function(html) {
+        if (typeof html !== "string" || !html.includes('id="view-central-ia"')) {
+          throw new Error("Fragmento incompatível.");
+        }
+        // O HTML é servido pelo mesmo site GitHub Pages, como os demais
+        // fragmentos do METATRON, e não contém credenciais nem dados de clientes.
+        // Não inserir o fragmento se a autenticação foi encerrada entretanto.
+        if (!usuarioPodeAcessarCentralIA_()) throw new Error("Sessão encerrada.");
+        host.innerHTML = html;
+        executarScriptsEmOrdem_(host);
+        const alvo = document.getElementById("view-central-ia");
+        if (!alvo || !host.contains(alvo) || alvo.dataset.qiaLigada !== "1" ||
+            typeof prepararTelaCentralIA !== "function") {
+          throw new Error("Inicialização incompleta.");
+        }
+        return alvo;
+      }).catch(function(err) {
+        host.replaceChildren();
+        throw err;
+      }).finally(function() {
+        clearTimeout(timer);
+        promessaCentralIAMetatron_ = null;
+      });
+      return promessaCentralIAMetatron_;
+    }
+
+    function abrirCentralIAMetatron_() {
+      if (!usuarioPodeAcessarCentralIA_()) return;
+      const g = geracaoNavegacaoCentralIA_;
+      const sessao = obterGeracaoSessaoMetatron_();
+      const status = document.getElementById("centralIAStatusPainel");
+      const retry = document.getElementById("centralIATentarNovamente");
+      const espera = document.getElementById("view-central-ia-carregamento");
+      const vigente = function() {
+        return g === geracaoNavegacaoCentralIA_ && sessao === obterGeracaoSessaoMetatron_() &&
+          usuarioPodeAcessarCentralIA_();
+      };
+      status.textContent = "Carregando a Central de IA...";
+      retry.style.display = "none";
+      carregarCentralIAMetatron_().then(function(alvo) {
+        if (!vigente()) return;
+        espera.classList.remove("active");
+        alvo.classList.add("active");
+        prepararTelaCentralIA();
+      }).catch(function() {
+        if (!vigente()) return;
+        const alvo = document.getElementById("view-central-ia");
+        if (alvo) alvo.classList.remove("active");
+        espera.classList.add("active");
+        status.textContent = "Não foi possível carregar a Central de IA. Verifique se o arquivo 10_P_CentralIA.html foi publicado no mesmo diretório do painel.";
+        retry.style.display = "inline-flex";
+      });
     }
 
     let promessaFragmentosMetatron_ = null;
@@ -718,12 +870,16 @@
       try {
         if (typeof limparSessaoMultiIAConfiguracoes_ === "function") limparSessaoMultiIAConfiguracoes_();
       } catch (_) {}
+      geracaoNavegacaoCentralIA_++;
+      try {
+        if (typeof limparSessaoCentralIA_ === "function") limparSessaoCentralIA_();
+      } catch (_) {}
     }
 
     function ativarSessaoNaInterface_(res, emailFallback, persistirSessao) {
       limparSessaoPersistenteMetatron_();
       emailUsuarioLogado = String((res && res.email) || emailFallback || '').trim().toLowerCase();
-      usuarioEhAdmin = Boolean(res && res.isAdmin);
+      usuarioEhAdmin = !!res && res.isAdmin === true;
       tokenDiagnosticoMetatron_ = usuarioEhAdmin && /^[a-f0-9]{64}$/i.test(String(res && res.tokenDiagnostico || ""))
         ? res.tokenDiagnostico : "";
       tokenSessaoMultiIAMetatron_ = /^[a-f0-9]{64}$/i.test(String(res && res.tokenSessaoMultiIA || ""))
@@ -947,9 +1103,9 @@
 
     function atualizarVisibilidadeMenuConfiguracoes_() {
       const btnCfg = document.getElementById('navItemConfiguracoes');
-      if (!btnCfg) return;
-      const podeVer = usuarioPodeAcessarCodex_();
-      btnCfg.style.display = podeVer ? 'flex' : 'none';
+      if (btnCfg) btnCfg.style.display = usuarioPodeAcessarCodex_() ? 'flex' : 'none';
+      const btnIA = document.getElementById('navItemCentralIA');
+      if (btnIA) btnIA.style.display = usuarioPodeAcessarCentralIA_() ? 'flex' : 'none';
     }
 
     function obterContextoUsuarioCodex_() {
@@ -984,6 +1140,7 @@
     }
 
     function resetarParaTelaInicial_() {
+      cancelarNavegacaoCentralIA_();
       const primeiroItemMenu = document.querySelector('.nav-menu .nav-item');
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
       if (primeiroItemMenu) primeiroItemMenu.classList.add('active');
@@ -1027,7 +1184,10 @@
     }
 
     function navegar(idAlvo, elementoClicado) {
-      if (idAlvo === 'view-configuracoes' && !usuarioPodeAcessarCodex_()) {
+      cancelarNavegacaoCentralIA_();
+      if ((idAlvo === 'view-configuracoes' && !usuarioPodeAcessarCodex_()) ||
+          (idAlvo === 'view-central-ia' && !usuarioPodeAcessarCentralIA_()) ||
+          idAlvo === 'view-central-ia-carregamento') {
         idAlvo = 'view-welcome';
         elementoClicado = document.querySelector('.nav-menu .nav-item');
       }
@@ -1036,7 +1196,7 @@
       if (elementoClicado) elementoClicado.classList.add('active');
 
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      const alvoEl = document.getElementById(idAlvo);
+      const alvoEl = document.getElementById(idAlvo === 'view-central-ia' ? 'view-central-ia-carregamento' : idAlvo);
       if (alvoEl) alvoEl.classList.add('active');
 
       if (ehTelaCelular_()) {
@@ -1051,6 +1211,8 @@
           `<span class="greeting-time">${obterSaudacao()}</span><br><span class="greeting-name">${escaparTexto(nomeExibido)}</span>`;
       } else if (idAlvo === 'view-contratos' && typeof carregarDadosAbaContratos === 'function') {
         carregarDadosAbaContratos();
+      } else if (idAlvo === 'view-central-ia') {
+        abrirCentralIAMetatron_();
       } else if (idAlvo === 'view-relato' && typeof aoAbrirBreveRelatoMultiIA_ === 'function') {
         aoAbrirBreveRelatoMultiIA_();
       } else if (idAlvo === 'view-configuracoes' && typeof prepararTelaConfiguracoes === 'function') {
@@ -1203,6 +1365,3 @@
   </script>
 </body>
 </html>
-
-
-
