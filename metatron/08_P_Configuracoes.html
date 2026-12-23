@@ -1,5 +1,6 @@
 <!-- ==============================================================
-     TELA 5: CONFIGURAÇÕES — ENDEREÇAMENTO, MODELOS, USUÁRIOS, E-MAILS & CODEX
+     TELA 5: CONFIGURAÇÕES — ENDEREÇAMENTO, MODELOS, USUÁRIOS, E-MAILS E LAYOUT
+     V2 — Central de IA: provedores, qualificação, ranking e diagnóstico em módulo próprio.
      (Layout & Identidade isolado no módulo 09_P_Layout.html)
      ============================================================== -->
 <style>
@@ -432,202 +433,15 @@
     cursor: pointer;
   }
 
-  .codex-subtabs {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 14px 0 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .codex-subtab-btn {
-    width: auto !important;
-    margin: 0 !important;
-    padding: 9px 18px !important;
-    border-radius: 8px !important;
-    border: 1.5px solid #cbd5e1 !important;
-    background: #f8fafc !important;
-    color: #334155 !important;
-    font-size: 0.84rem !important;
-    font-weight: 700 !important;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .codex-subtab-btn:hover {
-    border-color: #b38b4d !important;
-    background: #fdf8ef !important;
-    color: #111827 !important;
-  }
-
-  .codex-subtab-btn.active {
-    background: #121418 !important;
-    border-color: #b38b4d !important;
-    color: #f3d28f !important;
-  }
-
-  .codex-outras-row {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 14px;
-    align-items: center;
-    padding: 14px 16px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    margin-bottom: 12px;
-  }
-
-  .codex-outras-nome {
-    font-weight: 700;
-    font-size: 0.92rem;
-    color: #111827;
-  }
-
-  .codex-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 14px 0 12px;
-  }
-
-  .codex-timer-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    background: #fdf8ef;
-    color: #8a6428;
-    border: 1px solid #e5d2a7;
-  }
-
-  .codex-motor-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 9px;
-    margin-bottom: 8px;
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
-  }
-
-  .codex-motor-item.disponivel {
-    background: #f0fdf4;
-    border: 1.5px solid #86efac;
-    color: #14532d;
-  }
-
-  .codex-motor-item.descontinuado {
-    background: #fef2f2;
-    border: 1.5px solid #fca5a5;
-    color: #7f1d1d;
-  }
-
-  .codex-motor-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .codex-motor-left input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    cursor: pointer;
-  }
-
-  .codex-tag-status {
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .codex-tag-status.ok {
-    background: #dcfce7;
-    color: #15803d;
-    border: 1px solid #86efac;
-  }
-
-  .codex-tag-status.err {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fca5a5;
-  }
-
-  .codex-prioridade-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    margin-bottom: 8px;
-  }
-
-  .codex-prioridade-ordem {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background: #121418;
-    color: #f3d28f;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .codex-teste-box {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    font-size: 0.85rem;
-  }
-
   @media (max-width: 980px) {
     .cfg-grid-2,
     .cfg-categoria-row,
     .cfg-grid-3,
     .cfg-modelo-header,
-    .cfg-modelo-row,
-    .codex-outras-row {
+    .cfg-modelo-row {
       grid-template-columns: 1fr;
     }
   }
-  .codex-mia-cabecalho { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; margin-top:14px; }
-  .codex-mia-texto { font-size:.83rem; line-height:1.5; overflow-wrap:anywhere; margin:7px 0; color:var(--text-main,#374151); }
-  .codex-mia-pill { border:1px solid var(--border,#d1d5db); padding:6px 11px; border-radius:999px; font-size:.78rem; font-weight:700; }
-  .codex-mia-aviso { background:color-mix(in srgb,var(--primary,#b38b4d) 10%,var(--bg-card,#fff)); border:1px solid var(--border,#d1d5db); padding:12px; border-radius:8px; font-size:.84rem; line-height:1.55; margin:10px 0; }
-  .codex-mia-fieldset { border:0; padding:0; margin:0; min-width:0; }
-  .codex-mia-bloco { border:1px solid var(--border,#d1d5db); border-radius:8px; padding:14px; margin:12px 0; }
-  .codex-mia-linha { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .codex-mia-linha .cfg-btn-mini { width:auto; margin:0; }
-  .codex-mia-check { display:flex; align-items:flex-start; gap:9px; font-size:.84rem; font-weight:500; line-height:1.5; margin:10px 0; }
-  .codex-mia-check input { width:auto; margin:3px 0 0; flex:none; }
-  .codex-mia-provedores { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin:12px 0; }
-  .codex-mia-provedor { border:1px solid var(--border,#d1d5db); border-radius:7px; padding:9px; font-size:.8rem; line-height:1.5; overflow-wrap:anywhere; }
-  .codex-mia-fila-item { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border,#d1d5db); }
-  .codex-mia-fila-nome { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; font-size:.84rem; }
-  .codex-mia-status { padding:9px 0; font-size:.84rem; white-space:pre-wrap; overflow-wrap:anywhere; }
-  .codex-mia-status[data-tipo="err"] { color:#b91c1c; }
-  .codex-mia-status[data-tipo="ok"] { color:#15803d; }
 </style>
 
 <div id="view-configuracoes" class="view-section">
@@ -658,13 +472,9 @@
       <button type="button" id="btnCatEmails" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('emails')">
         E-mails
       </button>
-      <button type="button" id="btnCatCodex" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('codex')">
-        Codex
-      </button>
       <button type="button" id="btnCatLayout" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('layout')">
         Layout & Identidade
       </button>
-      <button type="button" id="btnCatErros" class="cfg-cat-tab" style="display: none;" onclick="selecionarCategoriaConfiguracoes('erros')">Relatório de erros</button>
     </div>
 
     <div id="statusConfiguracoesEnderecamento" class="status"></div>
@@ -1032,181 +842,8 @@
       </div>
     </div>
 
-    <!-- OPÇÃO CODEX (EXCLUSIVO ADMINISTRADOR) -->
-    <div id="cfgSecaoCodex" class="cfg-card" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <h3 class="cfg-section-title" style="margin: 0; border: 0; padding: 0;">Codex</h3>
-        <span id="codexTimerBadge" class="codex-timer-pill" style="display: none;">⏱ 00.0s</span>
-      </div>
-
-      <div class="codex-subtabs">
-        <button type="button" id="btnSubCodexMultiIA" class="codex-subtab-btn" onclick="selecionarSubCodex08('multiia')">Multi-IA</button>
-        <button type="button" id="btnSubCodexGemini" class="codex-subtab-btn active" onclick="selecionarSubCodex08('gemini')">
-          Gemini original
-        </button>
-        <button type="button" id="btnSubCodexOutras" class="codex-subtab-btn" onclick="selecionarSubCodex08('outras')">
-          Outras APIs
-        </button>
-      </div>
-
-      <div id="codexSubSecaoGemini">
-        <div class="cfg-grid-2" style="margin-top: 14px;">
-          <div>
-            <label for="codexApiKeyInput">Chave da API do Gemini</label>
-            <input type="password" id="codexApiKeyInput" autocomplete="new-password" placeholder="Cole aqui a chave da API do Gemini">
-            <div id="codexChaveStatusHint" style="font-size: 0.76rem; color: #4b5563; margin-top: 4px;"></div>
-          </div>
-          <div>
-            <label for="codexTetoSegundosInput">Teto de Lentidão por Motor (segundos)</label>
-            <input type="number" id="codexTetoSegundosInput" min="2" max="120" step="1" value="12">
-          </div>
-        </div>
-
-        <div class="codex-toolbar">
-          <span style="font-size: 0.84rem; color: #4b5563;">
-            <strong>Verde:</strong> disponível hoje na API  |  <strong>Vermelho:</strong> descontinuado / indisponível
-          </span>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" id="btnCodexProcurar" class="cfg-btn-mini cfg-btn-add" onclick="procurarMotoresCodex()">
-              ↻ Procurar / Atualizar Motores
-            </button>
-            <button type="button" id="btnCodexTestar" class="btn-primary cfg-btn-mini" onclick="testarMotoresCodex()">
-              ▶ Testar Motores
-            </button>
-            <button type="button" id="btnCodexEncerrarTeste" class="cfg-btn-mini cfg-btn-remove" style="display: none;" onclick="encerrarTesteMotoresCodex()">
-              ■ Encerrar Teste
-            </button>
-          </div>
-        </div>
-
-        <h4 class="cfg-section-title" style="margin-top: 14px;">Motores Encontrados (Do Mais Simples / Flash ao Mais Complexo)</h4>
-        <div id="codexListaCatalogo"></div>
-
-        <h4 class="cfg-section-title" style="margin-top: 18px;">Ordem de Prioridade Selecionada para o Breve Relato</h4>
-        <div id="codexListaPrioridade"></div>
-
-        <div id="codexResultadoTeste" class="codex-teste-box" style="display: none;"></div>
-      </div>
-
-      <div id="codexSubSecaoOutrasApis" style="display: none;">
-        <div class="codex-outras-row">
-          <div>
-            <div class="codex-outras-nome">DataJud (CNJ)</div>
-            <div id="codexDatajudStatusHint" style="font-size: 0.76rem; color: #4b5563; margin-top: 4px;"></div>
-          </div>
-          <div>
-            <input type="password" id="codexDatajudKeyInput" autocomplete="new-password" placeholder="Cole aqui a chave da API do DataJud">
-          </div>
-        </div>
-      </div>
-
-      <div id="codexSubSecaoMultiIA" style="display:none;">
-        <div class="codex-mia-cabecalho">
-          <div>
-            <h4 class="cfg-section-title" style="margin:0;border:0;padding:0;">Breve Relato — Multi-IA</h4>
-            <p class="codex-mia-texto">Selecione a ordem dos motores. Se uma tentativa falhar, o servidor segue para o próximo motor escolhido, sem selecionar modelos por conta própria.</p>
-          </div>
-          <span id="cfgMiaEstado" class="codex-mia-pill" role="status">Não consultado</span>
-        </div>
-        <div class="codex-mia-aviso">
-          <strong>Primeira implantação: somente dados fictícios.</strong>
-          Não envie informações de clientes ou material confidencial. Use chaves de contas gratuitas, sem faturamento habilitado. A confirmação de gratuidade é feita pelo administrador e não substitui a verificação da conta no provedor.
-        </div>
-        <fieldset class="codex-mia-fieldset" id="cfgMiaControles" disabled>
-          <div class="codex-mia-bloco">
-            <div class="codex-mia-linha">
-              <h4 class="cfg-section-title" style="margin:0;">1. Provedores e credenciais</h4>
-              <button type="button" id="cfgMiaDesativar" class="cfg-btn-mini cfg-btn-remove" onclick="cfgMiaDesativarAgora_()" disabled>Desativar Multi-IA</button>
-            </div>
-            <div id="cfgMiaProvedoresResumo" class="codex-mia-provedores"></div>
-            <div class="cfg-grid-2">
-              <div>
-                <label for="cfgMiaProvedor">Provedor</label>
-                <select id="cfgMiaProvedor" onchange="cfgMiaTrocarProvedor_()"></select>
-              </div>
-              <div>
-                <label for="cfgMiaChave">Chave da API (Multi-IA)</label>
-                <input type="password" id="cfgMiaChave" autocomplete="new-password" autocapitalize="none" spellcheck="false" placeholder="Chave não gravada no navegador">
-              </div>
-            </div>
-            <p id="cfgMiaChaveHint" class="codex-mia-texto"></p>
-            <label class="codex-mia-check"><input type="checkbox" id="cfgMiaConfirmaFree"><span>Confirmei no provedor que esta chave pertence a uma conta/projeto gratuito, sem faturamento habilitado.</span></label>
-            <div class="codex-mia-linha">
-              <button type="button" id="cfgMiaSalvarChave" class="btn-primary cfg-btn-mini" onclick="cfgMiaSalvarCredencial_('salvar')">Salvar / renovar confirmação</button>
-              <button type="button" id="cfgMiaRevogarFree" class="btn-modal-cancel cfg-btn-mini" onclick="cfgMiaSalvarCredencial_('revogar')">Revogar confirmação</button>
-              <button type="button" id="cfgMiaRemoverChave" class="cfg-btn-mini cfg-btn-remove" onclick="cfgMiaSalvarCredencial_('remover')">Remover chave</button>
-            </div>
-            <p class="codex-mia-texto">As chaves Multi-IA são separadas da chave Gemini original e ficam no Apps Script. Para alterar credenciais, desative a Multi-IA primeiro. A confirmação expira após 30 dias.</p>
-          </div>
-          <div class="codex-mia-bloco">
-            <h4 class="cfg-section-title">2. Catálogo textual do provedor selecionado</h4>
-            <div class="codex-mia-linha">
-              <button type="button" id="cfgMiaConsultar" class="cfg-btn-mini cfg-btn-add" onclick="cfgMiaConsultarMotores_()">↻ Consultar modelos disponíveis</button>
-              <span id="cfgMiaCatalogoStatus" class="codex-mia-texto">Consulte o catálogo antes de escolher.</span>
-            </div>
-            <label for="cfgMiaBusca">Filtrar motores</label>
-            <input type="search" id="cfgMiaBusca" placeholder="Digite parte do nome do motor..." oninput="cfgMiaRenderCatalogo_()">
-            <label for="cfgMiaModelo">Modelo retornado pela API</label>
-            <select id="cfgMiaModelo" onchange="cfgMiaRenderDetalheModelo_()"><option value="">Consulte o catálogo...</option></select>
-            <p id="cfgMiaModeloDetalhe" class="codex-mia-texto"></p>
-            <div class="codex-mia-linha">
-              <button type="button" id="cfgMiaAdicionar" class="cfg-btn-mini cfg-btn-add" onclick="cfgMiaAdicionarModelo_()">+ Adicionar à fila</button>
-              <button type="button" id="cfgMiaTestar" class="btn-modal-cancel cfg-btn-mini" onclick="cfgMiaTestarSelecao_()">▶ Testar motor</button>
-            </div>
-            <p id="cfgMiaResultadoTeste" class="codex-mia-texto" role="status"></p>
-          </div>
-          <div class="codex-mia-bloco">
-            <h4 class="cfg-section-title">3. Ordem de prioridade — Breve Relato</h4>
-            <div id="cfgMiaFila"></div>
-            <div class="cfg-grid-2" style="margin-top:14px;">
-              <div>
-                <label for="cfgMiaTimeout">Tempo máximo por tentativa (segundos)</label>
-                <input id="cfgMiaTimeout" type="number" min="5" max="120" step="1" value="45" onchange="cfgMiaMarcarAlteracao_()">
-              </div>
-              <div>
-                <label class="codex-mia-check"><input id="cfgMiaAtiva" type="checkbox" onchange="cfgMiaMarcarAlteracao_()"><span>Ativar Multi-IA para o Breve Relato (somente teste fictício)</span></label>
-                <p class="codex-mia-texto">Desativada: o fluxo Gemini original permanece disponível.</p>
-              </div>
-            </div>
-            <button type="button" id="cfgMiaSalvarFila" class="btn-success cfg-btn-mini" onclick="cfgMiaSalvarFila_()">Salvar fila e configuração Multi-IA</button>
-          </div>
-        </fieldset>
-        <div class="codex-mia-linha" style="margin-top:12px;">
-          <button type="button" id="cfgMiaRecarregar" class="btn-modal-cancel cfg-btn-mini" onclick="cfgMiaCarregar_(true)">Recarregar configuração Multi-IA</button>
-          <span id="cfgMiaSituacaoRascunho" class="codex-mia-texto"></span>
-        </div>
-        <div id="cfgMiaStatus" class="codex-mia-status" role="status" aria-live="polite"></div>
-      </div>
-
-      <div id="cfgCodexSalvarLegadoBox" style="margin-top: 20px; text-align: right;">
-        <button type="button" class="btn-success cfg-btn-mini" onclick="salvarConfiguracaoCodex()">
-          Salvar Configuração Codex
-        </button>
-      </div>
-    </div>
-
     <!-- OPÇÃO 5: ALVO DO MÓDULO 09_P_Layout.html -->
     <div id="cfgSecaoLayout" style="display: none;"></div>
-    <div id="cfgSecaoErros" class="cfg-card" style="display:none;">
-      <h3 class="cfg-section-title">Relatório de erros</h3>
-      <p>Diagnóstico do Breve Relato original, processamento Multi-IA, provedores e falhas de comunicação desta sessão.</p>
-      <div class="cfg-grid-2">
-        <div><label for="cfgDiagDias">Período</label><select id="cfgDiagDias"><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></div>
-        <div><label for="cfgDiagResultado">Resultado</label><select id="cfgDiagResultado"><option value="TODOS">Todos</option><option value="ERRO">Erro</option><option value="SUCESSO">Sucesso</option><option value="HTTP_OK">HTTP OK</option><option value="LIMITE_INTERNO">Limite interno</option><option value="INFORMATIVO">Informativo</option><option value="TIMEOUT_NAVEGADOR">Timeout do navegador</option><option value="FALHA_COMUNICACAO">Falha de comunicação</option><option value="HTTP_ERRO">Erro HTTP do navegador</option><option value="RESPOSTA_INVALIDA">Resposta inválida do navegador</option><option value="SESSAO_NECESSARIA">Sessão necessária</option><option value="PAUSADO">Pausado</option><option value="CANCELADO">Cancelado</option><option value="IGNORADO">Ignorado</option></select></div>
-        <div><label for="cfgDiagModelo">Motor (parte do identificador, opcional)</label><input id="cfgDiagModelo" type="text" placeholder="Todos os motores"></div>
-        <div><label for="cfgDiagModulo">Origem</label><select id="cfgDiagModulo"><option value="TODOS">Todas</option><option value="BREVE_RELATO_DESEMPENHO">Gemini original — servidor</option><option value="BREVE_RELATO_MULTI_IA">Breve Relato Multi-IA — servidor</option><option value="MULTI_IA_CONFIGURACAO">Configuração Multi-IA — servidor</option><option value="NAVEGADOR">Navegador — sessão atual</option></select></div>
-        <div><label for="cfgDiagProvedor">Provedor</label><select id="cfgDiagProvedor"><option value="TODOS">Todos</option><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option></select></div>
-        <div><label for="cfgDiagId">ID do trabalho / requisição (opcional)</label><input id="cfgDiagId" type="text" maxlength="36" placeholder="ID ou trecho do ID"></div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;">
-        <button type="button" class="cfg-btn-mini cfg-btn-add" onclick="carregarRelatorioErrosCfg_()">Atualizar</button>
-        <button type="button" id="cfgDiagExportar" class="cfg-btn-mini cfg-btn-add" disabled onclick="exportarRelatorioErrosCfg_()">Exportar relatório (JSON)</button>
-      </div>
-      <p id="cfgDiagStatus" role="status" aria-live="polite"></p>
-      <p id="cfgDiagResumo" style="margin:12px 0;font-weight:600;"></p>
-      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;" id="cfgDiagTabela"><thead><tr><th>Data/hora</th><th>Origem / evento</th><th>Provedor / motor</th><th>HTTP</th><th>Tempo</th><th>Resultado</th><th>Detalhes</th></tr></thead><tbody id="cfgDiagLinhas"></tbody></table></div>
-      <p style="font-size:.78rem;margin-top:12px;">Até 500 eventos recentes do servidor, filtrados dentro dessa janela. Falhas do navegador são temporárias e não comprovam interrupção do servidor. Horários locais do navegador.</p>
-    </div>
   </div>
 </div>
 
@@ -1234,317 +871,17 @@
   let cfgEmailsSociosSelecionados = [];
   let cfgLinksPortaisCache = {};
 
-  let codexCatalogoMotores = [];
-  let codexPrioridadeSelecionada = [];
-  let codexTimerInterval = null;
-  let codexTimerInicio = 0;
-  let codexTesteEmAndamento = false;
-  let codexTesteCancelado = false;
-  let codexResultadosTesteAtuais = [];
+  const CFG_CATEGORIAS_ADMIN_ = ['enderecamento','modelos','usuarios','emails','layout'];
 
-  // Os provedores suportados correspondem ao backend. IDs de modelos vêm exclusivamente dos catálogos ou da fila persistida.
-  const CFG_MIA_PROVEDORES_ = Object.freeze({gemini:'Google Gemini',groq:'Groq',openrouter:'OpenRouter'});
-  let codexSubAtivo08_ = 'gemini';
-  let cfgMiaDados_ = null;
-  let cfgMiaFila_ = [];
-  let cfgMiaCatalogos_ = Object.create(null);
-  let cfgMiaTestes_ = Object.create(null);
-  let cfgMiaBusy_ = false;
-  let cfgMiaAlterado_ = false;
-  let cfgMiaRecarregarObrigatorio_ = false;
-  let cfgMiaSeq_ = 0;
-  let cfgMiaProvedorAtual_ = 'gemini';
-  const cfgMiaEl_ = id => document.getElementById(id);
-  function cfgMiaTexto_(id,valor){ const el=cfgMiaEl_(id); if(el)el.textContent=String(valor==null?'':valor); }
-  function cfgMiaSessao_(){ return typeof obterGeracaoSessaoMetatron_==='function'?obterGeracaoSessaoMetatron_():-1; }
-  function cfgMiaPermitido_(){ return cfgEhAdmin_() && cfgCategoriaAtiva==='codex' && codexSubAtivo08_==='multiia' && typeof temSessaoMultiIAMetatron_==='function' && temSessaoMultiIAMetatron_() && typeof metatronChamarMultiIA_==='function'; }
-  function cfgMiaVigente_(seq,sessao){ return seq===cfgMiaSeq_ && sessao===cfgMiaSessao_() && cfgMiaPermitido_(); }
-  function cfgMiaStatus_(tipo,msg){const el=cfgMiaEl_('cfgMiaStatus');if(el){el.dataset.tipo=tipo;el.textContent=String(msg||'');}}
-  function cfgMiaNome_(p){return CFG_MIA_PROVEDORES_[p]||'Provedor';}
-  function cfgMiaIdValido_(p,m){return Object.prototype.hasOwnProperty.call(CFG_MIA_PROVEDORES_,p)&&typeof m==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/.test(m)&&!/:\/\//.test(m)&&!(p==='openrouter'&&!/:free$/.test(m));}
-  function cfgMiaChaveModelo_(p,m){return p+'|'+m;}
-  function cfgMiaProvedorDados_(p){return (cfgMiaDados_&&Array.isArray(cfgMiaDados_.provedores)?cfgMiaDados_.provedores:[]).find(x=>x.id===p)||{};}
-  function cfgMiaLimparEntradaChave_(){const chave=cfgMiaEl_('cfgMiaChave'),chk=cfgMiaEl_('cfgMiaConfirmaFree');if(chave)chave.value='';if(chk)chk.checked=false;}
-  function cfgMiaPodeEditar_(){return cfgMiaPermitido_() && !!cfgMiaDados_ && !cfgMiaBusy_ && !cfgMiaRecarregarObrigatorio_;}
-  function cfgMiaModeloSelecionado_(){
-    const el=cfgMiaEl_('cfgMiaModelo'),id=el?el.value:'';
-    return (cfgMiaCatalogos_[cfgMiaProvedorAtual_]||[]).find(m=>m.id===id)||null;
-  }
-  function cfgMiaRenderBotoes_(){
-    const bloqueado=!cfgMiaPodeEditar_(), dados=cfgMiaProvedorDados_(cfgMiaProvedorAtual_), ativo=!!(cfgMiaDados_&&cfgMiaDados_.ativa), modelo=cfgMiaModeloSelecionado_();
-    const field=cfgMiaEl_('cfgMiaControles');if(field)field.disabled=bloqueado;
-    const estados={
-      cfgMiaDesativar:bloqueado||!ativo,
-      cfgMiaChave:bloqueado||ativo,
-      cfgMiaConfirmaFree:bloqueado||ativo,
-      cfgMiaSalvarChave:bloqueado||ativo,
-      cfgMiaRevogarFree:bloqueado||ativo||!dados.planoGratuitoConfirmado,
-      cfgMiaRemoverChave:bloqueado||ativo||!dados.temChaveConfigurada,
-      cfgMiaConsultar:bloqueado||!dados.temChaveConfigurada,
-      cfgMiaAdicionar:bloqueado||!modelo||cfgMiaFila_.some(f=>f.provedor===cfgMiaProvedorAtual_&&modelo&&f.modelo===modelo.id),
-      cfgMiaTestar:bloqueado||!modelo||!dados.planoGratuitoConfirmado,
-      cfgMiaSalvarFila:bloqueado,
-      cfgMiaRecarregar:cfgMiaBusy_||!cfgMiaPermitido_()
+  // Este contexto mantém o contrato das operações administrativas existentes.
+  // A autorização e a identidade da Central de IA são tratadas separadamente pelo painel/servidor.
+  function cfgContextoAtor_() {
+    return {
+      email: emailUsuarioLogado,
+      nivelAcesso: nivelUsuarioLogado,
+      isAdmin: usuarioEhAdmin,
+      manutencaoMetatronAtiva: typeof manutencaoMetatronAtiva !== 'undefined' && manutencaoMetatronAtiva === true
     };
-    Object.keys(estados).forEach(id=>{const el=cfgMiaEl_(id);if(el)el.disabled=estados[id];});
-    cfgMiaTexto_('cfgMiaSituacaoRascunho',cfgMiaRecarregarObrigatorio_?'Recarregue antes de alterar novamente.':cfgMiaAlterado_?'Alterações da fila ainda não salvas.':'');
-    const topo=cfgMiaEl_('btnSalvarCfgTopo');if(topo&&cfgCategoriaAtiva==='codex'&&codexSubAtivo08_==='multiia')topo.disabled=bloqueado;
-    const recarregar=cfgMiaEl_('btnRecarregarCfg');if(recarregar&&cfgCategoriaAtiva==='codex'&&codexSubAtivo08_==='multiia')recarregar.disabled=cfgMiaBusy_;
-  }
-  function cfgMiaRenderProvedores_(){
-    const cont=cfgMiaEl_('cfgMiaProvedoresResumo');if(!cont)return;
-    cont.textContent='';
-    Object.keys(CFG_MIA_PROVEDORES_).forEach(p=>{
-      const d=cfgMiaProvedorDados_(p), box=document.createElement('div'), titulo=document.createElement('strong'), texto=document.createElement('div');
-      box.className='codex-mia-provedor';titulo.textContent=cfgMiaNome_(p);
-      texto.textContent=!d.temChaveConfigurada?'Sem chave':d.planoGratuitoConfirmado?'Chave configurada · plano gratuito confirmado':'Chave configurada · confirmação necessária';
-      box.appendChild(titulo);box.appendChild(texto);
-      if(d.planoGratuitoConfirmado&&d.confirmadoEm){const data=new Date(d.confirmadoEm);if(!isNaN(data.getTime())){const el=document.createElement('div');el.textContent='Confirmado: '+data.toLocaleDateString('pt-BR');box.appendChild(el);}}
-      cont.appendChild(box);
-    });
-  }
-  function cfgMiaRenderProvedorAtual_(){
-    const d=cfgMiaProvedorDados_(cfgMiaProvedorAtual_),ativo=!!(cfgMiaDados_&&cfgMiaDados_.ativa);
-    cfgMiaTexto_('cfgMiaChaveHint',ativo?'Desative a Multi-IA antes de alterar uma credencial.':d.temChaveConfigurada?'Chave existente no servidor. Deixe o campo vazio para preservar a chave e renovar sua confirmação.':'Nenhuma chave Multi-IA configurada para este provedor.');
-    const chave=cfgMiaEl_('cfgMiaChave');if(chave)chave.placeholder=d.temChaveConfigurada?'Digite apenas para substituir a chave existente':'Cole a chave gratuita do provedor';
-    cfgMiaRenderCatalogo_();
-    cfgMiaRenderBotoes_();
-  }
-  function cfgMiaRenderCatalogo_(){
-    const sel=cfgMiaEl_('cfgMiaModelo'), busca=cfgMiaEl_('cfgMiaBusca');if(!sel)return;
-    const anterior=sel.value, p=cfgMiaProvedorAtual_, lista=cfgMiaCatalogos_[p], termo=String(busca&&busca.value||'').trim().toLowerCase();
-    sel.textContent='';const placeholder=document.createElement('option');
-    placeholder.value='';placeholder.textContent=lista?'Escolha um modelo...':'Consulte o catálogo...';sel.appendChild(placeholder);
-    const encontrados=(lista||[]).filter(m=>m.id.toLowerCase().includes(termo)||String(m.nomeExibicao||'').toLowerCase().includes(termo));
-    encontrados.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.id;sel.appendChild(o);});
-    if(encontrados.some(m=>m.id===anterior))sel.value=anterior;
-    else sel.value='';
-    cfgMiaTexto_('cfgMiaCatalogoStatus',lista?encontrados.length+' de '+lista.length+' motor(es) textuais elegíveis no catálogo consultado.':'Consulte os modelos disponíveis.');
-    cfgMiaRenderDetalheModelo_();
-  }
-  function cfgMiaRenderDetalheModelo_(){
-    const m=cfgMiaModeloSelecionado_();
-    const fmt=n=>Number.isFinite(Number(n))&&Number(n)>0?Number(n).toLocaleString('pt-BR')+' tokens':'não informado';
-    cfgMiaTexto_('cfgMiaModeloDetalhe',m?'Contexto: '+fmt(m.contexto||m.limiteEntrada)+' · Saída: '+fmt(m.limiteSaida)+' · '+(m.gratuidade==='ZERO_CATALOGO'?'Preço zero no catálogo': 'Gratuidade depende da conta confirmada'):'');
-    cfgMiaRenderBotoes_();
-  }
-  function cfgMiaRenderFila_(){
-    const cont=cfgMiaEl_('cfgMiaFila');if(!cont)return;
-    cont.textContent='';
-    if(!cfgMiaFila_.length){const el=document.createElement('p');el.className='codex-mia-texto';el.textContent='Nenhum motor selecionado. A Multi-IA não pode ser ativada sem uma fila.';cont.appendChild(el);return;}
-    cfgMiaFila_.forEach((f,i)=>{
-      const row=document.createElement('div');row.className='codex-mia-fila-item';
-      const nome=document.createElement('div');nome.className='codex-mia-fila-nome';
-      const label=document.createElement('strong');label.textContent=(i+1)+'. '+cfgMiaNome_(f.provedor)+' / '+f.modelo;nome.appendChild(label);
-      const info=document.createElement('div'),d=cfgMiaProvedorDados_(f.provedor),cat=cfgMiaCatalogos_[f.provedor],teste=cfgMiaTestes_[cfgMiaChaveModelo_(f.provedor,f.modelo)];
-      info.className='codex-mia-texto';
-      info.textContent=[!d.temChaveConfigurada?'Sem chave':!d.planoGratuitoConfirmado?'Gratuidade não confirmada':'Gratuidade confirmada',cat&&!cat.some(m=>m.id===f.modelo)?'Não consta no último catálogo':cat?'Encontrado no catálogo':'Catálogo não consultado',teste?teste:''].filter(Boolean).join(' · ');
-      nome.appendChild(info);row.appendChild(nome);
-      const acoes=document.createElement('div');acoes.className='codex-mia-linha';
-      function botao(texto,acao,desabilitado){const b=document.createElement('button');b.type='button';b.className='btn-modal-cancel cfg-btn-mini';b.textContent=texto;b.disabled=!!desabilitado;b.addEventListener('click',acao);acoes.appendChild(b);}
-      botao('↑ Subir',()=>cfgMiaMover_(i,-1),i===0);
-      botao('↓ Descer',()=>cfgMiaMover_(i,1),i===cfgMiaFila_.length-1);
-      botao('Testar',()=>cfgMiaTestarMotor_(f.provedor,f.modelo),!d.planoGratuitoConfirmado);
-      botao('Remover',()=>cfgMiaRemoverModelo_(i),false);
-      row.appendChild(acoes);cont.appendChild(row);
-    });
-  }
-  function cfgMiaMarcarAlteracao_(){if(!cfgMiaPodeEditar_())return;cfgMiaAlterado_=true;cfgMiaRenderBotoes_();}
-  function cfgMiaTrocarProvedor_(){
-    if(!cfgMiaPodeEditar_())return;
-    const p=cfgMiaEl_('cfgMiaProvedor').value;if(!Object.prototype.hasOwnProperty.call(CFG_MIA_PROVEDORES_,p))return;
-    cfgMiaProvedorAtual_=p;cfgMiaLimparEntradaChave_();cfgMiaEl_('cfgMiaBusca').value='';cfgMiaTexto_('cfgMiaResultadoTeste','');
-    cfgMiaRenderProvedorAtual_();
-  }
-  function cfgMiaAplicarDados_(d,preservar){
-    if(!d||typeof d.ativa!=='boolean'||!Array.isArray(d.modelosPrioridade)||!Array.isArray(d.provedores)||d.somenteDadosFicticios!==true)throw new Error('Configuração Multi-IA incompatível.');
-    const fila=d.modelosPrioridade.map(f=>({provedor:f.provedor,modelo:f.modelo}));
-    if(fila.some(f=>!cfgMiaIdValido_(f.provedor,f.modelo)))throw new Error('Fila retornada incompatível.');
-    cfgMiaDados_={ativa:d.ativa,timeoutSegundos:Number(d.timeoutSegundos),modelosPrioridade:fila,provedores:d.provedores.map(p=>({id:p.id,temChaveConfigurada:p.temChaveConfigurada===true,planoGratuitoConfirmado:p.planoGratuitoConfirmado===true,confirmadoEm:p.confirmadoEm||''}))};
-    if(!preservar){cfgMiaFila_=fila.map(f=>({...f}));cfgMiaEl_('cfgMiaAtiva').checked=d.ativa;cfgMiaEl_('cfgMiaTimeout').value=String(d.timeoutSegundos);cfgMiaAlterado_=false;}
-    cfgMiaRecarregarObrigatorio_=false;
-    const sel=cfgMiaEl_('cfgMiaProvedor');sel.textContent='';
-    Object.keys(CFG_MIA_PROVEDORES_).forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=cfgMiaNome_(p);sel.appendChild(o);});
-    sel.value=cfgMiaProvedorAtual_;
-    cfgMiaTexto_('cfgMiaEstado',d.ativa?'Ativa · teste fictício':'Desativada · Gemini original');
-    cfgMiaLimparEntradaChave_();cfgMiaRenderProvedores_();cfgMiaRenderProvedorAtual_();cfgMiaRenderFila_();cfgMiaRenderBotoes_();
-  }
-  function cfgMiaResultado_(res){if(!res||res.sucesso!==true||!res.dados)throw new Error((res&&res.erro)||'Resposta indisponível.');return res.dados;}
-  async function cfgMiaCarregar_(manual){
-    if(!cfgMiaPermitido_()){cfgMiaStatus_('err','Entre novamente como administrador após atualizar o Apps Script.');cfgMiaRenderBotoes_();return;}
-    if(cfgMiaBusy_)return;
-    if(manual===true&&cfgMiaAlterado_&&!window.confirm('Recarregar descarta alterações da fila ainda não salvas. Continuar?'))return;
-    const seq=++cfgMiaSeq_,sessao=cfgMiaSessao_();cfgMiaBusy_=true;cfgMiaLimparEntradaChave_();cfgMiaRenderBotoes_();cfgMiaStatus_('loading','Consultando configuração ativa no servidor...');
-    try{
-      const res=await metatronChamarMultiIA_('multiIAObterConfiguracao',{});
-      if(!cfgMiaVigente_(seq,sessao))return;
-      cfgMiaCatalogos_=Object.create(null);cfgMiaTestes_=Object.create(null);cfgMiaTexto_('cfgMiaResultadoTeste','');
-      cfgMiaAplicarDados_(cfgMiaResultado_(res),false);cfgMiaStatus_('ok','Configuração Multi-IA atualizada.');
-    }catch(e){if(cfgMiaVigente_(seq,sessao)){cfgMiaRecarregarObrigatorio_=true;cfgMiaTexto_('cfgMiaEstado','Consulta indisponível');cfgMiaStatus_('err','Não foi possível consultar a configuração. Confira a implantação e tente recarregar.');}}
-    finally{if(cfgMiaVigente_(seq,sessao)){cfgMiaBusy_=false;cfgMiaRenderBotoes_();}}
-  }
-  async function cfgMiaSalvarCredencial_(acao){
-    if(!cfgMiaPodeEditar_()||cfgMiaDados_.ativa)return;
-    const p=cfgMiaProvedorAtual_, d=cfgMiaProvedorDados_(p);
-    let chave=String(cfgMiaEl_('cfgMiaChave').value||'').trim();
-    let item;
-    if(acao==='salvar'){
-      if(!chave&&!d.temChaveConfigurada){cfgMiaStatus_('err','Informe a chave do provedor.');return;}
-      if(chave.length>4096||/\s/.test(chave)){cfgMiaStatus_('err','Formato de chave inválido.');return;}
-      if(!cfgMiaEl_('cfgMiaConfirmaFree').checked){cfgMiaStatus_('err','Confirme o plano gratuito no provedor antes de salvar.');return;}
-      item={chave:chave,remover:false,confirmacaoPlanoGratuito:true};
-    }else if(acao==='remover'){
-      if(!d.temChaveConfigurada||!window.confirm('Remover a chave Multi-IA de '+cfgMiaNome_(p)+'? A fila não será alterada, mas o provedor ficará indisponível.'))return;
-      item={chave:'',remover:true,confirmacaoPlanoGratuito:false};
-    }else if(acao==='revogar'){
-      if(!d.planoGratuitoConfirmado||!window.confirm('Revogar a confirmação de gratuidade de '+cfgMiaNome_(p)+'?'))return;
-      item={chave:'',remover:false,confirmacaoPlanoGratuito:false};
-    }else return;
-    const seq=++cfgMiaSeq_,sessao=cfgMiaSessao_();
-    cfgMiaBusy_=true;cfgMiaLimparEntradaChave_();cfgMiaRenderBotoes_();cfgMiaStatus_('loading','Salvando credencial no Apps Script...');
-    let enviado=false;
-    try{
-      const req={credenciais:{[p]:item}};
-      const promessa=metatronChamarMultiIA_('multiIASalvarConfiguracao',req);enviado=true;
-      const res=await promessa;
-      if(!cfgMiaVigente_(seq,sessao))return;
-      if(!res||res.sucesso!==true){
-        // A operação pode ter gravado a credencial antes de uma falha posterior: recarregue antes de repetir.
-        cfgMiaRecarregarObrigatorio_=true;cfgMiaStatus_('err',(res&&res.erro)||'Não foi possível confirmar a gravação. Recarregue.');return;
-      }
-      delete cfgMiaCatalogos_[p];Object.keys(cfgMiaTestes_).filter(k=>k.startsWith(p+'|')).forEach(k=>delete cfgMiaTestes_[k]);
-      cfgMiaAplicarDados_(cfgMiaResultado_(res),true);cfgMiaStatus_('ok','Credencial atualizada. Consulte o catálogo e confirme a fila separadamente.');
-    }catch(e){if(cfgMiaVigente_(seq,sessao)){cfgMiaRecarregarObrigatorio_=enviado;cfgMiaStatus_('err','Gravação não confirmada. Recarregue antes de repetir. A chave não será exibida.');}}
-    finally{chave='';item=null;if(cfgMiaVigente_(seq,sessao)){cfgMiaBusy_=false;cfgMiaRenderBotoes_();}}
-  }
-  async function cfgMiaConsultarMotores_(){
-    if(!cfgMiaPodeEditar_())return;
-    const p=cfgMiaProvedorAtual_;if(!cfgMiaProvedorDados_(p).temChaveConfigurada){cfgMiaStatus_('err','Configure uma chave primeiro.');return;}
-    const seq=++cfgMiaSeq_,sessao=cfgMiaSessao_();cfgMiaBusy_=true;cfgMiaRenderBotoes_();cfgMiaStatus_('loading','Consultando catálogo de '+cfgMiaNome_(p)+'...');
-    try{
-      const res=await metatronChamarMultiIA_('multiIAListarMotores',{provedor:p,atualizar:true});
-      if(!cfgMiaVigente_(seq,sessao))return;
-      if(!res||res.sucesso!==true||!Array.isArray(res.motores)){delete cfgMiaCatalogos_[p];cfgMiaRenderCatalogo_();cfgMiaRenderFila_();cfgMiaStatus_('err',(res&&res.erro)||'Catálogo indisponível.');return;}
-      const vistos=new Set();
-      cfgMiaCatalogos_[p]=res.motores.filter(m=>m&&m.provedor===p&&cfgMiaIdValido_(p,m.id)&&!vistos.has(m.id)&&vistos.add(m.id)).map(m=>({id:m.id,nomeExibicao:String(m.nomeExibicao||m.id),contexto:m.contexto,limiteEntrada:m.limiteEntrada,limiteSaida:m.limiteSaida,gratuidade:m.gratuidade}));
-      if(typeof res.planoGratuitoConfirmado==='boolean'){const d=cfgMiaProvedorDados_(p);d.planoGratuitoConfirmado=res.planoGratuitoConfirmado;}
-      cfgMiaRenderCatalogo_();cfgMiaRenderProvedores_();cfgMiaRenderFila_();cfgMiaStatus_('ok','Catálogo atualizado: '+cfgMiaCatalogos_[p].length+' motor(es) elegíveis. Selecione apenas os desejados.');
-    }catch(e){if(cfgMiaVigente_(seq,sessao)){delete cfgMiaCatalogos_[p];cfgMiaRenderCatalogo_();cfgMiaRenderFila_();cfgMiaStatus_('err','Não foi possível consultar o catálogo. Nenhum novo modelo foi escolhido.');}}
-    finally{if(cfgMiaVigente_(seq,sessao)){cfgMiaBusy_=false;cfgMiaRenderBotoes_();}}
-  }
-  function cfgMiaAdicionarModelo_(){
-    if(!cfgMiaPodeEditar_())return;
-    const m=cfgMiaModeloSelecionado_(),p=cfgMiaProvedorAtual_;
-    if(!m||!cfgMiaIdValido_(p,m.id))return;
-    if(cfgMiaFila_.some(f=>f.provedor===p&&f.modelo===m.id)){cfgMiaStatus_('err','Este motor já está na fila.');return;}
-    cfgMiaFila_.push({provedor:p,modelo:m.id});cfgMiaMarcarAlteracao_();cfgMiaRenderFila_();cfgMiaRenderBotoes_();
-  }
-  function cfgMiaMover_(i,d){
-    if(!cfgMiaPodeEditar_()||(d!==-1&&d!==1)||!Number.isInteger(i)||i<0||i>=cfgMiaFila_.length||i+d<0||i+d>=cfgMiaFila_.length)return;
-    [cfgMiaFila_[i],cfgMiaFila_[i+d]]=[cfgMiaFila_[i+d],cfgMiaFila_[i]];cfgMiaMarcarAlteracao_();cfgMiaRenderFila_();
-  }
-  function cfgMiaRemoverModelo_(i){if(!cfgMiaPodeEditar_()||!Number.isInteger(i)||i<0||i>=cfgMiaFila_.length)return;cfgMiaFila_.splice(i,1);cfgMiaMarcarAlteracao_();cfgMiaRenderFila_();cfgMiaRenderBotoes_();}
-  function cfgMiaTestarSelecao_(){const m=cfgMiaModeloSelecionado_();if(m)cfgMiaTestarMotor_(cfgMiaProvedorAtual_,m.id);}
-  async function cfgMiaTestarMotor_(p,m){
-    if(!cfgMiaPodeEditar_()||!cfgMiaIdValido_(p,m))return;
-    if(!cfgMiaProvedorDados_(p).planoGratuitoConfirmado){cfgMiaStatus_('err','Confirme a gratuidade da chave antes de testar.');return;}
-    const autorizado=(cfgMiaCatalogos_[p]||[]).some(x=>x.id===m)||cfgMiaFila_.some(x=>x.provedor===p&&x.modelo===m);
-    if(!autorizado)return;
-    if(!window.confirm('Testar '+cfgMiaNome_(p)+' / '+m+' com um pedido JSON fictício? A tentativa pode consumir a cota gratuita.'))return;
-    const seq=++cfgMiaSeq_,sessao=cfgMiaSessao_();cfgMiaBusy_=true;cfgMiaRenderBotoes_();cfgMiaTexto_('cfgMiaResultadoTeste','Testando '+cfgMiaNome_(p)+' / '+m+'...');cfgMiaStatus_('loading','Aguardando teste técnico do motor...');
-    try{
-      const res=await metatronChamarMultiIA_('multiIATestarMotor',{provedor:p,modelo:m});
-      if(!cfgMiaVigente_(seq,sessao))return;
-      const r=res&&res.sucesso===true?res.resultado:null;
-      if(!r||r.provedor!==p||r.modelo!==m){cfgMiaStatus_('err',(res&&res.erro)||'Não foi possível confirmar o teste.');cfgMiaTexto_('cfgMiaResultadoTeste','Teste não confirmado.');return;}
-      const detalhes=[r.bom?'Teste JSON aprovado':'Teste falhou',r.codigoHttp?'HTTP '+r.codigoHttp:'',r.codigoErro||'',typeof r.duracaoMs==='number'?(r.duracaoMs/1000).toFixed(2)+' s':'',r.mensagem||''].filter(Boolean).join(' · ');
-      cfgMiaTestes_[cfgMiaChaveModelo_(p,m)]=detalhes;
-      cfgMiaTexto_('cfgMiaResultadoTeste',cfgMiaNome_(p)+' / '+m+': '+detalhes);cfgMiaRenderFila_();cfgMiaStatus_(r.bom?'ok':'err',r.bom?'Teste concluído. Um teste aprovado não garante disponibilidade futura.':'Motor não aprovado neste teste. O diagnóstico contém os detalhes técnicos.');
-    }catch(e){if(cfgMiaVigente_(seq,sessao)){cfgMiaTexto_('cfgMiaResultadoTeste','Resposta não confirmada.');cfgMiaStatus_('err','Falha de comunicação no teste. Consulte o relatório antes de repetir.');}}
-    finally{if(cfgMiaVigente_(seq,sessao)){cfgMiaBusy_=false;cfgMiaRenderBotoes_();}}
-  }
-  async function cfgMiaGravarConfiguracao_(configuracao,preservar){
-    const seq=++cfgMiaSeq_,sessao=cfgMiaSessao_();cfgMiaBusy_=true;cfgMiaRenderBotoes_();cfgMiaStatus_('loading','Validando configuração e salvando a ordem no Codex...');
-    try{
-      const res=await metatronChamarMultiIA_('multiIASalvarConfiguracao',{configuracao:configuracao});
-      if(!cfgMiaVigente_(seq,sessao))return;
-      if(!res||res.sucesso!==true){cfgMiaStatus_('err',(res&&res.erro)||'Configuração não salva.');return;}
-      cfgMiaAplicarDados_(cfgMiaResultado_(res),preservar);
-      if(preservar){cfgMiaEl_('cfgMiaAtiva').checked=false;cfgMiaMarcarAlteracao_();}
-      cfgMiaStatus_('ok',cfgMiaDados_.ativa?'Multi-IA ativa para testes fictícios. Abra o Breve Relato para iniciar.':'Multi-IA desativada. Fila salva; o fluxo Gemini original permanece disponível.');
-    }catch(e){if(cfgMiaVigente_(seq,sessao)){cfgMiaRecarregarObrigatorio_=true;cfgMiaStatus_('err','Salvamento não confirmado. Recarregue para verificar a configuração ativa antes de repetir.');}}
-    finally{if(cfgMiaVigente_(seq,sessao)){cfgMiaBusy_=false;cfgMiaRenderBotoes_();}}
-  }
-  function cfgMiaSalvarFila_(){
-    if(!cfgMiaPodeEditar_())return;
-    const ativa=cfgMiaEl_('cfgMiaAtiva').checked===true,timeout=Number(cfgMiaEl_('cfgMiaTimeout').value);
-    if(!Number.isInteger(timeout)||timeout<5||timeout>120){cfgMiaStatus_('err','Informe um tempo máximo inteiro de 5 a 120 segundos.');return;}
-    if(ativa&&!cfgMiaFila_.length){cfgMiaStatus_('err','Escolha pelo menos um motor antes de ativar.');return;}
-    if(ativa&&cfgMiaFila_.some(f=>!cfgMiaProvedorDados_(f.provedor).temChaveConfigurada||!cfgMiaProvedorDados_(f.provedor).planoGratuitoConfirmado)){cfgMiaStatus_('err','Todos os provedores da fila precisam de chave e confirmação de gratuidade.');return;}
-    if(ativa&&!cfgMiaDados_.ativa&&!window.confirm('Ativar a Multi-IA somente para testes fictícios? A geração original do Gemini ficará indisponível enquanto estiver ativa.'))return;
-    const config={ativa:ativa,timeoutSegundos:timeout,somenteDadosFicticios:true,modelosPrioridade:cfgMiaFila_.map(f=>({provedor:f.provedor,modelo:f.modelo}))};
-    return cfgMiaGravarConfiguracao_(config,false);
-  }
-  function cfgMiaDesativarAgora_(){
-    if(!cfgMiaPodeEditar_()||!cfgMiaDados_.ativa)return;
-    if(!window.confirm('Desativar a Multi-IA no servidor e voltar ao fluxo original? Trabalhos em etapas serão preservados, mas não avançam enquanto ela estiver desativada.'))return;
-    return cfgMiaGravarConfiguracao_({ativa:false},cfgMiaAlterado_);
-  }
-  function limparSessaoMultiIAConfiguracoes_(){
-    // Não reutiliza informações de uma sessão anterior nem retorna chaves ao navegador.
-    ++cfgMiaSeq_;cfgMiaBusy_=false;cfgMiaDados_=null;cfgMiaFila_=[];cfgMiaCatalogos_=Object.create(null);cfgMiaTestes_=Object.create(null);cfgMiaAlterado_=false;cfgMiaRecarregarObrigatorio_=false;cfgMiaProvedorAtual_='gemini';
-    cfgMiaLimparEntradaChave_();['codexApiKeyInput','codexDatajudKeyInput'].forEach(id=>{const e=cfgMiaEl_(id);if(e)e.value='';});
-    ['cfgMiaProvedoresResumo','cfgMiaFila','cfgMiaModelo','cfgMiaModeloDetalhe','cfgMiaCatalogoStatus','cfgMiaResultadoTeste','cfgMiaChaveHint','cfgMiaSituacaoRascunho','cfgMiaStatus'].forEach(id=>cfgMiaTexto_(id,''));
-    cfgMiaTexto_('cfgMiaEstado','Não consultado');
-    if(cfgMiaEl_('cfgMiaAtiva'))cfgMiaEl_('cfgMiaAtiva').checked=false;
-    if(cfgMiaEl_('cfgMiaTimeout'))cfgMiaEl_('cfgMiaTimeout').value='45';
-    if(cfgMiaEl_('cfgMiaBusca'))cfgMiaEl_('cfgMiaBusca').value='';
-    cfgCodexLegadoSolicitado_=false;
-    limparRelatorioErrosCfg_();cfgMiaRenderBotoes_();
-  }
-
-  let cfgCodexLegadoSolicitado_ = false;
-  function cfgMiaSairAba_(){
-    cfgMiaLimparEntradaChave_();
-    if(cfgMiaBusy_){++cfgMiaSeq_;cfgMiaBusy_=false;cfgMiaRecarregarObrigatorio_=true;}
-  }
-  function selecionarSubCodex08(sub) {
-    if (!cfgEhAdmin_() || cfgCategoriaAtiva !== 'codex') return;
-    if (['gemini','outras','multiia'].indexOf(sub)<0) return;
-    if(codexSubAtivo08_==='multiia'&&sub!=='multiia')cfgMiaSairAba_();
-    codexSubAtivo08_=sub;
-    const mapa={gemini:['btnSubCodexGemini','codexSubSecaoGemini'],outras:['btnSubCodexOutras','codexSubSecaoOutrasApis'],multiia:['btnSubCodexMultiIA','codexSubSecaoMultiIA']};
-    Object.keys(mapa).forEach(k=>{const b=document.getElementById(mapa[k][0]),sec=document.getElementById(mapa[k][1]);if(b)b.classList.toggle('active',k===sub);if(sec)sec.style.display=k===sub?'block':'none';});
-    const box=document.getElementById('cfgCodexSalvarLegadoBox');if(box)box.style.display=sub==='multiia'?'none':'block';
-    const btn=document.getElementById('btnSalvarCfgTopo'),rec=document.getElementById('btnRecarregarCfg');
-    if(btn){btn.innerText=sub==='multiia'?'Salvar Multi-IA':'Salvar Codex';btn.disabled=false;}
-    if(rec)rec.disabled=false;
-    if(sub==='multiia'){
-      ['codexApiKeyInput','codexDatajudKeyInput'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-      cfgMiaRenderBotoes_();
-      if(!cfgMiaDados_&&!cfgMiaRecarregarObrigatorio_)cfgMiaCarregar_(false);
-      else if(cfgMiaRecarregarObrigatorio_)cfgMiaStatus_('err','Atualização anterior não confirmada. Recarregue antes de alterar.');
-    }else if(!cfgCodexLegadoSolicitado_){
-      cfgCodexLegadoSolicitado_=true;carregarCodexConfiguracoes();
-    }
-  }
-
-  function aplicarResumoOutrasApisCodex_(outrasApis) {
-    const mapa = (outrasApis && typeof outrasApis === 'object') ? outrasApis : {};
-    const dj = mapa.datajud || {};
-    const inp = document.getElementById('codexDatajudKeyInput');
-    const hint = document.getElementById('codexDatajudStatusHint');
-    if (inp) {
-      inp.value = '';
-      inp.placeholder = dj.temChaveConfigurada
-        ? 'Chave salva (' + (dj.chaveMascarada || '••••') + ') — digite apenas para substituir'
-        : 'Cole aqui a chave da API do DataJud';
-    }
-    if (hint) {
-      hint.innerText = dj.temChaveConfigurada
-        ? 'Chave ativa no servidor: ' + (dj.chaveMascarada || 'configurada')
-        : 'Nenhuma chave configurada.';
-    }
   }
 
   function cfgEhAdmin_() {
@@ -1556,6 +893,7 @@
   }
 
   function cfgPodeAcessarCategoria_(cat) {
+    if (!CFG_CATEGORIAS_ADMIN_.includes(cat)) return false;
     if (cfgEhAdmin_()) return true;
     if (cfgEhSocio_()) return cat === 'layout';
     return false;
@@ -1606,9 +944,7 @@
       novoEstado ? 'Ativando modo de manutenção do METATRON...' : 'Desativando modo de manutenção do METATRON...'
     );
 
-    const ctx = typeof obterContextoUsuarioCodex_ === 'function'
-      ? obterContextoUsuarioCodex_()
-      : { email: emailUsuarioLogado, nivelAcesso: nivelUsuarioLogado, isAdmin: usuarioEhAdmin };
+    const ctx = cfgContextoAtor_();
 
     metatronChamarBackend("alterarManutencaoMetatron", {
       ativo: novoEstado,
@@ -1640,9 +976,7 @@
   }
 
   function prepararTelaConfiguracoes() {
-    if(cfgCategoriaAtiva==='codex'&&codexSubAtivo08_==='multiia')cfgMiaSairAba_();
     cfgCategoriaAtiva = '';
-    limparRelatorioErrosCfg_();
 
     const isAdmin = cfgEhAdmin_();
     const isSocio = cfgEhSocio_();
@@ -1653,23 +987,20 @@
     const btnMod = document.getElementById('btnCatModelos');
     const btnUsr = document.getElementById('btnCatUsuarios');
     const btnEmails = document.getElementById('btnCatEmails');
-    const btnCodex = document.getElementById('btnCatCodex');
     const btnLay = document.getElementById('btnCatLayout');
 
     if (btnEnd) btnEnd.style.display = displayAdmin;
     if (btnMod) btnMod.style.display = displayAdmin;
     if (btnUsr) btnUsr.style.display = displayAdmin;
     if (btnEmails) btnEmails.style.display = displayAdmin;
-    if (btnCodex) btnCodex.style.display = displayAdmin;
     if (btnLay) btnLay.style.display = displayLayout;
-    document.getElementById('btnCatErros').style.display = displayAdmin;
 
-    ['btnCatEnderecamento', 'btnCatModelos', 'btnCatUsuarios', 'btnCatEmails', 'btnCatCodex', 'btnCatLayout', 'btnCatErros'].forEach(function(id) {
+    ['btnCatEnderecamento', 'btnCatModelos', 'btnCatUsuarios', 'btnCatEmails', 'btnCatLayout'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
 
-    ['cfgSecaoEnderecamento', 'cfgSecaoModelos', 'cfgSecaoUsuarios', 'cfgSecaoEmails', 'cfgSecaoCodex', 'cfgSecaoLayout', 'cfgSecaoErros'].forEach(function(id) {
+    ['cfgSecaoEnderecamento', 'cfgSecaoModelos', 'cfgSecaoUsuarios', 'cfgSecaoEmails', 'cfgSecaoLayout'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
@@ -1873,9 +1204,6 @@
       return;
     }
 
-    if(cfgCategoriaAtiva==='codex'&&cat!=='codex'&&codexSubAtivo08_==='multiia')cfgMiaSairAba_();
-    if(cat!=='codex'){['codexApiKeyInput','codexDatajudKeyInput'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});}
-    limparRelatorioErrosCfg_();
     cfgCategoriaAtiva = cat;
     const st = document.getElementById('statusConfiguracoesEnderecamento');
     if (st) st.style.display = 'none';
@@ -1884,38 +1212,28 @@
     document.getElementById('btnCatModelos').classList.toggle('active', cat === 'modelos');
     const btnUsr = document.getElementById('btnCatUsuarios');
     const btnEmails = document.getElementById('btnCatEmails');
-    const btnCodex = document.getElementById('btnCatCodex');
     const btnLay = document.getElementById('btnCatLayout');
     if (btnUsr) btnUsr.classList.toggle('active', cat === 'usuarios');
     if (btnEmails) btnEmails.classList.toggle('active', cat === 'emails');
-    if (btnCodex) btnCodex.classList.toggle('active', cat === 'codex');
     if (btnLay) btnLay.classList.toggle('active', cat === 'layout');
-    document.getElementById('btnCatErros').classList.toggle('active', cat === 'erros');
-    document.getElementById('cfgSecaoErros').style.display = cat === 'erros' ? 'block' : 'none';
 
     document.getElementById('cfgSecaoEnderecamento').style.display = cat === 'enderecamento' ? 'block' : 'none';
     document.getElementById('cfgSecaoModelos').style.display = cat === 'modelos' ? 'block' : 'none';
     document.getElementById('cfgSecaoUsuarios').style.display = cat === 'usuarios' ? 'block' : 'none';
     document.getElementById('cfgSecaoEmails').style.display = cat === 'emails' ? 'block' : 'none';
-    document.getElementById('cfgSecaoCodex').style.display = cat === 'codex' ? 'block' : 'none';
     document.getElementById('cfgSecaoLayout').style.display = cat === 'layout' ? 'block' : 'none';
 
     const acoesTopo = document.getElementById('cfgAcoesContexto');
     const btnTopo = document.getElementById('btnSalvarCfgTopo');
-    if (acoesTopo) acoesTopo.style.display = cat === 'erros' ? 'none' : 'flex';
-    if (cat === 'erros') { carregarRelatorioErrosCfg_(); return; }
+    if (acoesTopo) acoesTopo.style.display = 'flex';
 
     if (btnTopo) {
-      btnTopo.disabled=false;
-      const rec=document.getElementById('btnRecarregarCfg');if(rec)rec.disabled=false;
       if (cat === 'modelos') {
         btnTopo.innerText = 'Salvar Modelos';
       } else if (cat === 'usuarios') {
         btnTopo.innerText = 'Salvar Usuário';
       } else if (cat === 'emails') {
         btnTopo.innerText = 'Salvar E-mails';
-      } else if (cat === 'codex') {
-        btnTopo.innerText = 'Salvar Codex';
       } else if (cat === 'layout') {
         btnTopo.innerText = 'Salvar Layout';
       } else {
@@ -1929,8 +1247,6 @@
       carregarUsuariosCfg();
     } else if (cat === 'emails') {
       carregarEmailsCfg();
-    } else if (cat === 'codex') {
-      selecionarSubCodex08('multiia');
     } else if (cat === 'layout') {
       if (typeof layout09Abrir === 'function') {
         layout09Abrir();
@@ -1942,16 +1258,12 @@
 
   function recarregarCategoriaConfiguracoes() {
     if (!cfgPodeAcessarCategoria_(cfgCategoriaAtiva)) return;
-    if (cfgCategoriaAtiva === 'erros') {
-      carregarRelatorioErrosCfg_();
-    } else if (cfgCategoriaAtiva === 'modelos') {
+    if (cfgCategoriaAtiva === 'modelos') {
       carregarModelosDocumentosCfg();
     } else if (cfgCategoriaAtiva === 'usuarios') {
       carregarUsuariosCfg();
     } else if (cfgCategoriaAtiva === 'emails') {
       carregarEmailsCfg();
-    } else if (cfgCategoriaAtiva === 'codex') {
-      if(codexSubAtivo08_==='multiia')cfgMiaCarregar_(true);else carregarCodexConfiguracoes();
     } else if (cfgCategoriaAtiva === 'layout') {
       if (typeof layout09Recarregar === 'function') {
         layout09Recarregar();
@@ -1969,8 +1281,6 @@
       salvarUsuarioCfg();
     } else if (cfgCategoriaAtiva === 'emails') {
       salvarEmailsCfg();
-    } else if (cfgCategoriaAtiva === 'codex') {
-      if(codexSubAtivo08_==='multiia')cfgMiaSalvarFila_();else salvarConfiguracaoCodex();
     } else if (cfgCategoriaAtiva === 'layout') {
       if (typeof layout09Salvar === 'function') {
         layout09Salvar();
@@ -2161,392 +1471,6 @@
       });
   }
 
-  function codexFormatarTimer_(ms) {
-    const total = Math.max(0, Number(ms) || 0);
-    const seg = Math.floor(total / 1000);
-    const dec = Math.floor((total % 1000) / 100);
-    const segStr = seg < 100 ? String(seg).padStart(2, '0') : String(seg);
-    return segStr + '.' + String(dec) + 's';
-  }
-
-  function codexIniciarTimer_(rotulo) {
-    codexPararTimer_();
-    const badge = document.getElementById('codexTimerBadge');
-    if (!badge) return;
-    codexTimerInicio = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    badge.style.display = 'inline-flex';
-    badge.innerText = '⏱ ' + (rotulo ? rotulo + ': ' : '') + '00.0s';
-    codexTimerInterval = setInterval(function() {
-      const agora = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      badge.innerText = '⏱ ' + (rotulo ? rotulo + ': ' : '') + codexFormatarTimer_(agora - codexTimerInicio);
-    }, 80);
-  }
-
-  function codexPararTimer_(rotuloFinal) {
-    if (codexTimerInterval) {
-      clearInterval(codexTimerInterval);
-      codexTimerInterval = null;
-    }
-    const badge = document.getElementById('codexTimerBadge');
-    if (!badge || !codexTimerInicio) return;
-    const fim = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    badge.style.display = 'inline-flex';
-    badge.innerText = '⏱ ' + (rotuloFinal ? rotuloFinal + ': ' : '') + codexFormatarTimer_(fim - codexTimerInicio);
-  }
-
-  function codexContextoAdmin_() {
-    if (typeof obterContextoUsuarioCodex_ === 'function') {
-      return obterContextoUsuarioCodex_();
-    }
-    return {
-      email: emailUsuarioLogado,
-      nivelAcesso: nivelUsuarioLogado,
-      isAdmin: usuarioEhAdmin
-    };
-  }
-
-  function renderizarResultadoTesteCodex_() {
-    const box = document.getElementById('codexResultadoTeste');
-    if (!box) return;
-
-    if (!codexResultadosTesteAtuais.length) {
-      box.style.display = 'none';
-      box.innerHTML = '';
-      return;
-    }
-
-    box.style.display = 'block';
-    box.innerHTML = codexResultadosTesteAtuais.map(function(r) {
-      const ehBom = Boolean(r.bom);
-      const cor = ehBom ? '#15803d' : '#b91c1c';
-      const fundo = ehBom ? '#f0fdf4' : '#fef2f2';
-      const borda = ehBom ? '#86efac' : '#fca5a5';
-
-      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 11px;margin-bottom:6px;border-radius:7px;background:' + fundo + ';border:1px solid ' + borda + ';color:' + cor + ';font-weight:700;">' +
-        '<span>' + escaparTexto(r.modelo) + '</span>' +
-        '<span>' + escaparTexto(r.mensagem) + '</span>' +
-      '</div>';
-    }).join('');
-  }
-
-  function encerrarTesteMotoresCodex() {
-    if (!codexTesteEmAndamento) return;
-    codexTesteCancelado = true;
-    codexTesteEmAndamento = false;
-
-    const btnTestar = document.getElementById('btnCodexTestar');
-    const btnEncerrar = document.getElementById('btnCodexEncerrarTeste');
-    if (btnTestar) btnTestar.disabled = false;
-    if (btnEncerrar) btnEncerrar.style.display = 'none';
-
-    codexPararTimer_('Encerrado');
-    renderizarResultadoTesteCodex_();
-    mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Teste encerrado manualmente.');
-  }
-
-  function carregarCodexConfiguracoes() {
-    if (!cfgEhAdmin_()) {
-      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
-      return;
-    }
-    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Carregando configuração do Codex...');
-    metatronChamarBackend("obterConfiguracaoCodexPainel", { usuarioContexto: codexContextoAdmin_() })
-      .withSuccessHandler(function(res) {
-        if (!res || !res.sucesso) {
-          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao carregar Codex.');
-          return;
-        }
-        const d = res.dados || {};
-        const keyInput = document.getElementById('codexApiKeyInput');
-        const keyHint = document.getElementById('codexChaveStatusHint');
-        keyInput.value = '';
-        if (d.temChaveConfigurada) {
-          keyInput.placeholder = 'Chave salva (' + (d.chaveMascarada || '••••') + ') — digite apenas para substituir';
-          if (keyHint) keyHint.innerText = 'Chave ativa no servidor: ' + (d.chaveMascarada || 'configurada');
-        } else {
-          keyInput.placeholder = 'Cole aqui a chave da API do Gemini';
-          if (keyHint) keyHint.innerText = 'Nenhuma chave configurada no servidor.';
-        }
-
-        aplicarResumoOutrasApisCodex_(d.outrasApis);
-
-        document.getElementById('codexTetoSegundosInput').value = d.tetoLentidaoSegundos || 12;
-        codexPrioridadeSelecionada = Array.isArray(d.modelosPrioridade) ? d.modelosPrioridade.slice() : [];
-
-        codexCatalogoMotores = codexPrioridadeSelecionada.map(function(m) {
-          return {
-            id: m,
-            nomeExibicao: m,
-            disponivel: true,
-            descontinuado: false,
-            selecionado: true
-          };
-        });
-
-        renderizarCodexCatalogo_();
-        renderizarCodexPrioridade_();
-        document.getElementById('statusConfiguracoesEnderecamento').style.display = 'none';
-      })
-      .withFailureHandler(function(err) {
-        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao carregar Codex: ' + ((err && err.message) || 'Falha de comunicação'));
-      });
-  }
-
-  function renderizarCodexCatalogo_() {
-    const cont = document.getElementById('codexListaCatalogo');
-    if (!cont) return;
-
-    if (!codexCatalogoMotores.length) {
-      cont.innerHTML = '<div style="color:#4b5563;font-size:0.86rem;">Clique em <strong>Procurar / Atualizar Motores</strong> para listar os motores disponíveis na API.</div>';
-      return;
-    }
-
-    cont.innerHTML = codexCatalogoMotores.map(function(item) {
-      const idMod = String(item.id || '').trim();
-      const disp = Boolean(item.disponivel) && !Boolean(item.descontinuado);
-      const checked = codexPrioridadeSelecionada.indexOf(idMod) !== -1;
-      const classeCard = disp ? 'codex-motor-item disponivel' : 'codex-motor-item descontinuado';
-      const classeBadge = disp ? 'codex-tag-status ok' : 'codex-tag-status err';
-      const rotuloBadge = disp ? 'Disponível' : 'Descontinuado / Indisponível';
-
-      return '<div class="' + classeCard + '">' +
-        '<div class="codex-motor-left">' +
-          '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="alternarSelecaoMotorCodex_(\'' + escaparAtributo(idMod) + '\', this.checked)">' +
-          '<div>' +
-            '<div style="font-weight:700;font-size:0.9rem;">' + escaparTexto(idMod) + '</div>' +
-            '<div style="font-size:0.78rem;opacity:0.85;">' + escaparTexto(item.nomeExibicao || idMod) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<span class="' + classeBadge + '">' + rotuloBadge + '</span>' +
-      '</div>';
-    }).join('');
-  }
-
-  function alternarSelecaoMotorCodex_(idModelo, marcado) {
-    const limpo = String(idModelo || '').trim();
-    if (!limpo) return;
-    const idx = codexPrioridadeSelecionada.indexOf(limpo);
-    if (marcado && idx === -1) {
-      codexPrioridadeSelecionada.push(limpo);
-    } else if (!marcado && idx !== -1) {
-      codexPrioridadeSelecionada.splice(idx, 1);
-    }
-    renderizarCodexPrioridade_();
-  }
-
-  function moverPrioridadeCodex_(indice, direcao) {
-    const novoIdx = indice + direcao;
-    if (novoIdx < 0 || novoIdx >= codexPrioridadeSelecionada.length) return;
-    const temp = codexPrioridadeSelecionada[indice];
-    codexPrioridadeSelecionada[indice] = codexPrioridadeSelecionada[novoIdx];
-    codexPrioridadeSelecionada[novoIdx] = temp;
-    renderizarCodexPrioridade_();
-  }
-
-  function renderizarCodexPrioridade_() {
-    const cont = document.getElementById('codexListaPrioridade');
-    if (!cont) return;
-
-    if (!codexPrioridadeSelecionada.length) {
-      cont.innerHTML = '<div style="color:#4b5563;font-size:0.86rem;">Nenhum modelo selecionado na ordem de prioridade.</div>';
-      return;
-    }
-
-    cont.innerHTML = codexPrioridadeSelecionada.map(function(modelo, idx) {
-      const catItem = codexCatalogoMotores.find(function(m) { return m.id === modelo; });
-      const ehDescont = catItem && (catItem.descontinuado || !catItem.disponivel);
-
-      return '<div class="codex-prioridade-row" style="' + (ehDescont ? 'border-color:#fca5a5;background:#fef2f2;' : '') + '">' +
-        '<div style="display:flex;align-items:center;gap:10px;">' +
-          '<span class="codex-prioridade-ordem">' + (idx + 1) + 'º</span>' +
-          '<span style="font-weight:700;font-size:0.88rem;color:' + (ehDescont ? '#991b1b' : '#111827') + ';">' + escaparTexto(modelo) + '</span>' +
-          (ehDescont ? '<span class="codex-tag-status err">Descontinuado</span>' : '') +
-        '</div>' +
-        '<div style="display:flex;gap:6px;">' +
-          '<button type="button" class="cfg-btn-mini cfg-btn-add" ' + (idx === 0 ? 'disabled' : '') + ' onclick="moverPrioridadeCodex_(' + idx + ', -1)">↑ Subir</button>' +
-          '<button type="button" class="cfg-btn-mini cfg-btn-add" ' + (idx === codexPrioridadeSelecionada.length - 1 ? 'disabled' : '') + ' onclick="moverPrioridadeCodex_(' + idx + ', 1)">↓ Descer</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function procurarMotoresCodex() {
-    if (!cfgEhAdmin_()) {
-      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
-      return;
-    }
-    const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
-    const btn = document.getElementById('btnCodexProcurar');
-    if (btn) btn.disabled = true;
-
-    codexIniciarTimer_('Busca');
-    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Procurando motores disponíveis no Gemini e ordenando do mais simples ao mais complexo...');
-
-    metatronChamarBackend("atualizarListaMotoresGeminiCodex", {
-      apiKeyOpcional: chave,
-      modelosSelecionadosAtuais: codexPrioridadeSelecionada,
-      usuarioContexto: codexContextoAdmin_()
-    })
-      .withSuccessHandler(function(res) {
-        codexPararTimer_('Busca concluída');
-        if (btn) btn.disabled = false;
-        if (!res || !res.sucesso) {
-          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao procurar motores.');
-          return;
-        }
-        codexCatalogoMotores = Array.isArray(res.motores) ? res.motores : [];
-        renderizarCodexCatalogo_();
-        renderizarCodexPrioridade_();
-        mostrarStatus(
-          'statusConfiguracoesEnderecamento',
-          'ok',
-          'Motores atualizados: <strong>' + Number(res.totalDisponiveis || 0) + '</strong> disponíveis e <strong>' + Number(res.totalDescontinuados || 0) + '</strong> descontinuados.'
-        );
-      })
-      .withFailureHandler(function(err) {
-        codexPararTimer_('Erro');
-        if (btn) btn.disabled = false;
-        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao procurar motores: ' + ((err && err.message) || 'Falha de comunicação'));
-      });
-  }
-
-  function testarMotoresCodex() {
-    if (!cfgEhAdmin_()) {
-      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
-      return;
-    }
-    if (codexTesteEmAndamento) return;
-
-    const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
-    const tetoSeg = Number(document.getElementById('codexTetoSegundosInput').value || 12);
-    const fila = codexPrioridadeSelecionada.slice();
-
-    if (!fila.length) {
-      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Selecione pelo menos um modelo na lista de prioridade para testar.');
-      return;
-    }
-
-    codexTesteEmAndamento = true;
-    codexTesteCancelado = false;
-    codexResultadosTesteAtuais = [];
-    renderizarResultadoTesteCodex_();
-
-    const btnTestar = document.getElementById('btnCodexTestar');
-    const btnEncerrar = document.getElementById('btnCodexEncerrarTeste');
-    if (btnTestar) btnTestar.disabled = true;
-    if (btnEncerrar) btnEncerrar.style.display = 'inline-block';
-
-    codexIniciarTimer_('Teste');
-
-    function executarIndice_(idx) {
-      if (codexTesteCancelado || !codexTesteEmAndamento) {
-        return;
-      }
-
-      if (idx >= fila.length) {
-        codexTesteEmAndamento = false;
-        if (btnTestar) btnTestar.disabled = false;
-        if (btnEncerrar) btnEncerrar.style.display = 'none';
-        codexPararTimer_('Concluído');
-        renderizarResultadoTesteCodex_();
-        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Teste de motores concluído.');
-        return;
-      }
-
-      const modeloAtual = fila[idx];
-      mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Testando ' + escaparTexto(modeloAtual) + ' (' + (idx + 1) + ' de ' + fila.length + ')...');
-
-      metatronChamarBackend("testarUmMotorGeminiCodexPainel", {
-        payload: {
-          geminiApiKey: chave,
-          modelo: modeloAtual,
-          ordem: idx + 1,
-          tetoLentidaoSegundos: tetoSeg
-        },
-        usuarioContexto: codexContextoAdmin_()
-      })
-        .withSuccessHandler(function(res) {
-          if (codexTesteCancelado || !codexTesteEmAndamento) return;
-
-          if (res && res.sucesso && res.resultado) {
-            codexResultadosTesteAtuais.push(res.resultado);
-          } else {
-            codexResultadosTesteAtuais.push({
-              ordem: idx + 1,
-              modelo: modeloAtual,
-              bom: false,
-              status: 'erro',
-              mensagem: (res && res.erro) ? res.erro : 'Falha no teste'
-            });
-          }
-
-          renderizarResultadoTesteCodex_();
-          executarIndice_(idx + 1);
-        })
-        .withFailureHandler(function(err) {
-          if (codexTesteCancelado || !codexTesteEmAndamento) return;
-
-          codexResultadosTesteAtuais.push({
-            ordem: idx + 1,
-            modelo: modeloAtual,
-            bom: false,
-            status: 'erro',
-            mensagem: 'Falha (' + (err && err.message ? err.message : 'erro') + ')'
-          });
-
-          renderizarResultadoTesteCodex_();
-          executarIndice_(idx + 1);
-        });
-    }
-
-    executarIndice_(0);
-  }
-
-  function salvarConfiguracaoCodex() {
-    if (!cfgEhAdmin_()) {
-      mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
-      return;
-    }
-    const chave = (document.getElementById('codexApiKeyInput').value || '').trim();
-    const tetoSeg = Number(document.getElementById('codexTetoSegundosInput').value || 12);
-    const chaveDatajud = (document.getElementById('codexDatajudKeyInput').value || '').trim();
-
-    mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando configuração do Codex no Firestore...');
-    metatronChamarBackend("salvarConfiguracaoCodexPainel", {
-      payload: {
-        geminiApiKey: chave,
-        modelosPrioridade: codexPrioridadeSelecionada.slice(),
-        tetoLentidaoSegundos: tetoSeg,
-        outrasApis: {
-          datajud: {
-            nome: 'DataJud (CNJ)',
-            chave: chaveDatajud
-          }
-        }
-      },
-      usuarioContexto: codexContextoAdmin_()
-    })
-      .withSuccessHandler(function(res) {
-        if (!res || !res.sucesso) {
-          mostrarStatus('statusConfiguracoesEnderecamento', 'err', (res && res.erro) || 'Erro ao salvar Codex.');
-          return;
-        }
-        const d = res.dados || {};
-        const keyInput = document.getElementById('codexApiKeyInput');
-        const keyHint = document.getElementById('codexChaveStatusHint');
-        keyInput.value = '';
-        if (d.temChaveConfigurada) {
-          keyInput.placeholder = 'Chave salva (' + (d.chaveMascarada || '••••') + ') — digite apenas para substituir';
-          if (keyHint) keyHint.innerText = 'Chave ativa no servidor: ' + (d.chaveMascarada || 'configurada');
-        }
-        aplicarResumoOutrasApisCodex_(d.outrasApis);
-        mostrarStatus('statusConfiguracoesEnderecamento', 'ok', 'Configuração Codex salva com sucesso!');
-      })
-      .withFailureHandler(function(err) {
-        mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar Codex: ' + ((err && err.message) || 'Falha de comunicação'));
-      });
-  }
-
   function carregarConfiguracoesEnderecamento() {
     if (!cfgEhAdmin_()) {
       mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Acesso restrito ao administrador.');
@@ -2720,7 +1644,7 @@
     mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Salvando endereçamento de pastas no Firestore...');
     metatronChamarBackend("salvarEnderecamentosDoPainel", {
       payload: payload,
-      atorContexto: obterContextoUsuarioCodex_()
+      atorContexto: cfgContextoAtor_()
     })
       .withSuccessHandler(function(res) {
         if (!res || !res.sucesso) {
@@ -2860,7 +1784,7 @@
     mostrarStatus('statusConfiguracoesEnderecamento', 'loading', 'Agrupando por perfil e salvando modelos no Firestore...');
     metatronChamarBackend("salvarModelosDocumentosFirestore", {
       listaModelos: modelos,
-      atorContexto: obterContextoUsuarioCodex_()
+      atorContexto: cfgContextoAtor_()
     })
       .withSuccessHandler(function(res) {
         if (!res || !res.sucesso) {
@@ -3223,84 +2147,6 @@
       .withFailureHandler(function(err) {
         mostrarStatus('statusConfiguracoesEnderecamento', 'err', 'Erro ao salvar usuário: ' + ((err && err.message) || 'Falha de comunicação'));
       });
-  }
-
-  let cfgDiagSequencia_ = 0;
-  let cfgDiagExportacao_ = null;
-  const CFG_DIAG_MODULOS_ = Object.freeze({
-    BREVE_RELATO_DESEMPENHO:'Gemini original',
-    BREVE_RELATO_MULTI_IA:'Breve Relato Multi-IA',
-    MULTI_IA_CONFIGURACAO:'Configuração Multi-IA',
-    NAVEGADOR:'Navegador'
-  });
-  const CFG_DIAG_CAMPOS_ = ['criadoEm','modulo','id','idRequisicao','evento','acao','provedor','modelo','http','resultado','codigoErro','estadoTrabalho','totalMs','duracaoMs','tentativa','tentativas','quantidadeMotores','caracteresTranscricao','tokensEntrada','tokensSaida','tokensRaciocinio','tokensTotal','etapa','motivoFinalizacao','parte','totalPartes','partesConcluidas','ordemModelo','timeoutSegundos','esperaMs','retryAfterMs','ordemEvento','sucesso'];
-  function limparRelatorioErrosCfg_(){
-    cfgDiagSequencia_++;cfgDiagExportacao_=null;
-    ['cfgDiagStatus','cfgDiagResumo','cfgDiagLinhas'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='';});
-    const b=document.getElementById('cfgDiagExportar');if(b)b.disabled=true;
-  }
-  function cfgDiagFiltrar_(registros,filtros,origem){
-    const corte=Date.now()-filtros.dias*86400000;
-    return (Array.isArray(registros)?registros:[]).filter(r=>{
-      if(!r||!Number.isFinite(Date.parse(r.criadoEm))||Date.parse(r.criadoEm)<corte)return false;
-      const modulo=origem==='NAVEGADOR'?'NAVEGADOR':r.modulo;
-      if(!Object.prototype.hasOwnProperty.call(CFG_DIAG_MODULOS_,modulo)||(origem==='SERVIDOR'&&modulo==='NAVEGADOR'))return false;
-      const provedor=r.provedor||(modulo==='BREVE_RELATO_DESEMPENHO'?'gemini':'');
-      return (filtros.modulo==='TODOS'||modulo===filtros.modulo)&&
-        (filtros.provedor==='TODOS'||provedor===filtros.provedor)&&
-        (!filtros.modelo||String(r.modelo||'').toLowerCase().includes(filtros.modelo.toLowerCase()))&&
-        (!filtros.id||String(r.id||'').toLowerCase().includes(filtros.id.toLowerCase())||String(r.idRequisicao||'').toLowerCase().includes(filtros.id.toLowerCase()))&&
-        (filtros.resultado==='TODOS'||r.resultado===filtros.resultado);
-    }).map(r=>{
-      const d={};CFG_DIAG_CAMPOS_.forEach(k=>{if(r[k]!==undefined&&r[k]!==null)d[k]=r[k];});
-      if(origem==='NAVEGADOR')d.modulo='NAVEGADOR';
-      if(d.modulo==='BREVE_RELATO_DESEMPENHO'&&!d.provedor)d.provedor='gemini';
-      return d;
-    });
-  }
-  function cfgDiagRenderizar_(res,filtros,consultado){
-    const status=document.getElementById('cfgDiagStatus');
-    const servidor=cfgDiagFiltrar_(res&&res.registros||[],filtros,'SERVIDOR');
-    const locais=typeof obterFalhasComunicacaoDiagnosticoMetatron_==='function'?obterFalhasComunicacaoDiagnosticoMetatron_():[];
-    const navegador=cfgDiagFiltrar_(locais,filtros,'NAVEGADOR');
-    const registros=servidor.concat(navegador).sort((a,b)=>Date.parse(b.criadoEm)-Date.parse(a.criadoEm));
-    const fins=servidor.filter(r=>r.evento==='fim'&&r.resultado==='SUCESSO');
-    const tempos=fins.filter(r=>typeof r.totalMs==='number');
-    const media=tempos.length?(tempos.reduce((s,r)=>s+r.totalMs,0)/tempos.length/1000).toFixed(2)+' s':'—';
-    document.getElementById('cfgDiagResumo').textContent='Eventos: '+registros.length+' | Erros do servidor: '+servidor.filter(r=>r.resultado==='ERRO').length+' | Pausas: '+servidor.filter(r=>r.resultado==='PAUSADO').length+' | Conclusões com sucesso: '+fins.length+' | Tempo médio: '+media+' | Falhas locais: '+navegador.length;
-    const tbody=document.getElementById('cfgDiagLinhas');tbody.textContent='';
-    registros.forEach(r=>{
-      const tr=document.createElement('tr'),ms=typeof r.duracaoMs==='number'?r.duracaoMs:r.totalMs;
-      const detalhes=CFG_DIAG_CAMPOS_.filter(k=>['criadoEm','modulo','evento','acao','provedor','modelo','http','resultado','duracaoMs'].indexOf(k)<0&&r[k]!==undefined).map(k=>k+': '+r[k]).join(' | ');
-      [new Date(r.criadoEm).toLocaleString('pt-BR'),(CFG_DIAG_MODULOS_[r.modulo]||'—')+' / '+(r.evento||r.acao||'—'),r.provedor?cfgMiaNome_(r.provedor)+(r.modelo?' / '+r.modelo:''):(r.modelo||'—'),r.http||'—',typeof ms==='number'?(ms/1000).toFixed(2)+' s':'—',r.resultado||'—',detalhes||'—'].forEach(v=>{
-        const td=document.createElement('td');td.textContent=String(v);td.style.cssText='padding:8px;border-bottom:1px solid #e5e7eb;vertical-align:top;overflow-wrap:anywhere;';tr.appendChild(td);
-      });tbody.appendChild(tr);
-    });
-    const truncado=!!(res&&res.truncado);
-    status.textContent=(consultado?'Consulta concluída.':filtros.modulo==='NAVEGADOR'?'Consulta local da sessão.':'Servidor indisponível. Exibindo apenas os dados locais disponíveis.')+(registros.length?'':' Nenhum evento encontrado para os filtros.')+(truncado?' A janela do servidor está limitada aos 500 eventos mais recentes.':'');
-    // Permite exportar inclusive relatório vazio/servidor indisponível, pois isso
-    // também é útil para diagnóstico. Não inclui credenciais, transcrições ou respostas brutas.
-    cfgDiagExportacao_={geradoEm:new Date().toISOString(),dias:filtros.dias,consultaServidor:consultado?'OK':filtros.modulo==='NAVEGADOR'?'NAO_SOLICITADA':'INDISPONIVEL',truncado:truncado,filtros:{...filtros},registros:registros};
-    document.getElementById('cfgDiagExportar').disabled=false;
-  }
-  function carregarRelatorioErrosCfg_(){
-    limparRelatorioErrosCfg_();
-    if(!cfgEhAdmin_()||cfgCategoriaAtiva!=='erros')return;
-    const seq=cfgDiagSequencia_,status=document.getElementById('cfgDiagStatus'),sessao=cfgMiaSessao_();
-    const filtros={dias:Number(document.getElementById('cfgDiagDias').value),resultado:document.getElementById('cfgDiagResultado').value,modelo:document.getElementById('cfgDiagModelo').value.trim().slice(0,200),modulo:document.getElementById('cfgDiagModulo').value,provedor:document.getElementById('cfgDiagProvedor').value,id:document.getElementById('cfgDiagId').value.trim().slice(0,36)};
-    const token=typeof tokenDiagnosticoMetatron_!=='undefined'?tokenDiagnosticoMetatron_:'';
-    if(!token){status.textContent='Faça logout e entre novamente como ADM para consultar o relatório.';return;}
-    const vigente=()=>seq===cfgDiagSequencia_&&sessao===cfgMiaSessao_()&&cfgEhAdmin_()&&cfgCategoriaAtiva==='erros'&&token===tokenDiagnosticoMetatron_;
-    if(filtros.modulo==='NAVEGADOR'){cfgDiagRenderizar_(null,filtros,false);return;}
-    status.textContent='Consultando registros técnicos...';
-    metatronChamarBackend('obterRelatorioErrosMetatron',{filtros:{dias:filtros.dias,limite:500}})
-      .withSuccessHandler(function(res){if(!vigente())return;const ok=!!(res&&res.sucesso&&Array.isArray(res.registros));cfgDiagRenderizar_(ok?res:null,filtros,ok);})
-      .withFailureHandler(function(){if(vigente())cfgDiagRenderizar_(null,filtros,false);});
-  }
-  function exportarRelatorioErrosCfg_(){
-    if(!cfgEhAdmin_()||cfgCategoriaAtiva!=='erros'||!cfgDiagExportacao_||!tokenDiagnosticoMetatron_)return;
-    const url=URL.createObjectURL(new Blob([JSON.stringify(cfgDiagExportacao_,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='METATRON_relatorio_erros.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
 </script>
