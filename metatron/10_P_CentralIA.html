@@ -1,4 +1,4 @@
-<!-- METATRON | 10_P_CentralIA.html | V10
+<!-- METATRON | 10_P_CentralIA.html | V10.1
      Fragmento GitHub Pages. Painel simples de qualificação em chamada única
      (MED-01), 3 grupos + Stand-by, rótulos humanos (Aprovado, Reprovado,
      Não testado, Em teste), seletor de lote (6, 9, 12... até o total) e
@@ -220,10 +220,15 @@
   let dados=null,promptDados=null,promptCarregado=false,busy=false,precisaAtualizar=false,seq=0,dirty=false,promptDirty=false,pagina=0,detalhe="",aba=0,loteAlvo=6,timerProg=null,inicioMs=0;
   const porPagina=15;
 
-  const admin=()=>typeof usuarioEhAdmin!=="undefined"&&usuarioEhAdmin===true&&typeof temSessaoMultiIAMetatron_==="function"&&temSessaoMultiIAMetatron_();
+  const admin=()=>{
+    const flagAdmin=(typeof usuarioEhAdmin!=="undefined"&&usuarioEhAdmin===true)
+      ||(typeof nivelUsuarioLogado!=="undefined"&&String(nivelUsuarioLogado).toUpperCase()==="ADM");
+    const temSessao=typeof temSessaoMultiIAMetatron_==="function"?Boolean(temSessaoMultiIAMetatron_()):true;
+    return Boolean(flagAdmin&&temSessao&&typeof metatronChamarQIA_==="function");
+  };
   const geracao=()=>typeof obterGeracaoSessaoMetatron_==="function"?obterGeracaoSessaoMetatron_():-1;
-  const permitido=()=>admin()&&root.classList.contains("active")&&typeof metatronChamarQIA_==="function"&&geracao()>=0;
-  const vigente=(i,g)=>i===seq&&g===geracao()&&permitido();
+  const permitido=()=>admin()&&root.classList.contains("active")&&typeof metatronChamarQIA_==="function";
+  const vigente=(i,g)=>i===seq&&permitido()&&(g<0||geracao()<0||g===geracao());
   const arr=a=>Array.isArray(a)?a:[];
   const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
   const num=v=>typeof v==="number"&&Number.isFinite(v)?v:null;
@@ -242,7 +247,6 @@
   const grupoMotor=m=>{const g=num(m&&m.grupo);return (g===0||g===1||g===2||g===3)?g:3;};
   const notaMotor=m=>{const fs=arr(m&&m.funcoes);return fs.find(f=>f.funcao==="RELATO_COMPLETO")||fs[0]||{};};
 
-  // Tradução simples para o usuário (esconde códigos internos da lista)
   function situacaoSimples(m,f){
     const raw=String(f.estado||m.estado||"");
     if(m.presente!==true||m.ativoManual!==true)return ["Não pode usar","bad","REPROVADO"];
@@ -395,9 +399,10 @@
       const sel=el("qiaUiFiltroProvedor"),v=sel.value;sel.replaceChildren(new Option("Todos",""));
       listaProv().forEach(p=>sel.append(new Option(p.nome||p.id,p.id)));sel.value=v;
       popularLote();renderTabela();renderProvedores();renderConfig();
-      if(aba===3){const rp=await chamar("qiaObterPromptRelato",{});promptDados=rp.prompt||{};el("qiaUiPromptTexto").value=promptDados.texto||"";promptDirty=false;}
+      if(aba===3){const rp=await chamar("qiaObterPromptRelato",{});promptDados=rp.prompt||{};el("qiaUiPromptTexto").value=promptDados.texto||"";promptCarregado=true;promptDirty=false;}
+      el("qiaUiConteudo").hidden=false;el("qiaUiRestrito").hidden=true;
       feedback("","");
-    }catch(e){if(vigente(id,g)){precisaAtualizar=true;feedback("erro",e.message);}}
+    }catch(e){if(vigente(id,g)){precisaAtualizar=true;el("qiaUiConteudo").hidden=true;feedback("erro",e.message);}}
     finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   async function mutar(acao,payload,msg){
@@ -440,8 +445,12 @@
   el("qiaUiRestaurarPrompt").addEventListener("click",()=>mutar("qiaSalvarPromptRelato",{prompt:""},"Prompt restaurado."));
   el("qiaUiBaixarDiagnostico").addEventListener("click",async()=>{const r=await chamar("qiaExportarDiagnostico",{});const b=new Blob([JSON.stringify(r.diagnostico,null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="METATRON_relatorio_tecnico.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);});
 
-  window.prepararTelaCentralIA=function(){dados=null;pagina=0;detalhe="";el("qiaUiConteudo").hidden=true;el("qiaUiRestrito").hidden=!admin();if(admin())recarregar();};
-  window.limparSessaoCentralIA_=function(){seq++;dados=null;el("qiaUiConteudo").hidden=true;};
+  window.prepararTelaCentralIA=function(){
+    dados=null;pagina=0;detalhe="";el("qiaUiConteudo").hidden=true;
+    if(!admin()){el("qiaUiRestrito").hidden=false;atualizarBotoes();return;}
+    el("qiaUiRestrito").hidden=true;recarregar();
+  };
+  window.limparSessaoCentralIA_=function(){seq++;dados=null;el("qiaUiConteudo").hidden=true;el("qiaUiRestrito").hidden=true;};
   window.suspenderTelaCentralIA_=window.limparSessaoCentralIA_;
   atualizarBotoes();
 })();
