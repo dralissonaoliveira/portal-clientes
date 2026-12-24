@@ -1,8 +1,7 @@
-<!-- METATRON | 10_P_CentralIA.html | V10.1
+<!-- METATRON | 10_P_CentralIA.html | V10.2
      Fragmento GitHub Pages. Painel simples de qualificação em chamada única
-     (MED-01), 3 grupos + Stand-by, rótulos humanos (Aprovado, Reprovado,
-     Não testado, Em teste), seletor de lote (6, 9, 12... até o total) e
-     controles diretos de fila.
+     (MED-01), 3 grupos + Stand-by + Testados, rótulos humanos (Aprovado,
+     Reprovado, Não testado, Em teste), seletor de lote e controles diretos.
 -->
 <style>
   #view-central-ia { color:#27302e; }
@@ -116,7 +115,7 @@
               <option value="GRUPO_1">Grupo 1 — Principal</option>
               <option value="GRUPO_2">Grupo 2 — Reserva</option>
               <option value="GRUPO_3">Grupo 3 — Contingência</option>
-              <option value="STAND_BY">Stand-by</option>
+              <option value="STAND_BY">Stand-by (novos)</option>
             </select>
           </div>
           <div class="qia-field">
@@ -168,10 +167,11 @@
           <button type="button" class="qia-group-btn" data-qia-grupo="1" aria-pressed="false">Grupo 1 — Principal</button>
           <button type="button" class="qia-group-btn" data-qia-grupo="2" aria-pressed="false">Grupo 2 — Reserva</button>
           <button type="button" class="qia-group-btn" data-qia-grupo="3" aria-pressed="false">Grupo 3 — Contingência</button>
-          <button type="button" class="qia-group-btn" data-qia-grupo="0" aria-pressed="false">Stand-by</button>
+          <button type="button" class="qia-group-btn" data-qia-grupo="TESTADOS" aria-pressed="false">Testados</button>
+          <button type="button" class="qia-group-btn" data-qia-grupo="0" aria-pressed="false">Stand-by (novos)</button>
         </div>
         <div class="qia-filters">
-          <div class="qia-field"><label for="qiaUiFiltroGrupo">Grupo</label><select id="qiaUiFiltroGrupo"><option value="">Todos</option><option value="1">Grupo 1 — Principal</option><option value="2">Grupo 2 — Reserva</option><option value="3">Grupo 3 — Contingência</option><option value="0">Stand-by</option></select></div>
+          <div class="qia-field"><label for="qiaUiFiltroGrupo">Grupo</label><select id="qiaUiFiltroGrupo"><option value="">Todos</option><option value="1">Grupo 1 — Principal</option><option value="2">Grupo 2 — Reserva</option><option value="3">Grupo 3 — Contingência</option><option value="TESTADOS">Testados</option><option value="0">Stand-by (novos)</option></select></div>
           <div class="qia-field"><label for="qiaUiFiltroProvedor">Provedor</label><select id="qiaUiFiltroProvedor"><option value="">Todos</option></select></div>
           <div class="qia-field"><label for="qiaUiFiltroEstado">Situação</label><select id="qiaUiFiltroEstado"><option value="">Todas</option><option value="APROVADO">Aprovado (pode usar)</option><option value="EM_TESTE">Em teste / parcial</option><option value="NAO_TESTADO">Não testado</option><option value="REPROVADO">Reprovado (não usar)</option></select></div>
           <div class="qia-field"><label for="qiaUiBusca">Buscar</label><input id="qiaUiBusca" type="search" placeholder="Nome do motor"></div>
@@ -214,7 +214,7 @@
   if(!root||root.dataset.qiaLigada==="1")return;
   root.dataset.qiaLigada="1";
   const el=id=>document.getElementById(id);
-  const GRUPO_NOMES={1:"Grupo 1 — Principal",2:"Grupo 2 — Reserva",3:"Grupo 3 — Contingência",0:"Stand-by"};
+  const GRUPO_NOMES={1:"Grupo 1 — Principal",2:"Grupo 2 — Reserva",3:"Grupo 3 — Contingência",0:"Stand-by (novos)"};
   const TABS=[["qiaUiTabMotores","qiaUiMotores"],["qiaUiTabProvedores","qiaUiProvedores"],["qiaUiTabConfig","qiaUiConfig"],["qiaUiTabPrompt","qiaUiPrompt"]];
   const CAMPOS=[["maxOperacoesDia","Operações/dia",1,500],["maxSondasPorProvedorDia","Testes/provedor/dia",1,300],["notaCorte","Nota mínima aprovação",80,100],["notaReserva","Nota reserva",70,100],["minFidelidade","Fidelidade mínima",90,100],["minQualidade","Cobertura mínima",70,100],["timeoutBenchmarkSegundos","Tempo limite (s)",30,180]];
   let dados=null,promptDados=null,promptCarregado=false,busy=false,precisaAtualizar=false,seq=0,dirty=false,promptDirty=false,pagina=0,detalhe="",aba=0,loteAlvo=6,timerProg=null,inicioMs=0;
@@ -246,6 +246,7 @@
   const listaMotores=()=>arr(dados&&dados.motores);
   const grupoMotor=m=>{const g=num(m&&m.grupo);return (g===0||g===1||g===2||g===3)?g:3;};
   const notaMotor=m=>{const fs=arr(m&&m.funcoes);return fs.find(f=>f.funcao==="RELATO_COMPLETO")||fs[0]||{};};
+  const teveAtividade=m=>{const f=notaMotor(m);return Number(f.avaliacoesValidas||0)>0||Number(m.ultimoBenchmarkEm||0)>0||Number(m.sondas||0)>0||Boolean(m.ultimoCodigo);};
 
   function situacaoSimples(m,f){
     const raw=String(f.estado||m.estado||"");
@@ -254,21 +255,28 @@
     if(!inst||inst.habilitada!==true||inst.adaptadorAtivo!==true)return ["Não pode usar","bad","REPROVADO"];
     if(["EXCELENTE","QUALIFICADO"].includes(raw)&&grupoMotor(m)!==0)return ["Aprovado","ok","APROVADO"];
     if(["REPROVADO_QUALIDADE","QUARENTENA","ARQUIVADO","BLOQUEADO_PRECONDICAO"].includes(raw))return ["Reprovado","bad","REPROVADO"];
-    if(Number(f.avaliacoesValidas||0)>0||Number(m.ultimoBenchmarkEm||0)>0||Number(m.sondas||0)>0)return ["Em teste","warn","EM_TESTE"];
+    if(teveAtividade(m))return ["Em teste","warn","EM_TESTE"];
     return ["Não testado","","NAO_TESTADO"];
+  }
+
+  function bateGrupoFiltro(m,gFiltro){
+    if(gFiltro==="")return true;
+    const g=grupoMotor(m);
+    if(gFiltro==="TESTADOS")return teveAtividade(m)&&g!==1&&g!==2&&g!==3;
+    return String(g)===gFiltro;
   }
 
   function jaTestado(m){const f=notaMotor(m);return Number(f.avaliacoesValidas||0)>0||Number(m.ultimoBenchmarkEm||0)>0;}
   function reprovado(m){return situacaoSimples(m,notaMotor(m))[2]==="REPROVADO";}
   function poolEscopo(escopo){
     const ativos=listaMotores().filter(m=>m.presente===true&&m.ativoManual===true);
-    if(escopo==="NAO_TESTADOS")return ativos.filter(m=>!jaTestado(m));
+    if(escopo==="NAO_TESTADOS")return ativos.filter(m=>!teveAtividade(m));
     if(escopo==="JA_TESTADOS")return ativos.filter(m=>jaTestado(m));
     if(escopo==="COM_FALHA")return ativos.filter(m=>reprovado(m));
     if(escopo==="GRUPO_1")return ativos.filter(m=>grupoMotor(m)===1);
     if(escopo==="GRUPO_2")return ativos.filter(m=>grupoMotor(m)===2);
     if(escopo==="GRUPO_3")return ativos.filter(m=>grupoMotor(m)===3);
-    if(escopo==="STAND_BY")return ativos.filter(m=>grupoMotor(m)===0);
+    if(escopo==="STAND_BY")return ativos.filter(m=>grupoMotor(m)===0&&!teveAtividade(m));
     return ativos.filter(m=>grupoMotor(m)!==0);
   }
   function popularLote(){
@@ -308,6 +316,7 @@
     const aprovados=m.filter(x=>situacaoSimples(x,notaMotor(x))[2]==="APROVADO").length;
     const naoTest=m.filter(x=>situacaoSimples(x,notaMotor(x))[2]==="NAO_TESTADO").length;
     const reprov=m.filter(x=>situacaoSimples(x,notaMotor(x))[2]==="REPROVADO").length;
+    const testados=m.filter(x=>bateGrupoFiltro(x,"TESTADOS")).length;
     texto("qiaUiTotal",m.filter(x=>x.presente).length);
     texto("qiaUiHistorico",m.length+" motores");
     texto("qiaUiQualificados",aprovados);
@@ -316,7 +325,7 @@
     const dia=new Date().toISOString().slice(0,10),usadas=cfg.diaUTC===dia?(num(cfg.operacoesDia)||0):0;
     texto("qiaUiOrcamento",cfg.bancadaContinua?(usadas+" · livre"):(usadas+"/"+cfg.maxOperacoesDia));
     el("qiaUiOrcamentoBar").style.width=cfg.bancadaContinua?"100%":Math.min(100,usadas/(cfg.maxOperacoesDia||1)*100)+"%";
-    texto("qiaUiFilaResumo","Aprovados: "+aprovados+" · Não testados: "+naoTest+" · Reprovados: "+reprov);
+    texto("qiaUiFilaResumo","Aprovados: "+aprovados+" · Não testados: "+naoTest+" · Testados (sem grupo): "+testados+" · Reprovados: "+reprov);
     texto("qiaUiUltimaRodada","Último resultado: "+(cfg.ultimoResultado==="OK"||cfg.ultimoResultado==="BENCHMARK_OK"?"Concluído":"Em revisão / pausa"));
     texto("qiaUiRankingNota","Corte de aprovação: "+(cfg.notaCorte??80));
   }
@@ -326,7 +335,7 @@
     const busca=el("qiaUiBusca").value.trim().toLowerCase(),provId=el("qiaUiFiltroProvedor").value,sitFiltro=el("qiaUiFiltroEstado").value,gFiltro=el("qiaUiFiltroGrupo").value;
     root.querySelectorAll(".qia-group-btn").forEach(b=>b.setAttribute("aria-pressed",b.getAttribute("data-qia-grupo")===gFiltro?"true":"false"));
     const lista=listaMotores().map(m=>{const f=notaMotor(m);const s=situacaoSimples(m,f);return {m,g:grupoMotor(m),f,s};})
-      .filter(x=>(gFiltro===""||String(x.g)===gFiltro)&&(!provId||x.m.provedor===provId)&&(!sitFiltro||x.s[2]===sitFiltro)&&(!busca||(String(x.m.modelo)+" "+String(x.m.provedor)).toLowerCase().includes(busca)));
+      .filter(x=>bateGrupoFiltro(x.m,gFiltro)&&(!provId||x.m.provedor===provId)&&(!sitFiltro||x.s[2]===sitFiltro)&&(!busca||(String(x.m.modelo)+" "+String(x.m.provedor)).toLowerCase().includes(busca)));
     lista.sort((a,b)=>(a.g===0?9:a.g)-(b.g===0?9:b.g)||(num(b.f.nota)??-1)-(num(a.f.nota)??-1)||String(a.m.id).localeCompare(String(b.m.id)));
     const paginas=Math.max(1,Math.ceil(lista.length/porPagina));pagina=Math.min(pagina,paginas-1);
     const body=el("qiaUiTabela");body.replaceChildren();
@@ -335,8 +344,9 @@
     const ini=pagina*porPagina;
     lista.slice(ini,ini+porPagina).forEach((x,idx)=>{
       const m=x.m,f=x.f,tr=criar("tr");
-      tr.append(criar("td","",criar("span","qia-rank-num",pos2(ini+idx+1))));
-      const c1=criar("td","qia-model");c1.append(criar("strong","",m.modelo||"—"),criar("small","",m.provedor+" · "+GRUPO_NOMES[x.g]+(m.prioridadeTesteManual?" · 1º a testar":"")));
+      const tdNum=criar("td");tdNum.append(criar("span","qia-rank-num",pos2(ini+idx+1)));tr.append(tdNum);
+      const grupoLabel=x.g===0&&teveAtividade(m)?"Testados":GRUPO_NOMES[x.g];
+      const c1=criar("td","qia-model");c1.append(criar("strong","",m.modelo||"—"),criar("small","",m.provedor+" · "+grupoLabel+(m.prioridadeTesteManual?" · 1º a testar":"")));
       const c2=criar("td");const pill=criar("span","qia-pill "+x.s[1],x.s[0]);c2.append(pill," ",criar("span","qia-number",nota(f.nota)));
       const c3=criar("td");const ac=criar("div","qia-actions");
       ac.append(
@@ -350,7 +360,7 @@
       if(detalhe===m.id){
         const dr=criar("tr","qia-detail-row"),td=criar("td");td.colSpan=4;
         const grid=criar("div","qia-detail-grid");
-        [["Situação",x.s[0]],["Grupo",GRUPO_NOMES[x.g]],["Nota",nota(f.nota)],["Ativo",m.ativoManual?"Sim":"Não"]].forEach(v=>{const d=criar("div","qia-detail-item");d.append(criar("small","",v[0]),criar("strong","",v[1]));grid.append(d);});
+        [["Situação",x.s[0]],["Grupo",grupoLabel],["Nota",nota(f.nota)],["Ativo",m.ativoManual?"Sim":"Não"]].forEach(v=>{const d=criar("div","qia-detail-item");d.append(criar("small","",v[0]),criar("strong","",v[1]));grid.append(d);});
         const act=criar("div","qia-actions");act.style.marginTop="10px";
         act.append(btn(m.ativoManual?"Desativar motor":"Reabilitar motor",m.ativoManual?"danger":"",()=>mutar("qiaMotorManual",{motorId:m.id,ativo:!m.ativoManual},"Atualizado.")));
         td.append(grid,act);dr.append(td);body.append(dr);
@@ -425,7 +435,7 @@
   }
 
   TABS.forEach((a,i)=>el(a[0]).addEventListener("click",()=>{aba=i;TABS.forEach((x,n)=>{el(x[0]).setAttribute("aria-selected",n===i?"true":"false");el(x[1]).hidden=n!==i;});if(i===3&&!promptCarregado)recarregar();}));
-  root.querySelectorAll(".qia-group-btn").forEach(b=>b.addEventListener("click",()=>{el("qiaUiFiltroGrupo").value=b.getAttribute("data-qia-grupo")||"";pagina=0;renderTabela();}));
+  root.querySelectorAll(".qia-group-btn").forEach(b=>b.addEventListener("click",()=>{const v=b.getAttribute("data-qia-grupo")||"";el("qiaUiFiltroGrupo").value=v;pagina=0;renderTabela();}));
   ["qiaUiFiltroGrupo","qiaUiFiltroProvedor","qiaUiFiltroEstado","qiaUiBusca"].forEach(id=>el(id).addEventListener(id==="qiaUiBusca"?"input":"change",()=>{pagina=0;renderTabela();}));
   el("qiaUiEscopoLote").addEventListener("change",()=>{popularLote();renderTopo();});
   el("qiaUiTamanhoLote").addEventListener("change",()=>{loteAlvo=Number(el("qiaUiTamanhoLote").value)||6;});
