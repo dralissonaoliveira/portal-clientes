@@ -1,13 +1,14 @@
-<!-- METATRON | 10_P_CentralIA.html | V7
+<!-- METATRON | 10_P_CentralIA.html | V8
      Fragmento GitHub Pages. Requer 01_P_Painel com:
        metatronChamarQIA_(acao,payload) -> Promise (sessão autenticada, mesmas
        proteções do transporte Multi-IA; não recebe token do fragmento);
        temSessaoMultiIAMetatron_(), obterGeracaoSessaoMetatron_(), usuarioEhAdmin.
      Navegação: prepararTelaCentralIA(); saída/logout: limparSessaoCentralIA_().
-     Requer 01 V7 / 10 V7 / 09 V18 / 03 V19.
-     Inclui: 3 grupos + Stand-by, ordenação por nota, Detalhes/Retestar,
-     toggle individual, override manual, botões Parar classificação e
-     Zerar notas, barra de progresso/telemetria e remoção de avisos legados.
+     Requer 01 V7 / 10 V8 / 09 V18 / 03 V19.
+     Inclui: avaliação única (RELATO_COMPLETO / MED-01), 3 grupos + Stand-by,
+     coluna de posição 01, 02..., botões diretos Subir/Descer/Testar primeiro,
+     Detalhes/Retestar, toggle individual, override manual, Parar classificação,
+     Zerar notas e barra de progresso/telemetria.
 -->
 <style>
   #view-central-ia { color:#27302e; }
@@ -18,6 +19,7 @@
   #view-central-ia .qia-head p,#view-central-ia .qia-muted {color:#68736f;font-size:.85rem;line-height:1.5;margin:0;}
   #view-central-ia .qia-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   #view-central-ia .qia-btn {width:auto!important;margin:0!important;display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:36px;padding:8px 12px!important;border-radius:7px!important;border:1px solid #d8ded9!important;background:#fff!important;color:#34403b!important;font-size:.77rem!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer;box-shadow:none!important;line-height:1.3;}
+  #view-central-ia .qia-btn.sm {min-height:30px;padding:5px 8px!important;font-size:.72rem!important;}
   #view-central-ia .qia-btn:hover:not(:disabled){background:#f5f4ef!important;border-color:#9e8854!important;}
   #view-central-ia .qia-btn.primary {background:#164637!important;color:#fff!important;border-color:#164637!important;}
   #view-central-ia .qia-btn.primary:hover:not(:disabled){background:#235b49!important;}
@@ -55,18 +57,19 @@
   #view-central-ia .qia-group-btn[aria-pressed="true"] {background:#164637!important;color:#fff!important;border-color:#164637!important;}
   #view-central-ia .qia-title {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:14px;}
   #view-central-ia .qia-title h2 {margin:0;color:#263b31;font-size:1.1rem;font-weight:700;}
-  #view-central-ia .qia-filters {display:grid;grid-template-columns:repeat(5,minmax(135px,1fr));gap:10px;align-items:end;margin:12px 0;}
+  #view-central-ia .qia-filters {display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;align-items:end;margin:12px 0;}
   #view-central-ia .qia-field {display:flex;flex-direction:column;gap:5px;min-width:0;}
   #view-central-ia .qia-field label,#view-central-ia .qia-label {font-size:.76rem;color:#3f5047;font-weight:650;margin:0;}
   #view-central-ia .qia-field input,#view-central-ia .qia-field select {min-width:0;width:100%;box-sizing:border-box;min-height:36px;margin:0!important;padding:8px 10px!important;font-size:.82rem!important;background:#fff!important;border:1px solid #d7ded8!important;border-radius:7px!important;color:#26352d!important;box-shadow:none!important;}
   #view-central-ia .qia-prompt-textarea {width:100%;min-height:320px;box-sizing:border-box;margin:8px 0 0!important;padding:12px 14px!important;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.82rem!important;line-height:1.55;background:#fafbf8!important;border:1px solid #d7ded8!important;border-radius:8px!important;color:#26352d!important;resize:vertical;}
   #view-central-ia .qia-table-scroll {overflow-x:auto;border:1px solid #e5e7e1;border-radius:8px;margin-top:10px;}
-  #view-central-ia table {width:100%;border-collapse:collapse;text-align:left;min-width:740px;font-size:.8rem;}
+  #view-central-ia table {width:100%;border-collapse:collapse;text-align:left;min-width:820px;font-size:.8rem;}
   #view-central-ia th {color:#64716a;background:#f7f8f5;text-transform:none;letter-spacing:0;font-size:.72rem;font-weight:700;padding:11px 10px;border-bottom:1px solid #e0e4dd;white-space:nowrap;}
   #view-central-ia td {border-bottom:1px solid #edf0eb;padding:12px 10px;vertical-align:middle;}
   #view-central-ia tr:last-child td {border-bottom:0;}
   #view-central-ia tbody tr:not(.qia-detail-row):hover {background:#fafbf8;}
   #view-central-ia tbody tr.qia-active-row {background:#eef6f1!important;box-shadow:inset 3px 0 0 #164637;}
+  #view-central-ia .qia-rank-num {font-variant-numeric:tabular-nums;font-weight:800;font-size:.86rem;color:#164637;background:#eef5f1;border:1px solid #cfe0d6;border-radius:6px;padding:4px 8px;display:inline-block;min-width:34px;text-align:center;}
   #view-central-ia .qia-model {word-break:break-word;min-width:220px;max-width:420px;}
   #view-central-ia .qia-model strong{display:block;font-size:.83rem;font-weight:700;color:#293931;}
   #view-central-ia .qia-model small {display:block;font-size:.72rem;color:#68736f;margin-top:3px;}
@@ -117,7 +120,7 @@
     <header class="qia-head">
       <div>
         <h1>Central de IA</h1>
-        <p>Qualificação em 3 grupos + Stand-by, telemetria de lotes e gestão dos provedores do Metatron.</p>
+        <p>Avaliação única em chamada única (caso MED-01), 3 grupos + Stand-by e controle manual de prioridade.</p>
       </div>
       <div class="qia-actions">
         <button type="button" class="qia-btn" id="qiaUiRecarregar">Atualizar dados</button>
@@ -160,7 +163,7 @@
       </div>
       <div class="qia-overview" id="qiaUiIndicadores">
         <div class="qia-metric"><small>Motores no catálogo</small><strong id="qiaUiTotal">—</strong><span id="qiaUiHistorico">Histórico preservado</span></div>
-        <div class="qia-metric"><small>Qualificados no catálogo</small><strong id="qiaUiQualificados">—</strong><span id="qiaUiFuncaoLabel">Redator</span></div>
+        <div class="qia-metric"><small>Qualificados no catálogo</small><strong id="qiaUiQualificados">—</strong><span>Relato completo (MED-01)</span></div>
         <div class="qia-metric"><small>Instalações habilitadas</small><strong id="qiaUiInstalacoes">—</strong><span id="qiaUiProvedoresContagem">Provedores</span></div>
         <div class="qia-metric"><small>Execuções na central hoje</small><strong id="qiaUiOrcamento">—</strong><div class="qia-budget" aria-hidden="true"><i id="qiaUiOrcamentoBar"></i></div><span id="qiaUiOrcamentoLegenda">Telemetria UTC</span></div>
       </div>
@@ -171,8 +174,8 @@
         <button type="button" class="qia-tab" id="qiaUiTabPrompt" role="tab" aria-selected="false" aria-controls="qiaUiPrompt" tabindex="-1">Prompt</button>
       </div>
       <section id="qiaUiMotores" class="qia-card" role="tabpanel" aria-labelledby="qiaUiTabMotores">
-        <div class="qia-title"><h2>Ranking de motores</h2><span id="qiaUiRankingNota" class="qia-muted"></span></div>
-        <p class="qia-muted">Funil de 3 grupos + Stand-by, ordenado do melhor para o pior dentro de cada grupo. Use <strong>Detalhes</strong> para desativar o motor individualmente ou forçar grupo/prioridade de teste.</p>
+        <div class="qia-title"><h2>Ranking de motores (Relato completo)</h2><span id="qiaUiRankingNota" class="qia-muted"></span></div>
+        <p class="qia-muted">Nota única baseada na chamada completa (<strong>MED-01</strong>). Use <strong>Subir / Descer</strong> para mover de grupo, <strong>1º Teste</strong> para furar a fila ou <strong>Detalhes</strong> para override avançado.</p>
         <div class="qia-group-bar" role="group" aria-label="Grupos de motores">
           <button type="button" class="qia-group-btn" data-qia-grupo="" aria-pressed="true">Todos</button>
           <button type="button" class="qia-group-btn" data-qia-grupo="1" aria-pressed="false">Grupo 1 — Integral (Principal)</button>
@@ -181,14 +184,13 @@
           <button type="button" class="qia-group-btn" data-qia-grupo="0" aria-pressed="false">Stand-by</button>
         </div>
         <div class="qia-filters">
-          <div class="qia-field"><label for="qiaUiFuncao">Função</label><select id="qiaUiFuncao"><option value="REDATOR">Redator</option><option value="COMPLEMENTADOR">Complementador</option><option value="EDITOR">Editor</option><option value="RELATO_COMPLETO">Relato completo</option></select></div>
           <div class="qia-field"><label for="qiaUiFiltroGrupo">Grupo</label><select id="qiaUiFiltroGrupo"><option value="">Todos os grupos</option><option value="1">Grupo 1 — Integral (Principal)</option><option value="2">Grupo 2 — Revisão e Nuances</option><option value="3">Grupo 3 — Triagem e Contingência</option><option value="0">Stand-by</option></select></div>
           <div class="qia-field"><label for="qiaUiFiltroProvedor">Provedor</label><select id="qiaUiFiltroProvedor"><option value="">Todos</option></select></div>
           <div class="qia-field"><label for="qiaUiFiltroEstado">Classificação</label><select id="qiaUiFiltroEstado"><option value="">Todas</option><option value="EXCELENTE">Excelente</option><option value="QUALIFICADO">Qualificado</option><option value="RESERVA">Reserva</option><option value="EM_QUALIFICACAO">Em qualificação</option><option value="AGUARDANDO_BENCHMARK">Aguardando benchmark</option><option value="EM_OBSERVACAO">Em observação</option><option value="REPROVADO_QUALIDADE">Reprovado em qualidade</option><option value="QUARENTENA">Quarentena</option><option value="ARQUIVADO">Arquivado</option><option value="FORA_CATALOGO">Fora do catálogo</option><option value="DESATIVADO_MANUAL">Desativado manualmente</option><option value="INSTALACAO_INATIVA">Instalação inativa</option><option value="CREDENCIAL_PENDENTE">Credencial pendente</option><option value="BLOQUEADO_PRECONDICAO">Bloqueado por pré-condição</option></select></div>
           <div class="qia-field"><label for="qiaUiBusca">Pesquisar motor</label><input id="qiaUiBusca" type="search" autocomplete="off" placeholder="Nome ou identificador do motor"></div>
         </div>
         <div id="qiaUiTabelaArea" class="qia-table-scroll" tabindex="0" aria-label="Tabela de classificação dos motores">
-          <table><thead><tr><th scope="col">Nome</th><th scope="col">Classificação</th><th scope="col">Ações</th></tr></thead><tbody id="qiaUiTabela"></tbody></table>
+          <table><thead><tr><th scope="col">#</th><th scope="col">Nome</th><th scope="col">Nota única</th><th scope="col">Ações</th></tr></thead><tbody id="qiaUiTabela"></tbody></table>
         </div>
         <div id="qiaUiVazio" class="qia-empty" hidden></div>
         <div class="qia-statusline" style="margin-top:12px;">
@@ -198,7 +200,7 @@
       </section>
       <section id="qiaUiProvedores" class="qia-card" role="tabpanel" aria-labelledby="qiaUiTabProvedores" hidden>
         <div class="qia-title"><h2>Provedores e instalações</h2></div>
-        <p class="qia-muted" style="margin-bottom:14px;">Configure as credenciais e habilite as instalações desejadas. O Breve Relato só poderá usar motores qualificados de instalações habilitadas. Nenhuma credencial é devolvida ao navegador.</p>
+        <p class="qia-muted" style="margin-bottom:14px;">Configure as credenciais e habilite as instalações desejadas. O Breve Relato só poderá usar motores de instalações habilitadas. Nenhuma credencial é devolvida ao navegador.</p>
         <div id="qiaUiProvedoresGrid" class="qia-provider-grid"></div>
         <form id="qiaUiNovaInstalacao" class="qia-section" style="border-top:1px solid #e7e9e1;padding-top:15px;margin:16px 0 0;">
           <h3>Registrar instalação Ollama</h3>
@@ -211,7 +213,7 @@
       </section>
       <section id="qiaUiConfig" class="qia-card" role="tabpanel" aria-labelledby="qiaUiTabConfig" hidden>
         <div class="qia-title"><h2>Regras de qualificação</h2><span class="qia-pill" id="qiaUiBenchmark"></span></div>
-        <p class="qia-muted">Pesos fixos da nota · velocidade não pode substituir qualidade.</p>
+        <p class="qia-muted">Pesos fixos da nota única · velocidade não pode substituir qualidade.</p>
         <div class="qia-weights">
           <div class="qia-weight"><strong>40%</strong>Cobertura</div>
           <div class="qia-weight"><strong>35%</strong>Fidelidade objetiva</div>
@@ -258,7 +260,6 @@
   if(!root||root.dataset.qiaLigada==="1")return;
   root.dataset.qiaLigada="1";
   const el=id=>document.getElementById(id);
-  const FUNCOES={REDATOR:"Redator",COMPLEMENTADOR:"Complementador",EDITOR:"Editor",RELATO_COMPLETO:"Relato completo"};
   const GRUPO_NOMES={1:"Grupo 1 — Integral (Principal)",2:"Grupo 2 — Revisão e Nuances",3:"Grupo 3 — Triagem e Contingência",0:"Stand-by"};
   const ESTADOS={
     EXCELENTE:["Excelente","ok"],QUALIFICADO:["Qualificado","ok"],RESERVA:["Reserva","warn"],
@@ -289,7 +290,7 @@
       ["intervaloBenchmarkHoras","Intervalo de benchmark",1,168,"h"],["intervaloRetesteDias","Reteste de arquivados",7,90,"dias"]
     ]],
     ["Critérios de aprovação",[
-      ["minAvaliacoes","Avaliações mínimas por função",3,12,""],["notaCorte","Nota de qualificação",80,100,"%"],["notaReserva","Nota de reserva",70,100,"%"],
+      ["minAvaliacoes","Avaliações mínimas",3,12,""],["notaCorte","Nota de qualificação",80,100,"%"],["notaReserva","Nota de reserva",70,100,"%"],
       ["minFidelidade","Fidelidade objetiva mínima",90,100,"%"],["minQualidade","Cobertura mínima",70,100,"%"],
       ["minConfiabilidade","Confiabilidade mínima",70,100,"%"],["limiteIdadeAvaliacaoDias","Validade das avaliações",7,90,"dias"]
     ]],
@@ -306,7 +307,7 @@
     ["qiaUiTabPrompt","qiaUiPrompt"]
   ];
   let dados=null,promptDados=null,promptCarregado=false,busy=false,precisaAtualizar=false,seq=0,dirty=false,promptDirty=false,pagina=0,detalhe="",aba=0;
-  let motorEmAnaliseId="",timerProgresso=null,inicioOperacaoMs=0,loteAlvo=6,operacaoAtualLabel="";
+  let motorEmAnaliseId="",timerProgresso=null,inicioOperacaoMs=0,loteAlvo=6;
   const porPagina=15;
   const urlsDiagnostico=new Set();
   function admin(){return typeof usuarioEhAdmin!=="undefined"&&usuarioEhAdmin===true&&
@@ -319,13 +320,14 @@
   function num(v){return typeof v==="number"&&Number.isFinite(v)?v:null;}
   function nota(v){const n=num(v);return n===null?"—":n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});}
   function inteiro(v){return num(v)===null?"—":v.toLocaleString("pt-BR",{maximumFractionDigits:0});}
+  function pos2(n){return String(n).padStart(2,"0");}
   function data(v){if(!v)return "—";const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"}):"—";}
   function texto(id,v){const e=el(id);if(e)e.textContent=String(v==null?"":v);}
   function feedback(tipo,msg){const x=el("qiaUiFeedback");x.hidden=!msg;x.dataset.type=tipo||"";x.textContent=msg||"";}
   function estado(c){return Object.prototype.hasOwnProperty.call(ESTADOS,c)?ESTADOS[c]:[String(c||"Não avaliado"),""];}
   function criar(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=String(txt);return e;}
   function pill(c){const s=estado(c);return criar("span","qia-pill "+s[1],s[0]);}
-  function btn(txt,classe,on,desabilitado){const b=criar("button","qia-btn "+(classe||""),txt);b.type="button";b.disabled=!!desabilitado;b.addEventListener("click",on);return b;}
+  function btn(txt,classe,on,desabilitado,title){const b=criar("button","qia-btn "+(classe||""),txt);b.type="button";if(title)b.title=title;b.disabled=!!desabilitado;b.addEventListener("click",on);return b;}
   function ctx(){return objeto(dados&&dados.configuracao);}
   function cap(){return objeto(dados&&dados.preparacao);}
   function listaProv(){return arr(dados&&dados.provedores);}
@@ -334,10 +336,10 @@
   function prov(id){return listaProv().find(p=>p.id===id)||{};}
   function cred(p){return objeto(p.credencial);}
   function editar(){return permitido()&&!!dados&&!busy&&!precisaAtualizar;}
-  function grupoMotor(m){
-    const g=num(m&&m.grupo);
-    if(g===0||g===1||g===2||g===3)return g;
-    return 3;
+  function grupoMotor(m){const g=num(m&&m.grupo);return (g===0||g===1||g===2||g===3)?g:3;}
+  function notaUnicaMotor(m){
+    const fs=arr(m&&m.funcoes);
+    return fs.find(f=>f.funcao==="RELATO_COMPLETO")||fs[0]||{};
   }
   function statusMotor(m,f){
     if(m.presente!==true)return "FORA_CATALOGO";
@@ -348,9 +350,8 @@
     if(p.id!=="ollama"&&c.planoGratuitoConfirmado!==true)return "CREDENCIAL_PENDENTE";
     return f.estado||m.estado||"EM_QUALIFICACAO";
   }
-  function fun(m,funcao){return arr(m.funcoes).find(f=>f.funcao===(funcao||el("qiaUiFuncao").value))||{};}
-  function candidatos(funcao){
-    return new Set(listaMotores().filter(m=>grupoMotor(m)!==0&&["EXCELENTE","QUALIFICADO"].includes(statusMotor(m,fun(m,funcao))))
+  function candidatos(){
+    return new Set(listaMotores().filter(m=>grupoMotor(m)!==0&&["EXCELENTE","QUALIFICADO"].includes(statusMotor(m,notaUnicaMotor(m))))
       .map(m=>m.provedor+"|"+m.modelo)).size;
   }
   function instalacoesProntas(){
@@ -358,59 +359,41 @@
     return ligadas.length>0&&ligadas.every(i=>i.adaptadorAtivo===true&&i.provedor!=="ollama"&&cred(prov(i.provedor)).planoGratuitoConfirmado===true);
   }
   function exportacaoPermitida(){return editar()&&cap().diagnosticoExportavel===true;}
+  function proximoGrupoSubir(g){return g===0?3:g===3?2:g===2?1:1;}
+  function proximoGrupoDescer(g){return g===1?2:g===2?3:0;}
 
-  function pararTimerProgresso_(){
-    if(timerProgresso){clearInterval(timerProgresso);timerProgresso=null;}
-  }
-
+  function pararTimerProgresso_(){if(timerProgresso){clearInterval(timerProgresso);timerProgresso=null;}}
   function atualizarProgresso_(ativo,titulo,pct,detalheTxt,motorId){
     motorEmAnaliseId=ativo?(motorId||""):"";
     const pctNum=Math.max(0,Math.min(100,Number(pct)||0));
     texto("qiaUiProgressoTitulo",titulo||(ativo?"Processando…":"Aguardando rodada"));
     texto("qiaUiProgressoPct",Math.round(pctNum)+"%");
-    const bar=el("qiaUiProgressoBar");
-    if(bar)bar.style.width=pctNum+"%";
+    const bar=el("qiaUiProgressoBar");if(bar)bar.style.width=pctNum+"%";
     texto("qiaUiProgressoDetalhe",detalheTxt||"Motor em análise: — · Lote: — · Tempo decorrido: 0s");
   }
-
   function iniciarProgressoRodada_(alvo){
     pararTimerProgresso_();
-    inicioOperacaoMs=Date.now();
-    loteAlvo=Number(alvo)||6;
-    const candidatos=listaMotores().filter(m=>m.presente&&m.ativoManual!==false);
-    const primeiro=candidatos[0]||{};
-    operacaoAtualLabel="Rodada em lote";
+    inicioOperacaoMs=Date.now();loteAlvo=Number(alvo)||6;
+    const prio=listaMotores().find(m=>m.presente&&m.ativoManual!==false&&m.prioridadeTesteManual===true)
+      ||listaMotores().find(m=>m.presente&&m.ativoManual!==false)||{};
     function tick(){
       const seg=Math.max(0,Math.floor((Date.now()-inicioOperacaoMs)/1000));
       const passo=Math.min(loteAlvo,Math.max(1,Math.floor(seg/12)+1));
       const pct=Math.min(92,(passo/loteAlvo)*92);
-      const nomeMotor=primeiro.modelo?((primeiro.provedor||"")+" / "+primeiro.modelo):"selecionando motor";
-      atualizarProgresso_(
-        true,
-        "Executando lote de qualificação ("+passo+" de "+loteAlvo+")",
-        pct,
-        "Motor em análise: "+nomeMotor+" · Lote: "+passo+"/"+loteAlvo+" · Tempo decorrido: "+seg+"s",
-        primeiro.id||""
-      );
+      const nomeMotor=prio.modelo?((prio.provedor||"")+" / "+prio.modelo):"selecionando motor";
+      atualizarProgresso_(true,"Executando lote MED-01 ("+passo+" de "+loteAlvo+")",pct,
+        "Motor em análise: "+nomeMotor+" · Lote: "+passo+"/"+loteAlvo+" · Tempo decorrido: "+seg+"s",prio.id||"");
       if(dados)renderTabela();
     }
-    tick();
-    timerProgresso=setInterval(tick,1000);
+    tick();timerProgresso=setInterval(tick,1000);
   }
-
   function atualizarPromptMeta_(){
-    const ta=el("qiaUiPromptTexto");
-    const len=ta?ta.value.length:0;
-    const badge=el("qiaUiPromptBadge");
+    const ta=el("qiaUiPromptTexto"),len=ta?ta.value.length:0,badge=el("qiaUiPromptBadge");
     const pers=!!(promptDados&&promptDados.personalizado);
-    if(badge){
-      badge.className="qia-pill "+(pers?"ok":"");
-      badge.textContent=pers?"Personalizado no servidor":"Padrão do sistema";
-    }
+    if(badge){badge.className="qia-pill "+(pers?"ok":"");badge.textContent=pers?"Personalizado no servidor":"Padrão do sistema";}
     const extra=promptDados&&promptDados.atualizadoEm?(" · Atualizado em "+data(promptDados.atualizadoEm)):"";
     texto("qiaUiPromptMeta",len.toLocaleString("pt-BR")+" / 24.000 caracteres"+(promptDirty?" · Não salvo":extra));
   }
-
   function atualizarBotoes(){
     const pode=editar(),cfg=ctx(),cp=cap();
     el("qiaUiRecarregar").disabled=!permitido()||busy;
@@ -426,8 +409,7 @@
     if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").disabled=!pode||cfg.ativa===true;
     el("qiaUiSalvarConfig").disabled=!pode||!dirty||cfg.ativa===true;
     el("qiaUiRestaurar").disabled=busy||!dados||!dirty;
-    const taPrompt=el("qiaUiPromptTexto");
-    if(taPrompt)taPrompt.disabled=!pode||cfg.ativa===true;
+    const taPrompt=el("qiaUiPromptTexto");if(taPrompt)taPrompt.disabled=!pode||cfg.ativa===true;
     el("qiaUiSalvarPrompt").disabled=!pode||cfg.ativa===true||!promptDirty;
     el("qiaUiRestaurarPrompt").disabled=!pode||cfg.ativa===true||!(promptDados&&promptDados.personalizado);
     el("qiaUiCadastrar").disabled=!pode||dirty||promptDirty||!listaInst().length;
@@ -446,124 +428,88 @@
     st.className="qia-pill "+(cfg.ativa?"ok":cp.automacaoLiberada?"":"warn");
     st.textContent=cfg.ativa?"Ativa":cp.automacaoLiberada?"Pausada":"Aguardando integração";
     const bc=el("qiaUiBancadaBadge");
-    if(bc){
-      const ativaBancada=cfg.bancadaContinua===true;
-      bc.className="qia-pill "+(ativaBancada?"ok":"");
-      bc.textContent=ativaBancada?"Bancada contínua: ON":"Bancada contínua: OFF";
-    }
+    if(bc){const ativaBancada=cfg.bancadaContinua===true;bc.className="qia-pill "+(ativaBancada?"ok":"");bc.textContent=ativaBancada?"Bancada contínua: ON":"Bancada contínua: OFF";}
     const rev=dados&&dados.revisaoAgendador?(" · "+dados.revisaoAgendador):"";
     texto("qiaUiUltimaRodada","Última rodada: "+data(cfg.ultimoFimEm||cfg.ultimoTickEm)+" · "+estado(cfg.ultimoResultado)[0]+rev);
     const avisos=[];
-    if(cp.filaAutomaticaLiberada!==true||dados.rankingAutomaticoNaFila!==true){
-      avisos.push("Integração incompleta: atualize todos os módulos antes de gerar relatos.");
-    }
-    if(cp.automacaoLiberada!==true){
-      avisos.push("Testes periódicos indisponíveis nesta versão.");
-    }else if(!cfg.ativa&&!instalacoesProntas()){
-      avisos.push("Habilite ao menos uma instalação e confirme a gratuidade das habilitadas para ativar os testes.");
-    }
-    if(dados.avaliadorObjetivoConectado===true){
-      avisos.push("Benchmark objetivo ativo ("+(num(dados.quantidadeCasosBenchmark)||3)+" casos sintéticos).");
-    }
-    texto("qiaUiAviso",avisos.join(" "));
-    const funcoes=["REDATOR","COMPLEMENTADOR","EDITOR"],faltam=funcoes.filter(f=>candidatos(f)===0);
-    texto("qiaUiFilaResumo",funcoes.map(f=>FUNCOES[f]+": "+candidatos(f)).join(" · ")+
-      (faltam.length?" — Aguardando qualificação: "+faltam.map(f=>FUNCOES[f]).join(", ")+".":" — Todas as funções têm candidatos."));
+    if(cp.filaAutomaticaLiberada!==true||dados.rankingAutomaticoNaFila!==true)avisos.push("Integração incompleta: atualize todos os módulos.");
+    if(cp.automacaoLiberada!==true)avisos.push("Testes periódicos indisponíveis nesta versão.");
+    else if(!cfg.ativa&&!instalacoesProntas())avisos.push("Habilite ao menos uma instalação e confirme a gratuidade para ativar os testes.");
+    texto("qiaUiAviso",avisos.join(" ")||"Avaliação única ativa no caso MED-01 (sem divisão em 3 etapas).");
+    const totalCand=candidatos();
+    texto("qiaUiFilaResumo","Relato completo (MED-01): "+totalCand+" motor(es) elegível(is) no topo.");
     texto("qiaUiTotal",inteiro(m.filter(x=>x.presente).length));
     texto("qiaUiHistorico",inteiro(m.length)+" registros de motores e revisões");
-    texto("qiaUiQualificados",inteiro(candidatos()));
-    texto("qiaUiFuncaoLabel",FUNCOES[el("qiaUiFuncao").value]);
+    texto("qiaUiQualificados",inteiro(totalCand));
     texto("qiaUiInstalacoes",i.filter(x=>x.habilitada).length+" / "+i.length);
     texto("qiaUiProvedoresContagem",p.filter(x=>x.adaptadorDisponivel).length+" adaptadores disponíveis");
-    const dia=new Date().toISOString().slice(0,10),usadas=cfg.diaUTC===dia?num(cfg.operacoesDia):0;
-    const semTeto=cfg.bancadaContinua===true;
+    const dia=new Date().toISOString().slice(0,10),usadas=cfg.diaUTC===dia?num(cfg.operacoesDia):0,semTeto=cfg.bancadaContinua===true;
     texto("qiaUiOrcamento",semTeto?(inteiro(usadas)+" · livre"):(inteiro(usadas)+" / "+inteiro(num(cfg.maxOperacoesDia))));
     texto("qiaUiOrcamentoLegenda",semTeto?"Bancada contínua ativa · UTC":"Limite interno · UTC");
     el("qiaUiOrcamentoBar").style.width=semTeto?"100%":(num(cfg.maxOperacoesDia)>0&&usadas!==null?Math.min(100,Math.max(0,usadas/num(cfg.maxOperacoesDia)*100))+"%":"0%");
-    texto("qiaUiBenchmark",objeto(dados.configuracao).benchmark||"Sem benchmark");
-    texto("qiaUiRankingNota","Notas de 0 a 100 · corte "+(num(cfg.notaCorte)??"—"));
+    texto("qiaUiBenchmark",objeto(dados.configuracao).benchmark||"MED-01");
+    texto("qiaUiRankingNota","Nota única 0–100 · corte "+(num(cfg.notaCorte)??"—"));
     texto("qiaUiOllamaInfo",cp.ponteOllamaLiberada===true&&dados.ponteOllamaConectada===true?
       "Registre a instalação antes de conectar o agente autenticado.":"Registro apenas administrativo. A ponte autenticada ainda está pendente; não abra portas na internet.");
   }
   function ordemGrupo(g){return g===0?9:g;}
   function sortEstado(e){return ({EXCELENTE:0,QUALIFICADO:1,RESERVA:2,AGUARDANDO_BENCHMARK:3,EM_QUALIFICACAO:4,EM_OBSERVACAO:5,REPROVADO_QUALIDADE:6,QUARENTENA:7,ARQUIVADO:8,DESATIVADO_MANUAL:9,INSTALACAO_INATIVA:10,CREDENCIAL_PENDENTE:11,BLOQUEADO_PRECONDICAO:12,FORA_CATALOGO:13})[e]??13;}
   function sincronizarBotoesGrupo_(valor){
-    root.querySelectorAll(".qia-group-btn").forEach(b=>{
-      b.setAttribute("aria-pressed",b.getAttribute("data-qia-grupo")===String(valor)?"true":"false");
-    });
+    root.querySelectorAll(".qia-group-btn").forEach(b=>b.setAttribute("aria-pressed",b.getAttribute("data-qia-grupo")===String(valor)?"true":"false"));
   }
   function renderTabela(){
     if(!dados)return;
-    const busca=el("qiaUiBusca").value.trim().toLowerCase();
-    const p=el("qiaUiFiltroProvedor").value;
-    const e=el("qiaUiFiltroEstado").value;
-    const gFiltro=el("qiaUiFiltroGrupo").value;
+    const busca=el("qiaUiBusca").value.trim().toLowerCase(),p=el("qiaUiFiltroProvedor").value,e=el("qiaUiFiltroEstado").value,gFiltro=el("qiaUiFiltroGrupo").value;
     sincronizarBotoesGrupo_(gFiltro);
-    const lista=listaMotores().map(m=>({m,g:grupoMotor(m),f:fun(m),estado:statusMotor(m,fun(m))})).filter(x=>
-      (gFiltro===""||String(x.g)===gFiltro)&&
-      (!p||x.m.provedor===p)&&
-      (!e||x.estado===e)&&
+    const lista=listaMotores().map(m=>{const f=notaUnicaMotor(m);return {m,g:grupoMotor(m),f,estado:statusMotor(m,f)};}).filter(x=>
+      (gFiltro===""||String(x.g)===gFiltro)&&(!p||x.m.provedor===p)&&(!e||x.estado===e)&&
       (!busca||(String(x.m.modelo)+" "+String(prov(x.m.provedor).nome||x.m.provedor)).toLowerCase().includes(busca)));
-    lista.sort((a,b)=>
-      ordemGrupo(a.g)-ordemGrupo(b.g)||
-      ((a.m.prioridadeTesteManual?0:1)-(b.m.prioridadeTesteManual?0:1))||
-      (num(b.f.nota)??-1)-(num(a.f.nota)??-1)||
-      sortEstado(a.estado)-sortEstado(b.estado)||
-      String(a.m.id).localeCompare(String(b.m.id)));
+    lista.sort((a,b)=>ordemGrupo(a.g)-ordemGrupo(b.g)||((a.m.prioridadeTesteManual?0:1)-(b.m.prioridadeTesteManual?0:1))||
+      (num(b.f.nota)??-1)-(num(a.f.nota)??-1)||sortEstado(a.estado)-sortEstado(b.estado)||String(a.m.id).localeCompare(String(b.m.id)));
     const paginas=Math.max(1,Math.ceil(lista.length/porPagina));pagina=Math.min(pagina,paginas-1);
     const body=el("qiaUiTabela");body.replaceChildren();
     el("qiaUiTabelaArea").hidden=!lista.length;el("qiaUiVazio").hidden=!!lista.length;
-    texto("qiaUiVazio",listaMotores().length?"Nenhum motor corresponde aos filtros.":"Nenhum motor registrado. Prepare a central, configure as credenciais gratuitas, habilite as instalações e ative os testes.");
-    lista.slice(pagina*porPagina,(pagina+1)*porPagina).forEach(x=>{
+    texto("qiaUiVazio",listaMotores().length?"Nenhum motor corresponde aos filtros.":"Nenhum motor registrado.");
+    const inicioIdx=pagina*porPagina;
+    lista.slice(inicioIdx,inicioIdx+porPagina).forEach((x,idx)=>{
+      const posGlobal=inicioIdx+idx+1;
       const m=x.m,f=x.f,i=listaInst().find(i=>i.id===m.instalacaoId)||{},p=prov(m.provedor);
       const emAnalise=busy&&motorEmAnaliseId===m.id;
       const tr=criar("tr",emAnalise?"qia-active-row":"");
+      const c0=criar("td"),numBadge=criar("span","qia-rank-num",pos2(posGlobal));c0.append(numBadge);
       const c1=criar("td","qia-model"),t=criar("strong","",m.modelo||"Motor sem identificação");
-      const meta=(p.nome||m.provedor||"Provedor")+" · "+(i.apelido||"instalação")+" · "+(GRUPO_NOMES[x.g]||GRUPO_NOMES[3])+(m.prioridadeTesteManual?" · Testar primeiro":"")+(emAnalise?" · EM ANÁLISE":"");
+      const meta=(p.nome||m.provedor||"Provedor")+" · "+(i.apelido||"instalação")+" · "+(GRUPO_NOMES[x.g]||GRUPO_NOMES[3])+(m.prioridadeTesteManual?" · 1º Teste":"")+(emAnalise?" · EM ANÁLISE":"");
       c1.append(t,criar("small","",meta));
-      const c2=criar("td"),n=num(f.nota);
-      const linhaClass=criar("div","qia-actions");
+      const c2=criar("td"),n=num(f.nota),linhaClass=criar("div","qia-actions");
       linhaClass.append(pill(x.estado),criar("span","qia-number "+(n===null?"empty":""),nota(n)));
       if(emAnalise)linhaClass.append(criar("span","qia-pill warn","Analisando…"));
       c2.append(linhaClass);
       if(n!==null){const bar=criar("div","qia-scorebar"),fill=criar("i");fill.style.width=Math.max(0,Math.min(100,n))+"%";bar.append(fill);c2.append(bar);}
       const c3=criar("td"),acoes=criar("div","qia-actions");
-      const b=btn(detalhe===m.id?"Fechar":"Detalhes","",()=>{detalhe=detalhe===m.id?"":m.id;renderTabela();});
-      b.setAttribute("aria-expanded",detalhe===m.id?"true":"false");
-      const ret=marcar(btn("Retestar","",()=>mutar("qiaSolicitarReteste",{motorId:m.id},"Reteste agendado.")),!m.presente||!m.ativoManual||!i.habilitada||!i.adaptadorAtivo);
-      acoes.append(b,ret);c3.append(acoes);tr.append(c1,c2,c3);body.append(tr);
+      const bSubir=marcar(btn("▲","sm",()=>mutar("qiaDefinirOverrideMotor",{motorId:m.id,grupoManual:proximoGrupoSubir(x.g),prioridadeTesteManual:m.prioridadeTesteManual===true},"Motor movido para cima."),x.g===1),x.g===1);
+      const bDescer=marcar(btn("▼","sm",()=>mutar("qiaDefinirOverrideMotor",{motorId:m.id,grupoManual:proximoGrupoDescer(x.g),prioridadeTesteManual:m.prioridadeTesteManual===true},"Motor movido para baixo."),x.g===0),x.g===0);
+      const bTopo=marcar(btn("1º Teste","sm",()=>mutar("qiaDefinirOverrideMotor",{motorId:m.id,grupoManual:m.overrideAtivo?m.grupoManual:null,prioridadeTesteManual:true},"Motor definido como 1º a testar."),!m.presente||!m.ativoManual),!m.presente||!m.ativoManual);
+      const bDet=btn(detalhe===m.id?"Fechar":"Detalhes","sm",()=>{detalhe=detalhe===m.id?"":m.id;renderTabela();});
+      bDet.setAttribute("aria-expanded",detalhe===m.id?"true":"false");
+      const bRet=marcar(btn("Retestar","sm",()=>mutar("qiaSolicitarReteste",{motorId:m.id},"Reteste agendado."),!m.presente||!m.ativoManual||!i.habilitada||!i.adaptadorAtivo),!m.presente||!m.ativoManual||!i.habilitada||!i.adaptadorAtivo);
+      acoes.append(bSubir,bDescer,bTopo,bDet,bRet);c3.append(acoes);tr.append(c0,c1,c2,c3);body.append(tr);
       if(detalhe===m.id){
-        const dr=criar("tr","qia-detail-row"),td=criar("td");td.colSpan=3;
+        const dr=criar("tr","qia-detail-row"),td=criar("td");td.colSpan=4;
         const grid=criar("div","qia-detail-grid");
-        [["Grupo atual",GRUPO_NOMES[x.g]||GRUPO_NOMES[3]],["Grupo automático",GRUPO_NOMES[num(m.grupoAutomatico)??x.g]],["Override manual",m.overrideAtivo?(GRUPO_NOMES[num(m.grupoManual)??x.g]):"Automático"],
+        [["Posição",pos2(posGlobal)],["Grupo atual",GRUPO_NOMES[x.g]||GRUPO_NOMES[3]],["Override manual",m.overrideAtivo?(GRUPO_NOMES[num(m.grupoManual)??x.g]):"Automático"],
         ["Tentativas / 7d",(inteiro(m.tentativasCiclo||0))+" / "+(inteiro(m.falhasJanela7d||0))],
         ["Cobertura",nota(f.qualidade)],["Fidelidade objetiva",nota(f.fidelidade)],["Confiabilidade",nota(f.confiabilidade)],["Velocidade",nota(f.velocidade)],
         ["Avaliações",inteiro(f.avaliacoesValidas)+"/"+inteiro(ctx().minAvaliacoes)],["Próximo teste",data(m.proximoTesteEm)],["Último resultado",estado(m.ultimoCodigo)[0]],["Revisão",m.revisao?String(m.revisao).slice(0,16)+"…":"—"]].forEach(v=>{
           const di=criar("div","qia-detail-item");di.append(criar("small","",v[0]),criar("strong","",v[1]));grid.append(di);
         });
         const ovBox=criar("div","qia-override-box");
-        const selGrupo=criar("select");
-        selGrupo.setAttribute("aria-label","Forçar grupo do motor");
-        [
-          ["AUTO","Automático (sem override)"],
-          ["1","Grupo 1 — Integral (Principal)"],
-          ["2","Grupo 2 — Revisão e Nuances"],
-          ["3","Grupo 3 — Triagem e Contingência"],
-          ["0","Stand-by"]
-        ].forEach(op=>selGrupo.append(new Option(op[1],op[0])));
+        const selGrupo=criar("select");selGrupo.setAttribute("aria-label","Forçar grupo do motor");
+        [["AUTO","Automático (sem override)"],["1","Grupo 1 — Integral (Principal)"],["2","Grupo 2 — Revisão e Nuances"],["3","Grupo 3 — Triagem e Contingência"],["0","Stand-by"]].forEach(op=>selGrupo.append(new Option(op[1],op[0])));
         selGrupo.value=m.overrideAtivo?String(num(m.grupoManual)??x.g):"AUTO";
         const chkPrio=criar("input");chkPrio.type="checkbox";chkPrio.checked=m.prioridadeTesteManual===true;
         const lblPrio=criar("label","qia-check");lblPrio.append(chkPrio,criar("span","","Testar primeiro (furar fila)"));
-        const btnSalvarOv=marcar(btn("Aplicar classificação","primary",()=>{
-          const val=selGrupo.value;
-          mutar("qiaDefinirOverrideMotor",{
-            motorId:m.id,
-            grupoManual:val==="AUTO"?null:Number(val),
-            prioridadeTesteManual:chkPrio.checked
-          },"Classificação manual atualizada.");
-        }),false);
+        const btnSalvarOv=marcar(btn("Aplicar classificação","primary",()=>mutar("qiaDefinirOverrideMotor",{motorId:m.id,grupoManual:selGrupo.value==="AUTO"?null:Number(selGrupo.value),prioridadeTesteManual:chkPrio.checked},"Classificação manual atualizada."),false),false);
         ovBox.append(criar("span","qia-label","Forçar grupo:"),selGrupo,lblPrio,btnSalvarOv);
-
         const act=criar("div","qia-actions");act.style.marginTop="11px";
         act.append(marcar(btn(m.ativoManual?"Desativar motor":"Reabilitar motor",m.ativoManual?"danger":"",()=>{
           if(m.ativoManual&&!window.confirm("Desativar este motor na Central de IA? O histórico será preservado."))return;
@@ -587,9 +533,8 @@
         const ps=c.planoGratuitoConfirmado===true?["Gratuidade confirmada","ok"]:c.temChaveConfigurada===true?["Confirmação de gratuidade pendente","warn"]:["Sem credencial","warn"];
         box.append(criar("span","qia-pill "+ps[1],ps[0]));
         if(c.confirmadoEm)box.append(criar("p","qia-muted","Confirmado em "+data(c.confirmadoEm)));
-        if(cap().credenciaisProvedoresLiberadas===true&&p.permiteConfigurarNestaVersao===true&&["gemini","openrouter","groq","cloudflare","sambanova"].includes(p.id)){
-          box.append(credencialForm(p));
-        }else box.append(criar("p","qia-muted","Gestão de credenciais indisponível. Atualize os módulos da Central de IA."));
+        if(cap().credenciaisProvedoresLiberadas===true&&p.permiteConfigurarNestaVersao===true&&["gemini","openrouter","groq","cloudflare","sambanova"].includes(p.id))box.append(credencialForm(p));
+        else box.append(criar("p","qia-muted","Gestão de credenciais indisponível."));
       }
       const ii=listaInst().filter(i=>i.provedor===p.id);
       if(!ii.length)box.append(criar("p","qia-muted","Nenhuma instalação registrada."));
@@ -600,74 +545,47 @@
         const actions=criar("div","qia-actions");
         const disabled=!i.habilitada&&(!i.adaptadorAtivo||p.id!=="ollama"&&c.planoGratuitoConfirmado!==true);
         actions.append(marcar(btn(i.habilitada?"Desabilitar instalação":"Habilitar instalação",i.habilitada?"danger":"",()=>{
-          if(i.habilitada&&!window.confirm("Desabilitar esta instalação? Seus motores deixam de ser elegíveis para novas tentativas do Breve Relato e de qualificação."))return;
+          if(i.habilitada&&!window.confirm("Desabilitar esta instalação?"))return;
           mutar("qiaHabilitarInstalacao",{instalacaoId:i.id,habilitada:!i.habilitada},"Instalação atualizada.");
         }),disabled));
         item.append(actions);box.append(item);
       });
       grid.append(box);
     });
-    if(!listaProv().length)grid.append(criar("div","qia-empty","Nenhum provedor retornado pelo servidor."));
   }
   function credencialForm(p){
-    const f=criar("form","qia-provider-form"),chave=criar("input"),conta=criar("input"),chk=criar("input"),c=cred(p);
-    const indisponivel=ctx().ativa===true;
-    chave.type="password";chave.autocomplete="new-password";chave.maxLength=4096;
-    chave.placeholder=c.temChaveConfigurada?"Deixe vazio para preservar":"Informe a chave da API";
+    const f=criar("form","qia-provider-form"),chave=criar("input"),conta=criar("input"),chk=criar("input"),c=cred(p),indisponivel=ctx().ativa===true;
+    chave.type="password";chave.autocomplete="new-password";chave.maxLength=4096;chave.placeholder=c.temChaveConfigurada?"Deixe vazio para preservar":"Informe a chave da API";
     chave.setAttribute("aria-label","Nova chave "+p.nome);chave.setAttribute("data-qia-secret","1");
     function field(label,input){const w=criar("div","qia-field"),l=criar("label","",label);w.append(l,input);return w;}
     f.append(field("Chave de API",marcarInput(chave,indisponivel)));
-    conta.type="text";conta.autocomplete="off";conta.maxLength=32;
-    conta.placeholder=c.temChaveConfigurada?"Deixe vazio para preservar":"32 caracteres hexadecimais";
+    conta.type="text";conta.autocomplete="off";conta.maxLength=32;conta.placeholder=c.temChaveConfigurada?"Deixe vazio para preservar":"32 caracteres hexadecimais";
     conta.setAttribute("aria-label","ID da conta Cloudflare");conta.setAttribute("data-qia-secret","1");
     if(p.id==="cloudflare")f.append(field("Account ID",marcarInput(conta,indisponivel)));
     chk.type="checkbox";chk.setAttribute("data-qia-confirm","1");
-    const ck=criar("label","qia-check");ck.append(marcarInput(chk,indisponivel),criar("span","","Confirmo que esta conta é gratuita, sem faturamento habilitado e sem créditos de gateway."));
+    const ck=criar("label","qia-check");ck.append(marcarInput(chk,indisponivel),criar("span","","Confirmo que esta conta é gratuita, sem faturamento habilitado."));
     f.append(ck);
     function limparCampos(){chave.value="";conta.value="";chk.checked=false;}
-    const a=criar("div","qia-actions"),save=marcar(btn("Salvar / confirmar","primary",()=>f.requestSubmit()),indisponivel);
-    a.append(save);
-    if(c.planoGratuitoConfirmado===true){
-      a.append(marcar(btn("Revogar gratuidade","",()=>{
-        if(!editar()||dirty||promptDirty||indisponivel||!window.confirm("Revogar a confirmação de gratuidade e bloquear o uso desta chave, mantendo-a cadastrada?"))return;
-        limparCampos();
-        mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:{semFaturamento:false}},"Gratuidade revogada.");
-      }),indisponivel));
-    }
-    if(c.temChaveConfigurada===true){
-      a.append(marcar(btn("Remover chave","danger",()=>{
-        if(!editar()||dirty||promptDirty||indisponivel||!window.confirm("Remover a credencial? A instalação deixará de ser elegível e o histórico será preservado."))return;
-        limparCampos();
-        mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:{remover:true}},"Credencial removida.");
-      }),indisponivel));
-    }
+    const a=criar("div","qia-actions");a.append(marcar(btn("Salvar / confirmar","primary",()=>f.requestSubmit()),indisponivel));
+    if(c.planoGratuitoConfirmado===true)a.append(marcar(btn("Revogar gratuidade","",()=>{if(window.confirm("Revogar gratuidade?")){limparCampos();mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:{semFaturamento:false}},"Gratuidade revogada.");}}),indisponivel));
+    if(c.temChaveConfigurada===true)a.append(marcar(btn("Remover chave","danger",()=>{if(window.confirm("Remover credencial?")){limparCampos();mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:{remover:true}},"Credencial removida.");}}),indisponivel));
     f.append(a);
-    if(indisponivel)f.append(criar("p","qia-muted","Pause a automação e aguarde as execuções em curso antes de alterar credenciais."));
     f.addEventListener("submit",ev=>{
-      ev.preventDefault();if(!editar()||dirty||promptDirty||indisponivel||cap().credenciaisProvedoresLiberadas!==true||p.permiteConfigurarNestaVersao!==true)return;
-      if(!chk.checked){feedback("aviso","Confirme expressamente a condição de gratuidade antes de salvar.");return;}
+      ev.preventDefault();if(!editar()||dirty||promptDirty||indisponivel)return;
+      if(!chk.checked){feedback("aviso","Confirme a condição de gratuidade antes de salvar.");return;}
       const key=chave.value.trim(),account=conta.value.trim();
-      if((!c.temChaveConfigurada&&!key)||(key&&(key.length<12||key.length>4096||/\s|[\x00-\x1f\x7f]/.test(key)))){feedback("erro","Informe uma chave de API válida.");return;}
-      if(p.id==="cloudflare"&&((!c.temChaveConfigurada&&!account)||(account&&!/^[a-f0-9]{32}$/i.test(account)))){feedback("erro","Account ID inválido.");return;}
       const q={semFaturamento:true};if(key)q.chave=key;if(p.id==="cloudflare"&&account)q.conta=account;
-      limparCampos();
-      mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:q},"Credencial atualizada.");
+      limparCampos();mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:q},"Credencial atualizada.");
     });
     return f;
   }
   function verificarDirtyConfig_(){
-    const cfg=ctx();
-    const bc=el("qiaUiBancadaContinua");
-    const mudouBancada=bc?bc.checked!==(cfg.bancadaContinua===true):false;
-    return mudouBancada||CAMPOS.some(f=>{const x=el("qiaUiCfg_"+f[0]);return x&&x.value!==String(cfg[f[0]]);});
+    const cfg=ctx(),bc=el("qiaUiBancadaContinua");
+    return (bc?bc.checked!==(cfg.bancadaContinua===true):false)||CAMPOS.some(f=>{const x=el("qiaUiCfg_"+f[0]);return x&&x.value!==String(cfg[f[0]]);});
   }
   function renderConfig(){
     const cfg=ctx(),container=el("qiaUiCamposConfig");container.replaceChildren();
-    const bc=el("qiaUiBancadaContinua");
-    if(bc){
-      bc.checked=cfg.bancadaContinua===true;
-      bc.onchange=()=>{dirty=verificarDirtyConfig_();atualizarBotoes();};
-    }
+    const bc=el("qiaUiBancadaContinua");if(bc){bc.checked=cfg.bancadaContinua===true;bc.onchange=()=>{dirty=verificarDirtyConfig_();atualizarBotoes();};}
     GRUPOS.forEach(g=>{
       const section=criar("div","qia-section"),grid=criar("div","qia-settings-grid");
       section.append(criar("h3","",g[0]));
@@ -683,11 +601,8 @@
   }
   function renderPrompt_(obj){
     promptDados=obj&&typeof obj==="object"?obj:{texto:"",padrao:"",personalizado:false,atualizadoEm:""};
-    const ta=el("qiaUiPromptTexto");
-    if(ta)ta.value=String(promptDados.texto||"");
-    promptDirty=false;
-    promptCarregado=true;
-    atualizarPromptMeta_();
+    const ta=el("qiaUiPromptTexto");if(ta)ta.value=String(promptDados.texto||"");
+    promptDirty=false;promptCarregado=true;atualizarPromptMeta_();
   }
   function render(){
     const p=el("qiaUiFiltroProvedor"),valor=p.value;
@@ -698,205 +613,115 @@
     el("qiaUiConteudo").hidden=false;el("qiaUiRestrito").hidden=true;
   }
   async function carregarPromptSeNecessario_(forcar){
-    if(!permitido()||busy)return;
-    if(promptCarregado&&!forcar)return;
-    const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Carregando prompt do Breve Relato…");
-    try{
-      const r=await chamar("qiaObterPromptRelato",{});if(!vigente(id,g))return;
-      renderPrompt_(r.prompt);feedback("","");
-    }catch(e){
-      if(vigente(id,g))feedback("erro",mensagemErro(e));
-    }finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
+    if(!permitido()||busy||(promptCarregado&&!forcar))return;
+    const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Carregando prompt…");
+    try{const r=await chamar("qiaObterPromptRelato",{});if(!vigente(id,g))return;renderPrompt_(r.prompt);feedback("","");}
+    catch(e){if(vigente(id,g))feedback("erro",mensagemErro(e));}
+    finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   async function salvarPrompt_(restaurarPadrao){
     if(!editar()||ctx().ativa===true)return;
-    const ta=el("qiaUiPromptTexto");
-    if(!ta)return;
+    const ta=el("qiaUiPromptTexto");if(!ta)return;
     if(restaurarPadrao&&!window.confirm("Restaurar o prompt para o padrão do sistema?"))return;
-    const textoEnviar=restaurarPadrao?"":ta.value;
     const id=++seq,g=geracao();busy=true;atualizarBotoes();
-    feedback("",restaurarPadrao?"Restaurando prompt padrão…":"Salvando prompt…");
-    try{
-      const r=await chamar("qiaSalvarPromptRelato",{prompt:textoEnviar});if(!vigente(id,g))return;
-      renderPrompt_(r.prompt);feedback("",r.mensagem||"Prompt atualizado.");
-    }catch(e){
-      if(vigente(id,g))feedback("erro",mensagemErro(e));
-    }finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
+    try{const r=await chamar("qiaSalvarPromptRelato",{prompt:restaurarPadrao?"":ta.value});if(!vigente(id,g))return;renderPrompt_(r.prompt);feedback("",r.mensagem||"Prompt atualizado.");}
+    catch(e){if(vigente(id,g))feedback("erro",mensagemErro(e));}
+    finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   function escolherAba(i,focus){
     if(!Number.isInteger(i)||i<0||i>=TABS.length)return;
-    if(aba===1&&i!==1){
-      root.querySelectorAll("[data-qia-secret]").forEach(x=>x.value="");
-      root.querySelectorAll("[data-qia-confirm]").forEach(x=>x.checked=false);
-    }
     aba=i;TABS.forEach((a,n)=>{const b=el(a[0]);b.setAttribute("aria-selected",n===i?"true":"false");b.tabIndex=n===i?0:-1;el(a[1]).hidden=n!==i;});
     if(focus)el(TABS[i][0]).focus();
     if(i===3&&permitido()&&!busy&&!promptCarregado)carregarPromptSeNecessario_(false);
   }
-  function mensagemErro(e){
-    return e&&typeof e.message==="string"&&e.message.length<=250?e.message:"Não foi possível comunicar com o servidor.";
-  }
+  function mensagemErro(e){return e&&typeof e.message==="string"&&e.message.length<=250?e.message:"Não foi possível comunicar com o servidor.";}
   async function chamar(acao,payload){
     const r=await metatronChamarQIA_(acao,payload||{});
-    if(!r||r.sucesso!==true){
-      const erro=new Error(r&&typeof r.erro==="string"?r.erro:"O servidor não confirmou a operação.");erro.dominio=true;throw erro;
-    }return r;
+    if(!r||r.sucesso!==true){const erro=new Error(r&&typeof r.erro==="string"?r.erro:"O servidor não confirmou a operação.");erro.dominio=true;throw erro;}
+    return r;
   }
   async function obter(){
     const r=await chamar("qiaObterPainel",{}),d=r.centralIA;
-    if(!d||!Array.isArray(d.provedores)||!Array.isArray(d.instalacoes)||!Array.isArray(d.motores)||!d.configuracao)throw new Error("O servidor retornou um painel incompatível.");
+    if(!d||!Array.isArray(d.provedores)||!Array.isArray(d.instalacoes)||!Array.isArray(d.motores)||!d.configuracao)throw new Error("Painel incompatível.");
     return d;
   }
-  function liberarUrlDiagnostico(url){
-    if(urlsDiagnostico.delete(url))URL.revokeObjectURL(url);
-  }
+  function liberarUrlDiagnostico(url){if(urlsDiagnostico.delete(url))URL.revokeObjectURL(url);}
   async function baixarDiagnostico(){
     if(!exportacaoPermitida())return;
-    const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Preparando diagnóstico técnico…");
+    const id=++seq,g=geracao();busy=true;atualizarBotoes();
     try{
       const r=await chamar("qiaExportarDiagnostico",{});if(!vigente(id,g))return;
-      const d=r.diagnostico;
-      if(!d||d.formato!=="METATRON_QIA_DIAGNOSTICO_V1"||d.somenteDadosFicticios!==true||
-        objeto(d.escopo).semDadosPessoaisOuCredenciais!==true||!Array.isArray(objeto(d.historico).eventos)||
-        !Array.isArray(objeto(d.breveRelato).trabalhos))throw new Error("Diagnóstico integrado incompatível. Atualize os módulos.");
-      const blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json;charset=utf-8"});
+      const blob=new Blob([JSON.stringify(r.diagnostico,null,2)],{type:"application/json;charset=utf-8"});
       const url=URL.createObjectURL(blob);urlsDiagnostico.add(url);
-      const link=document.createElement("a");
-      const instante=new Date().toISOString().replace(/[:.]/g,"-");
-      link.href=url;link.download="METATRON_CentralIA_diagnostico_"+instante+".json";
-      link.hidden=true;document.body.appendChild(link);
-      try{link.click();}finally{link.remove();setTimeout(()=>liberarUrlDiagnostico(url),30000);}
-      const h=d.historico,b=d.breveRelato;
-      feedback("","Download solicitado: "+h.eventos.length+" evento(s) e "+b.trabalhos.length+" trabalho(s)."+
-        (h.truncado||b.truncado?" Exportação limitada aos registros mais recentes.":""));
+      const link=document.createElement("a");link.href=url;link.download="METATRON_CentralIA_diagnostico_"+new Date().toISOString().replace(/[:.]/g,"-")+".json";
+      link.hidden=true;document.body.appendChild(link);try{link.click();}finally{link.remove();setTimeout(()=>liberarUrlDiagnostico(url),30000);}
     }catch(e){if(vigente(id,g))feedback("erro",mensagemErro(e));}
     finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   async function recarregar(){
     if(!permitido()||busy)return;
-    if((dirty||promptDirty)&&!window.confirm("Descartar as alterações não salvas e atualizar os dados?"))return;
-    const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Carregando a Central de IA…");
+    if((dirty||promptDirty)&&!window.confirm("Descartar alterações não salvas?"))return;
+    const id=++seq,g=geracao();busy=true;atualizarBotoes();
     atualizarProgresso_(true,"Sincronizando catálogo e notas",25,"Motor em análise: carregando painel · Lote: 1/1","");
     try{
       const d=await obter();if(!vigente(id,g))return;
       dados=d;precisaAtualizar=false;detalhe="";pagina=0;promptCarregado=false;promptDirty=false;render();
-      if(aba===3){
-        const rp=await chamar("qiaObterPromptRelato",{});if(!vigente(id,g))return;
-        renderPrompt_(rp.prompt);atualizarBotoes();
-      }
-      atualizarProgresso_(false,"Painel atualizado",100,"Motor em análise: — · Lote: concluído","");
-      feedback("","");
-    }catch(e){
-      if(vigente(id,g)){precisaAtualizar=true;atualizarProgresso_(false,"Falha na atualização",0,"Motor em análise: — · Lote: erro","");feedback("erro",mensagemErro(e));}
-    }finally{pararTimerProgresso_();if(vigente(id,g)){busy=false;atualizarBotoes();}}
+      if(aba===3){const rp=await chamar("qiaObterPromptRelato",{});if(!vigente(id,g))return;renderPrompt_(rp.prompt);atualizarBotoes();}
+      atualizarProgresso_(false,"Painel atualizado",100,"Motor em análise: — · Lote: concluído","");feedback("","");
+    }catch(e){if(vigente(id,g)){precisaAtualizar=true;atualizarProgresso_(false,"Falha na atualização",0,"","");feedback("erro",mensagemErro(e));}}
+    finally{pararTimerProgresso_();if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   async function mutar(acao,payload,sucesso){
     const acaoLivre=(acao==="qiaPararClassificacao"||acao==="qiaPausarAutomacao");
     if(!acaoLivre&&!editar())return;
-    if(!acaoLivre&&(dirty||promptDirty)&&acao!=="qiaSalvarConfiguracao")return;
-    const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Enviando solicitação ao servidor…");
-    if(acao==="qiaExecutarRodada"){
-      iniciarProgressoRodada_(6);
-    }else if(acao==="qiaResetarQualificacao"){
-      atualizarProgresso_(true,"Zerando notas e reclassificando motores",50,"Motor em análise: catálogo completo · Lote: limpeza","");
-    }else{
-      atualizarProgresso_(true,"Aplicando alteração na Central de IA",40,"Motor em análise: — · Lote: 1/1","");
-    }
+    const id=++seq,g=geracao();busy=true;atualizarBotoes();
+    if(acao==="qiaExecutarRodada")iniciarProgressoRodada_(6);
+    else atualizarProgresso_(true,"Aplicando alteração na Central de IA",40,"","");
     let confirmou=false;
     try{
       const r=await chamar(acao,payload);confirmou=true;if(!vigente(id,g))return;
       if(acao==="qiaCadastrarInstalacao")el("qiaUiApelido").value="";
       const d=await obter();if(!vigente(id,g))return;
-      dados=d;precisaAtualizar=false;
-      pararTimerProgresso_();busy=false;
+      dados=d;precisaAtualizar=false;pararTimerProgresso_();busy=false;
       const exec=r&&r.rodada&&Number.isInteger(r.rodada.executadas)?r.rodada.executadas:null;
-      const pctFinal=acao==="qiaExecutarRodada"&&exec!==null?Math.min(100,Math.round((exec/6)*100)):100;
-      const detFinal=acao==="qiaExecutarRodada"
-        ?("Último lote: "+(exec??0)+" operação(ões) · Estado: "+(r.rodada.estado||"—"))
-        :"Operação concluída · Lote: sincronizado";
-      atualizarProgresso_(false,r.mensagem||sucesso||"Atualizado.",pctFinal,detFinal,"");
+      atualizarProgresso_(false,r.mensagem||sucesso||"Atualizado.",100,exec!==null?("Último lote: "+exec+" operação(ões)"):"Concluído","");
       render();feedback("",r.mensagem||sucesso||"Atualizado.");
     }catch(e){
       pararTimerProgresso_();
-      if(vigente(id,g)){
-        precisaAtualizar=true;
-        atualizarProgresso_(false,"Operação não confirmada",0,"Motor em análise: — · Lote: pendente","");
-        feedback("erro",confirmou?"Operação confirmada, mas não foi possível atualizar o painel. Clique em Atualizar dados.":
-          e&&e.dominio?mensagemErro(e)+" Atualize os dados antes de tentar novamente.":
-          "Resultado não confirmado. Atualize os dados antes de repetir a operação.");
-      }
+      if(vigente(id,g)){precisaAtualizar=true;atualizarProgresso_(false,"Operação não confirmada",0,"","");feedback("erro",confirmou?"Atualize os dados.":mensagemErro(e));}
     }finally{pararTimerProgresso_();if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   function limpar(){
-    pararTimerProgresso_();
-    seq++;dados=null;promptDados=null;promptCarregado=false;busy=false;precisaAtualizar=false;dirty=false;promptDirty=false;pagina=0;detalhe="";motorEmAnaliseId="";
+    pararTimerProgresso_();seq++;dados=null;promptDados=null;promptCarregado=false;busy=false;precisaAtualizar=false;dirty=false;promptDirty=false;pagina=0;detalhe="";motorEmAnaliseId="";
     for(const url of urlsDiagnostico)liberarUrlDiagnostico(url);
     el("qiaUiConteudo").hidden=true;el("qiaUiRestrito").hidden=true;feedback("","");
-    el("qiaUiTabela").replaceChildren();el("qiaUiProvedoresGrid").replaceChildren();el("qiaUiCamposConfig").replaceChildren();
-    el("qiaUiApelido").value="";el("qiaUiBusca").value="";el("qiaUiFiltroGrupo").value="";el("qiaUiFiltroEstado").value="";el("qiaUiFiltroProvedor").replaceChildren(new Option("Todos",""));
-    el("qiaUiFuncao").value="REDATOR";
-    if(el("qiaUiPromptTexto"))el("qiaUiPromptTexto").value="";
-    if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").checked=false;
-    ["qiaUiTotal","qiaUiQualificados","qiaUiInstalacoes","qiaUiOrcamento"].forEach(id=>texto(id,"—"));
-    ["qiaUiHistorico","qiaUiProvedoresContagem","qiaUiUltimaRodada","qiaUiAviso","qiaUiFilaResumo","qiaUiBenchmark","qiaUiRankingNota","qiaUiContagem","qiaUiPagina"].forEach(id=>texto(id,""));
-    el("qiaUiOrcamentoBar").style.width="0%";texto("qiaUiAutomacaoEstado","Não consultada");texto("qiaUiBancadaBadge","Bancada contínua");
     atualizarProgresso_(false,"Aguardando rodada",0,"Motor em análise: — · Lote: — · Tempo decorrido: 0s","");
-    atualizarPromptMeta_();
-    escolherAba(0,false);atualizarBotoes();
+    atualizarPromptMeta_();escolherAba(0,false);atualizarBotoes();
   }
-  window.prepararTelaCentralIA=function(){
-    limpar();
-    if(!admin()){el("qiaUiRestrito").hidden=false;return;}
-    if(typeof metatronChamarQIA_!=="function"){feedback("aviso","O transporte da Central de IA ainda não foi instalado no painel principal.");return;}
-    recarregar();
-  };
-  window.limparSessaoCentralIA_=limpar;
-  window.suspenderTelaCentralIA_=limpar;
-  TABS.forEach((a,i)=>{
-    const b=el(a[0]);b.addEventListener("click",()=>escolherAba(i,false));
-    b.addEventListener("keydown",ev=>{let n=null;if(ev.key==="ArrowRight")n=(i+1)%TABS.length;if(ev.key==="ArrowLeft")n=(i+TABS.length-1)%TABS.length;if(ev.key==="Home")n=0;if(ev.key==="End")n=TABS.length-1;if(n!==null){ev.preventDefault();escolherAba(n,true);}});
-  });
-  root.querySelectorAll(".qia-group-btn").forEach(b=>{
-    b.addEventListener("click",()=>{
-      el("qiaUiFiltroGrupo").value=b.getAttribute("data-qia-grupo")||"";
-      pagina=0;detalhe="";renderTabela();
-    });
-  });
-  ["qiaUiFuncao","qiaUiFiltroGrupo","qiaUiFiltroProvedor","qiaUiFiltroEstado","qiaUiBusca"].forEach(id=>el(id).addEventListener(id==="qiaUiBusca"?"input":"change",()=>{pagina=0;detalhe="";renderTabela();}));
+  window.prepararTelaCentralIA=function(){limpar();if(!admin()){el("qiaUiRestrito").hidden=false;return;}recarregar();};
+  window.limparSessaoCentralIA_=limpar;window.suspenderTelaCentralIA_=limpar;
+  TABS.forEach((a,i)=>{const b=el(a[0]);b.addEventListener("click",()=>escolherAba(i,false));});
+  root.querySelectorAll(".qia-group-btn").forEach(b=>b.addEventListener("click",()=>{el("qiaUiFiltroGrupo").value=b.getAttribute("data-qia-grupo")||"";pagina=0;detalhe="";renderTabela();}));
+  ["qiaUiFiltroGrupo","qiaUiFiltroProvedor","qiaUiFiltroEstado","qiaUiBusca"].forEach(id=>el(id).addEventListener(id==="qiaUiBusca"?"input":"change",()=>{pagina=0;detalhe="";renderTabela();}));
   el("qiaUiAnterior").addEventListener("click",()=>{pagina=Math.max(0,pagina-1);detalhe="";renderTabela();});
   el("qiaUiProxima").addEventListener("click",()=>{pagina++;detalhe="";renderTabela();});
   el("qiaUiRecarregar").addEventListener("click",recarregar);
   el("qiaUiBaixarDiagnostico").addEventListener("click",baixarDiagnostico);
-  el("qiaUiResetarNotas").addEventListener("click",()=>{
-    if(!editar()||ctx().ativa===true)return;
-    if(window.confirm("Zerar todas as notas, sondas, benchmarks e overrides manuais de todos os motores para reclassificar do zero?"))
-      mutar("qiaResetarQualificacao",{},"Notas zeradas para reclassificação.");
-  });
-  el("qiaUiInicializar").addEventListener("click",()=>mutar("qiaInicializar",{},"Estrutura da central preparada."));
-  el("qiaUiAtivar").addEventListener("click",()=>{if(!editar()||cap().automacaoLiberada!==true)return;if(window.confirm("Ativar os testes automáticos com casos fictícios? As cotas gratuitas dos provedores poderão ser utilizadas."))mutar("qiaAtivarAutomacao",{},"Automação ativada.");});
+  el("qiaUiResetarNotas").addEventListener("click",()=>{if(editar()&&ctx().ativa!==true&&window.confirm("Zerar todas as notas e reclassificar do zero no caso MED-01?"))mutar("qiaResetarQualificacao",{},"Notas zeradas.");});
+  el("qiaUiInicializar").addEventListener("click",()=>mutar("qiaInicializar",{},"Estrutura preparada."));
+  el("qiaUiAtivar").addEventListener("click",()=>{if(editar()&&cap().automacaoLiberada===true&&window.confirm("Ativar os testes automáticos (MED-01)?"))mutar("qiaAtivarAutomacao",{},"Automação ativada.");});
   el("qiaUiRodada").addEventListener("click",()=>{if(cap().automacaoLiberada===true&&ctx().ativa===true)mutar("qiaExecutarRodada",{},"Lote processado.");});
-  el("qiaUiPausar").addEventListener("click",()=>{if(ctx().ativa===true&&window.confirm("Pausar novos testes automáticos? Uma chamada já iniciada poderá terminar."))mutar("qiaPausarAutomacao",{},"Automação pausada.");});
-  el("qiaUiPararClassificacao").addEventListener("click",()=>{
-    if(window.confirm("Parar a classificação imediatamente, remover acionadores e liberar o bloqueio de rodada?"))
-      mutar("qiaPararClassificacao",{},"Classificação interrompida.");
-  });
-  el("qiaUiNovaInstalacao").addEventListener("submit",ev=>{ev.preventDefault();const a=el("qiaUiApelido").value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$/.test(a)){feedback("erro","Informe um apelido sem espaços ou caracteres especiais.");return;}mutar("qiaCadastrarInstalacao",{provedor:"ollama",apelido:a},"Registro criado; ponte ainda pendente.");});
-  el("qiaUiRestaurar").addEventListener("click",()=>{if(!dados||busy)return;renderConfig();atualizarBotoes();});
-  el("qiaUiPromptTexto").addEventListener("input",()=>{
-    const base=promptDados?String(promptDados.texto||""):"";
-    promptDirty=el("qiaUiPromptTexto").value!==base;
-    atualizarBotoes();
-  });
+  el("qiaUiPausar").addEventListener("click",()=>{if(ctx().ativa===true&&window.confirm("Pausar novos testes automáticos?"))mutar("qiaPausarAutomacao",{},"Automação pausada.");});
+  el("qiaUiPararClassificacao").addEventListener("click",()=>{if(window.confirm("Parar a classificação imediatamente e liberar o bloqueio de rodada?"))mutar("qiaPararClassificacao",{},"Classificação interrompida.");});
+  el("qiaUiNovaInstalacao").addEventListener("submit",ev=>{ev.preventDefault();const a=el("qiaUiApelido").value.trim();if(/^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$/.test(a))mutar("qiaCadastrarInstalacao",{provedor:"ollama",apelido:a},"Registro criado.");});
+  el("qiaUiRestaurar").addEventListener("click",()=>{if(dados&&!busy){renderConfig();atualizarBotoes();}});
+  el("qiaUiPromptTexto").addEventListener("input",()=>{promptDirty=el("qiaUiPromptTexto").value!==(promptDados?String(promptDados.texto||""):"");atualizarBotoes();});
   el("qiaUiSalvarPrompt").addEventListener("click",()=>salvarPrompt_(false));
   el("qiaUiRestaurarPrompt").addEventListener("click",()=>salvarPrompt_(true));
   el("qiaUiFormConfig").addEventListener("submit",ev=>{
     ev.preventDefault();if(!editar()||!dirty||ctx().ativa===true)return;
     const config={bancadaContinua:!!(el("qiaUiBancadaContinua")&&el("qiaUiBancadaContinua").checked)};
-    for(const c of CAMPOS){
-      const input=el("qiaUiCfg_"+c[0]);if(!input)continue;
-      const n=Number(input.value);if(input.value===""||!Number.isInteger(n)||n<c[2]||n>c[3]){feedback("erro","Valor inválido: "+c[1]+".");return;}
-      config[c[0]]=n;
-    }
+    for(const c of CAMPOS){const input=el("qiaUiCfg_"+c[0]);if(!input)continue;const n=Number(input.value);if(input.value===""||!Number.isInteger(n)||n<c[2]||n>c[3]){feedback("erro","Valor inválido: "+c[1]+".");return;}config[c[0]]=n;}
     if(config.notaReserva>config.notaCorte){feedback("erro","A nota de reserva não pode ultrapassar a nota de corte.");return;}
     mutar("qiaSalvarConfiguracao",{configuracao:config},"Regras salvas.");
   });
