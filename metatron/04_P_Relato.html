@@ -1,4 +1,4 @@
-<!-- METATRON | 04_P_Relato.html | V3 Central de IA chamada única | 24/12/2026 -->
+<!-- METATRON | 04_P_Relato.html | V4 Chamada única (sem 3 etapas) | 24/12/2026 -->
 <!-- ==============================================================
      TELA 2: BREVE RELATO INTELIGENTE (04_P_Relato.html)
      ============================================================== -->
@@ -398,11 +398,20 @@
   .relato-mia-identificador { font-size:.72rem; overflow-wrap:anywhere; opacity:.8; margin:6px 0; }
   .relato-mia-andamento details { margin:8px 0; font-size:.8rem; overflow-wrap:anywhere; }
   .relato-mia-andamento ul { padding-left:20px; margin:8px 0; }
-  .relato-mia-etapas {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 6px;}
-  .relato-mia-etapas span {border:1px solid #deddd5;border-radius:6px;padding:8px;font-size:.76rem;color:#656963;background:#faf9f6;}
-  .relato-mia-etapas span[data-estado="atual"] {border-color:#ac9051;background:#fbf3de;color:#775822;font-weight:700;}
-  .relato-mia-etapas span[data-estado="concluida"] {border-color:#adcfb9;background:#eaf5ed;color:#225c40;}
-  @media(max-width:620px){.relato-mia-etapas{grid-template-columns:1fr;}}
+  .relato-mia-unico-card {
+    border: 1px solid #d5ded8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 6px;
+    background: #f5f9f6;
+    color: #1f3d2f;
+    font-size: .82rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 </style>
 
 <div id="view-relato" class="view-section">
@@ -492,13 +501,12 @@
         <strong id="relatoMiaEstado">Aguardando</strong>
         <span id="relatoMiaPartes"></span>
       </div>
-      <div class="relato-mia-etapas" id="relatoMiaEtapas" aria-label="Etapas da geração">
-        <span id="relatoMiaEtapa1">1. Dos fatos</span>
-        <span id="relatoMiaEtapa2">2. Campos complementares</span>
-        <span id="relatoMiaEtapa3">3. Protocolo Editor</span>
+      <div class="relato-mia-unico-card" id="relatoMiaFluxoUnicoCard">
+        <span><strong>Modo:</strong> Relato completo em chamada única (sem divisão em etapas)</span>
+        <span id="relatoMiaFluxoBadge">V18 · 1 chamada</span>
       </div>
       <p id="relatoMiaFonte" class="relato-mia-descricao"></p>
-      <progress id="relatoMiaProgresso" value="0" max="1" aria-label="Partes concluídas"></progress>
+      <progress id="relatoMiaProgresso" value="0" max="1" aria-label="Chamada única concluída"></progress>
       <p id="relatoMiaMotor" class="relato-mia-descricao"></p>
       <p id="relatoMiaMensagem" class="relato-mia-descricao" role="status"></p>
       <p id="relatoMiaId" class="relato-mia-identificador"></p>
@@ -1336,7 +1344,7 @@
   function relatoMiaTerminal_(j) { return !!j && (j.estado === 'CONCLUIDO' || j.estado === 'CANCELADO'); }
   function relatoMiaAtivoLocal_() { return !!relatoMiaId_ && !relatoMiaTerminal_(relatoMiaJob_); }
   function relatoMiaTesteResultado_() { return !!ultimoResultadoRelatoIA_; }
-  function relatoMiaVersaoSuportada_(j) { return !!j && (j.versaoFluxo === 18 || j.versaoFluxo === 17); }
+  function relatoMiaVersaoSuportada_(j) { return !!j && j.versaoFluxo === 18; }
 
   function relatoMiaNovoUUID_() {
     if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('O navegador não permite gerar um identificador seguro.');
@@ -1368,7 +1376,7 @@
         if(vigente()&&r&&r.sucesso===true&&r.trabalho&&r.trabalho.id===id&&r.trabalho.estado==='PROCESSANDO'){
           relatoMiaJob_=r.trabalho;relatoMiaRenderJob_();
         }
-      }catch(_){ /* a consulta não interfere no processamento */ }
+      }catch(_){}
       if(vigente())relatoMiaConsultaAndamento_=setTimeout(ler,10000);
     }
     relatoMiaConsultaAndamento_=setTimeout(ler,8000);
@@ -1394,36 +1402,29 @@
     relatoMiaVisivel_('relatoMiaPausar', pendente && relatoMiaEmCurso_ && !relatoMiaCancelando_, 'inline-block');
     alternarBotaoCancelarRelatoIA_((pendente && !relatoMiaCancelando_ && !relatoMiaCriacao_) || (!relatoMiaId_ && geracaoRelatoEmAndamento_));
     const revisar = relatoMiaEl_('btnRevisarRelatoDocs'), salvar = relatoMiaEl_('btnSalvarRelatoDrive');
-    if (revisar) revisar.disabled = true;
-    if (salvar) salvar.disabled = true;
-    if (revisar) revisar.style.display = 'none';
-    if (salvar) salvar.style.display = 'none';
+    if (revisar) { revisar.disabled = true; revisar.style.display = 'none'; }
+    if (salvar) { salvar.disabled = true; salvar.style.display = 'none'; }
     relatoMiaVisivel_('relatoMiaResultadoTeste', relatoMiaTesteResultado_());
   }
 
   function relatoMiaEstadoRotulo_(estado) {
-    return ({PENDENTE:'Aguardando próxima etapa',PROCESSANDO:'Processando',PAUSADO:'Pausado',AGUARDANDO_COTA:'Aguardando cota',CONCLUIDO:'Concluído',CANCELADO:'Cancelado'})[estado] || 'Aguardando';
+    return ({PENDENTE:'Aguardando chamada única',PROCESSANDO:'Processando',PAUSADO:'Pausado',AGUARDANDO_COTA:'Aguardando cota',CONCLUIDO:'Concluído',CANCELADO:'Cancelado'})[estado] || 'Aguardando';
   }
 
   function relatoMiaRenderJob_(mensagem) {
     const j = relatoMiaJob_ || {};
     relatoMiaVisivel_('relatoMiaAndamento', !!relatoMiaId_);
     if (!relatoMiaId_) return;
-    const total = Math.max(0, Number(j.totalPartes) || 0);
-    const concluidas = Math.min(total, Math.max(0, Number(j.partesConcluidas) || 0));
+    const total = 1;
+    const concluidas = j.estado === 'CONCLUIDO' ? 1 : 0;
     relatoMiaTexto_('relatoMiaEstado', relatoMiaCancelando_ ? 'Cancelando...' : relatoMiaPausadoLocal_ ? 'Acompanhamento pausado' : relatoMiaEstadoRotulo_(j.estado));
-    relatoMiaTexto_('relatoMiaPartes', total ? concluidas + ' de ' + total + ' etapa(s) concluída(s)' : 'Preparando trabalho');
-    const atual = j.versaoFluxo === 17 || !relatoMiaJob_;
-    relatoMiaVisivel_('relatoMiaEtapas', atual, 'grid');
-    for(let i=1;i<=3;i++){
-      const etapa=relatoMiaEl_('relatoMiaEtapa'+i);
-      if(etapa) etapa.setAttribute('data-estado',i<=concluidas?'concluida':i===concluidas+1&&j.estado!=='CANCELADO'?'atual':'pendente');
-    }
-    relatoMiaTexto_('relatoMiaFonte', j.totalFalas ? 'Fonte integral: ' + j.totalFalas + ' falas/unidades. ' + (j.etapaAtual && !relatoMiaTerminal_(j) ? 'Etapa atual: '+j.etapaAtual+'.' : '') : '');
+    relatoMiaTexto_('relatoMiaPartes', concluidas + ' de ' + total + ' chamada única concluída');
+    relatoMiaTexto_('relatoMiaFluxoBadge', 'V18 · Chamada única');
+    relatoMiaTexto_('relatoMiaFonte', j.totalFalas ? 'Fonte integral: ' + j.totalFalas + ' falas/unidades.' : '');
     const prog = relatoMiaEl_('relatoMiaProgresso');
-    if (prog) { prog.max = total || 1; prog.value = concluidas; }
+    if (prog) { prog.max = total; prog.value = concluidas; }
     relatoMiaTexto_('relatoMiaMotor', (j.provedorAtual || j.modeloAtual ? 'Motor atual: ' + [j.provedorAtual,j.modeloAtual].filter(Boolean).join(' / ') + ' · ' : '') + 'Tentativas: ' + (Number(j.tentativas)||0));
-    relatoMiaTexto_('relatoMiaMensagem', mensagem || j.mensagem || 'O progresso é salvo no servidor a cada etapa.');
+    relatoMiaTexto_('relatoMiaMensagem', mensagem || j.mensagem || 'Processamento em chamada única (sem etapas intermediárias).');
     relatoMiaTexto_('relatoMiaId', 'ID: ' + relatoMiaId_);
     if (j.diagnosticoFalhas > 0) relatoMiaTexto_('relatoMiaMensagem',(mensagem || j.mensagem || '') + ' Há lacunas no registro técnico da Central.');
     const falhas = Array.isArray(j.falhas) ? j.falhas : [];
@@ -1458,7 +1459,8 @@
       const opt = document.createElement('option');
       opt.value = j.id;
       const data = new Date(j.atualizadoEm || j.criadoEm || '');
-      opt.textContent = relatoMiaEstadoRotulo_(j.estado) + ' — ' + (Number(j.partesConcluidas)||0) + '/' + (Number(j.totalPartes)||0) + ' — ' + (isNaN(data.getTime()) ? j.id.slice(0,8) : data.toLocaleString('pt-BR')) + ' · ' + j.id.slice(0,8);
+      const statusParte = j.estado === 'CONCLUIDO' ? '1/1' : '0/1';
+      opt.textContent = relatoMiaEstadoRotulo_(j.estado) + ' — ' + statusParte + ' — ' + (isNaN(data.getTime()) ? j.id.slice(0,8) : data.toLocaleString('pt-BR')) + ' · ' + j.id.slice(0,8);
       sel.appendChild(opt);
     });
     if (relatoMiaHistorico_.some(j => j.id === anterior)) sel.value = anterior;
@@ -1510,7 +1512,6 @@
     }
   }
 
-  const RELATO_FUNCOES_CENTRAL_ = ['REDATOR','COMPLEMENTADOR','EDITOR'];
   function relatoMiaCentralIndisponivel_(){
     relatoMiaModo_=null; relatoMiaPronto_=false;
     relatoMiaTexto_('relatoMiaModo','Indisponível');
@@ -1524,29 +1525,13 @@
     const d=res&&res.dados;
     if(!res||res.sucesso!==true||!d||d.ativa!==true||d.somenteDadosFicticios!==true||d.dadosReaisLiberados!==false||!d.motoresPorFuncao||typeof d.pronto!=='boolean') throw new Error('Central integrada indisponível.');
 
-    if (d.modoFila === 'CENTRAL_UNICA' || d.versaoFluxo === 18) {
-      const qtdUnico = Number(d.motoresPorFuncao.RELATO_COMPLETO);
-      if (!Number.isSafeInteger(qtdUnico) || qtdUnico < 0) throw new Error('Ranking indisponível.');
-      relatoMiaModo_='CENTRAL';
-      relatoMiaPronto_=d.pronto===true&&qtdUnico>0;
-      relatoMiaTexto_('relatoMiaModo',relatoMiaPronto_?'Disponível · chamada única':'Aguardando qualificação');
-      relatoMiaTexto_('relatoMiaFuncoes','Candidatos disponíveis — Relato completo: '+qtdUnico+'.');
-      relatoMiaTexto_('relatoMiaDescricao',(relatoMiaPronto_?'Seleção automática em chamada única pelo ranking. O servidor revalida o candidato antes do envio.':'A geração está bloqueada até haver candidato elegível para relato completo. Consulte a Central de IA.')+' Automação de testes: '+(d.automacaoAtiva===true?'ativa':'pausada')+'. Use exclusivamente dados fictícios.');
-      relatoMiaVisivel_('relatoMiaConfirmacaoBox',true,'flex');
-      if(!relatoMiaPronto_) relatoMiaEl_('relatoMiaConfirmacao').checked=false;
-      relatoMiaAtualizarBotoes_();
-      return relatoMiaPronto_;
-    }
-
-    if (d.modoFila !== 'CENTRAL_AUTOMATICA' || d.versaoFluxo !== 17) throw new Error('Central integrada indisponível.');
-    const contagens=RELATO_FUNCOES_CENTRAL_.map(f=>d.motoresPorFuncao[f]);
-    if(contagens.some(n=>!Number.isSafeInteger(n)||n<0)) throw new Error('Ranking indisponível.');
+    const qtdUnico = Number(d.motoresPorFuncao.RELATO_COMPLETO);
+    if (!Number.isSafeInteger(qtdUnico) || qtdUnico < 0) throw new Error('Ranking indisponível.');
     relatoMiaModo_='CENTRAL';
-    relatoMiaPronto_=d.pronto===true&&contagens.every(n=>n>0);
-    relatoMiaTexto_('relatoMiaModo',relatoMiaPronto_?'Disponível · teste fictício':'Aguardando qualificação');
-    relatoMiaTexto_('relatoMiaFuncoes','Candidatos disponíveis — Redator: '+contagens[0]+' · Complementador: '+contagens[1]+' · Editor: '+contagens[2]+'.');
-    const faltam=['Redator','Complementador','Editor'].filter((_,i)=>!contagens[i]);
-    relatoMiaTexto_('relatoMiaDescricao',(relatoMiaPronto_?'Seleção automática pelo ranking. O servidor revalida os candidatos em cada etapa.':'A geração está bloqueada até haver candidatos elegíveis em todas as funções'+(faltam.length?' (faltam: '+faltam.join(', ')+')':'')+'. Consulte a Central de IA.')+' Automação de testes: '+(d.automacaoAtiva===true?'ativa':'pausada')+'. Use exclusivamente dados fictícios.');
+    relatoMiaPronto_=d.pronto===true&&qtdUnico>0;
+    relatoMiaTexto_('relatoMiaModo',relatoMiaPronto_?'Disponível · chamada única':'Aguardando qualificação');
+    relatoMiaTexto_('relatoMiaFuncoes','Candidatos disponíveis — Relato completo (MED-01): '+qtdUnico+'.');
+    relatoMiaTexto_('relatoMiaDescricao',(relatoMiaPronto_?'Seleção automática em chamada única pelo ranking. O servidor revalida o candidato antes do envio.':'A geração está bloqueada até haver candidato elegível para relato completo. Consulte a Central de IA.')+' Automação de testes: '+(d.automacaoAtiva===true?'ativa':'pausada')+'. Use exclusivamente dados fictícios.');
     relatoMiaVisivel_('relatoMiaConfirmacaoBox',true,'flex');
     if(!relatoMiaPronto_) relatoMiaEl_('relatoMiaConfirmacao').checked=false;
     relatoMiaAtualizarBotoes_();
@@ -1602,7 +1587,7 @@
       const resultado = Object.assign({}, relatoMiaJob_.relato, {origemMultiIA:true,somenteDadosFicticios:true});
       relatoMiaPausadoLocal_ = false;
       relatoMiaExibirResultado_(resultado);
-      relatoMiaFinalizarAcompanhamento_('Concluído','Breve Relato de teste concluído. Revise o texto e as anotações.','ok');
+      relatoMiaFinalizarAcompanhamento_('Concluído','Breve Relato de teste concluído em chamada única. Revise o texto e as anotações.','ok');
       aoAbrirBreveRelatoMultiIA_();
       return;
     }
@@ -1614,7 +1599,7 @@
     }
     if (!relatoMiaVersaoSuportada_(relatoMiaJob_)) {
       relatoMiaPausadoLocal_ = true;
-      relatoMiaFinalizarAcompanhamento_('Pausado','Trabalho de versão anterior. É possível cancelar ou consultar o histórico; para continuar, inicie um novo teste integral na Central.','err');
+      relatoMiaFinalizarAcompanhamento_('Pausado','Trabalho de versão anterior (não é chamada única V18). Cancele ou inicie um novo teste integral na Central.','err');
       return;
     }
     if (relatoMiaJob_.proximaAcao === 'RETOMAR_MANUAL') {
@@ -1685,7 +1670,7 @@
     geracaoRelatoEmAndamento_ = true;
     iniciarTimerRelato_('Central de IA');
     relatoMiaRenderJob_();
-    relatoMiaStatus_('loading', 'Verificando e processando o trabalho da Central de IA...');
+    relatoMiaStatus_('loading', 'Verificando e processando a chamada única na Central de IA...');
     relatoMiaExecutar_(acao,token,sessao);
   }
 
@@ -1699,7 +1684,7 @@
     if (!relatoMiaEmCurso_ || !relatoMiaAtivoLocal_()) return;
     ++execucaoRelatoToken_;
     relatoMiaPausadoLocal_ = true;
-    relatoMiaFinalizarAcompanhamento_('Pausado','Acompanhamento pausado. Uma etapa já enviada pode terminar; o progresso ficará salvo.','ok');
+    relatoMiaFinalizarAcompanhamento_('Pausado','Acompanhamento pausado. A chamada já enviada pode terminar; o progresso ficará salvo.','ok');
   }
 
   function abrirTrabalhoRelatoMultiIA_() {
