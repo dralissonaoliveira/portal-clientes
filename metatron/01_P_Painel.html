@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- METATRON | 01_P_Painel.html | V6 — Central de IA 3 Grupos + Stand-by | 24/12/2026 -->
+<!-- METATRON | 01_P_Painel.html | V7 — Central de IA 3 Grupos + Parada/Reset | 24/12/2026 -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -439,7 +439,8 @@
       "qiaObterPainel", "qiaInicializar", "qiaSalvarConfiguracao",
       "qiaCadastrarInstalacao", "qiaHabilitarInstalacao", "qiaObterRanking",
       "qiaMotorManual", "qiaSolicitarReteste", "qiaDefinirOverrideMotor",
-      "qiaPausarAutomacao", "qiaAtivarAutomacao", "qiaExecutarRodada",
+      "qiaPausarAutomacao", "qiaPararClassificacao", "qiaResetarQualificacao",
+      "qiaAtivarAutomacao", "qiaExecutarRodada",
       "qiaSalvarCredencialProvedor", "qiaExportarDiagnostico",
       "qiaObterPromptRelato", "qiaSalvarPromptRelato"
     ]);
@@ -508,7 +509,7 @@
       if (ACOES_MULTI_IA_METATRON_.indexOf(a) >= 0) return limitesMultiIA[a];
       if (ACOES_QIA_METATRON_.indexOf(a) >= 0) {
         if (a === "qiaExecutarRodada") return 330000;
-        if (a === "qiaInicializar" || a === "qiaAtivarAutomacao") return 150000;
+        if (a === "qiaInicializar" || a === "qiaAtivarAutomacao" || a === "qiaResetarQualificacao") return 180000;
         if (a === "qiaExportarDiagnostico") return 150000;
         if (a === "qiaObterPainel" || a === "qiaObterRanking") return 90000;
         return 60000;
