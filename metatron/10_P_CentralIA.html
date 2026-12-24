@@ -1,14 +1,14 @@
-<!-- METATRON | 10_P_CentralIA.html | V8
+<!-- METATRON | 10_P_CentralIA.html | V9
      Fragmento GitHub Pages. Requer 01_P_Painel com:
        metatronChamarQIA_(acao,payload) -> Promise (sessão autenticada, mesmas
        proteções do transporte Multi-IA; não recebe token do fragmento);
        temSessaoMultiIAMetatron_(), obterGeracaoSessaoMetatron_(), usuarioEhAdmin.
      Navegação: prepararTelaCentralIA(); saída/logout: limparSessaoCentralIA_().
-     Requer 01 V7 / 10 V8 / 09 V18 / 03 V19.
-     Inclui: avaliação única (RELATO_COMPLETO / MED-01), 3 grupos + Stand-by,
-     coluna de posição 01, 02..., botões diretos Subir/Descer/Testar primeiro,
-     Detalhes/Retestar, toggle individual, override manual, Parar classificação,
-     Zerar notas e barra de progresso/telemetria.
+     Requer 01 V7 / 10 V8+ / 09 V18 / 03 V19.
+     Inclui: avaliação única (RELATO_COMPLETO / MED-01), seletor suspenso de
+     lote (6, 9, 12... até o total disponível), escopo de teste (Todos, Não
+     testados, Já testados, Com falha, Grupo 1/2/3/Stand-by), coluna 01/02...,
+     botões Subir/Descer/1º Teste, Parar classificação e Zerar notas.
 -->
 <style>
   #view-central-ia { color:#27302e; }
@@ -36,6 +36,7 @@
   #view-central-ia .qia-metric span {display:block;margin-top:7px;color:#68736f;font-size:.73rem;line-height:1.3;}
   #view-central-ia .qia-budget {display:block;height:5px;margin-top:9px;border-radius:6px;background:#ebeee8;overflow:hidden;}
   #view-central-ia .qia-budget i {display:block;height:100%;background:#aa8c4d;width:0%;transition:width .2s;}
+  #view-central-ia .qia-batch-bar {display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:10px;margin-top:12px;padding:11px 13px;border:1px solid #e2e6df;border-radius:9px;background:#fafbf8;align-items:end;}
   #view-central-ia .qia-progress-box {margin-top:12px;padding:12px 14px;border:1px solid #dde4de;border-radius:9px;background:#f8faf8;display:grid;gap:8px;}
   #view-central-ia .qia-progress-track {height:9px;width:100%;background:#e4e9e4;border-radius:999px;overflow:hidden;}
   #view-central-ia .qia-progress-fill {height:100%;width:0%;background:#164637;transition:width .25s ease;}
@@ -103,13 +104,13 @@
   #view-central-ia .qia-check input {width:auto!important;margin:2px 0 0!important;}
   #view-central-ia .qia-provider-form {display:grid;gap:9px;background:#f9faf7;padding:12px;border-radius:7px;}
   @media(max-width:1000px) {
-    #view-central-ia .qia-overview,#view-central-ia .qia-filters {grid-template-columns:repeat(2,minmax(0,1fr));}
+    #view-central-ia .qia-overview,#view-central-ia .qia-filters,#view-central-ia .qia-batch-bar {grid-template-columns:repeat(2,minmax(0,1fr));}
     #view-central-ia .qia-settings-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
     #view-central-ia .qia-detail-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media(max-width:580px) {
     #view-central-ia .qia-card {padding:13px;}
-    #view-central-ia .qia-provider-grid,#view-central-ia .qia-settings-grid,#view-central-ia .qia-filters {grid-template-columns:1fr;}
+    #view-central-ia .qia-provider-grid,#view-central-ia .qia-settings-grid,#view-central-ia .qia-filters,#view-central-ia .qia-batch-bar {grid-template-columns:1fr;}
     #view-central-ia .qia-head h1 {font-size:1.5rem;}
     #view-central-ia .qia-metric {padding:11px;}
     #view-central-ia .qia-metric strong {font-size:1.35rem;}
@@ -120,7 +121,7 @@
     <header class="qia-head">
       <div>
         <h1>Central de IA</h1>
-        <p>Avaliação única em chamada única (caso MED-01), 3 grupos + Stand-by e controle manual de prioridade.</p>
+        <p>Avaliação única em chamada única (caso MED-01), 3 grupos + Stand-by e controle manual de lotes.</p>
       </div>
       <div class="qia-actions">
         <button type="button" class="qia-btn" id="qiaUiRecarregar">Atualizar dados</button>
@@ -145,6 +146,34 @@
             <button type="button" class="qia-btn primary" id="qiaUiAtivar" disabled>Ativar automação</button>
             <button type="button" class="qia-btn" id="qiaUiPausar" disabled>Pausar automação</button>
             <button type="button" class="qia-btn stop" id="qiaUiPararClassificacao">Parar classificação</button>
+          </div>
+        </div>
+        <div class="qia-batch-bar">
+          <div class="qia-field">
+            <label for="qiaUiEscopoLote">Quem entra no teste</label>
+            <select id="qiaUiEscopoLote">
+              <option value="TODOS">Todos os elegíveis (fila padrão)</option>
+              <option value="NAO_TESTADOS">Apenas não testados (sem benchmark)</option>
+              <option value="JA_TESTADOS">Apenas já testados (reavaliar)</option>
+              <option value="COM_FALHA">Apenas com falha / bloqueio / truncado</option>
+              <option value="GRUPO_1">Grupo 1 — Integral (Principal)</option>
+              <option value="GRUPO_2">Grupo 2 — Revisão e Nuances</option>
+              <option value="GRUPO_3">Grupo 3 — Triagem e Contingência</option>
+              <option value="STAND_BY">Stand-by (forçado)</option>
+            </select>
+          </div>
+          <div class="qia-field">
+            <label for="qiaUiTamanhoLote">Tamanho do lote (múltiplos de 3)</label>
+            <select id="qiaUiTamanhoLote">
+              <option value="6">6 motores</option>
+            </select>
+          </div>
+          <div class="qia-field">
+            <label for="qiaUiDestinoReset">Ao zerar notas, enviar para</label>
+            <select id="qiaUiDestinoReset">
+              <option value="GRUPO_3">Grupo 3 (pronto p/ rodar)</option>
+              <option value="STAND_BY">Stand-by (aguardando)</option>
+            </select>
           </div>
         </div>
         <div class="qia-progress-box" id="qiaUiProgressoBox">
@@ -175,7 +204,7 @@
       </div>
       <section id="qiaUiMotores" class="qia-card" role="tabpanel" aria-labelledby="qiaUiTabMotores">
         <div class="qia-title"><h2>Ranking de motores (Relato completo)</h2><span id="qiaUiRankingNota" class="qia-muted"></span></div>
-        <p class="qia-muted">Nota única baseada na chamada completa (<strong>MED-01</strong>). Use <strong>Subir / Descer</strong> para mover de grupo, <strong>1º Teste</strong> para furar a fila ou <strong>Detalhes</strong> para override avançado.</p>
+        <p class="qia-muted">Nota única baseada na chamada completa (<strong>MED-01</strong>). Use <strong>▲ / ▼</strong> para mover de grupo, <strong>1º Teste</strong> para furar a fila ou <strong>Detalhes</strong> para override avançado.</p>
         <div class="qia-group-bar" role="group" aria-label="Grupos de motores">
           <button type="button" class="qia-group-btn" data-qia-grupo="" aria-pressed="true">Todos</button>
           <button type="button" class="qia-group-btn" data-qia-grupo="1" aria-pressed="false">Grupo 1 — Integral (Principal)</button>
@@ -337,10 +366,7 @@
   function cred(p){return objeto(p.credencial);}
   function editar(){return permitido()&&!!dados&&!busy&&!precisaAtualizar;}
   function grupoMotor(m){const g=num(m&&m.grupo);return (g===0||g===1||g===2||g===3)?g:3;}
-  function notaUnicaMotor(m){
-    const fs=arr(m&&m.funcoes);
-    return fs.find(f=>f.funcao==="RELATO_COMPLETO")||fs[0]||{};
-  }
+  function notaUnicaMotor(m){const fs=arr(m&&m.funcoes);return fs.find(f=>f.funcao==="RELATO_COMPLETO")||fs[0]||{};}
   function statusMotor(m,f){
     if(m.presente!==true)return "FORA_CATALOGO";
     if(m.ativoManual!==true)return "DESATIVADO_MANUAL";
@@ -349,6 +375,49 @@
     const p=prov(m.provedor),c=cred(p);
     if(p.id!=="ollama"&&c.planoGratuitoConfirmado!==true)return "CREDENCIAL_PENDENTE";
     return f.estado||m.estado||"EM_QUALIFICACAO";
+  }
+  function jaTestadoMED01_(m){
+    const f=notaUnicaMotor(m);
+    return Number(f.avaliacoesValidas||0)>0||Number(m.ultimoBenchmarkEm||0)>0;
+  }
+  function comFalhaMotor_(m){
+    const cod=String(m.ultimoCodigo||"");
+    const st=statusMotor(m,notaUnicaMotor(m));
+    return ["COTA","TIMEOUT","INDISPONIVEL","MODELO_INDISPONIVEL","SAIDA_TRUNCADA","JSON_INVALIDO","HTTP","REDE"].includes(cod)
+      ||["REPROVADO_QUALIDADE","QUARENTENA","BLOQUEADO_PRECONDICAO"].includes(st);
+  }
+  function motoresPorEscopo_(escopo){
+    const ativos=listaMotores().filter(m=>m.presente===true&&m.ativoManual===true);
+    if(escopo==="NAO_TESTADOS")return ativos.filter(m=>!jaTestadoMED01_(m));
+    if(escopo==="JA_TESTADOS")return ativos.filter(m=>jaTestadoMED01_(m));
+    if(escopo==="COM_FALHA")return ativos.filter(m=>comFalhaMotor_(m));
+    if(escopo==="GRUPO_1")return ativos.filter(m=>grupoMotor(m)===1);
+    if(escopo==="GRUPO_2")return ativos.filter(m=>grupoMotor(m)===2);
+    if(escopo==="GRUPO_3")return ativos.filter(m=>grupoMotor(m)===3);
+    if(escopo==="STAND_BY")return ativos.filter(m=>grupoMotor(m)===0);
+    return ativos.filter(m=>grupoMotor(m)!==0);
+  }
+  function popularSeletorLote_(){
+    const sel=el("qiaUiTamanhoLote");
+    if(!sel)return;
+    const escopo=el("qiaUiEscopoLote")?el("qiaUiEscopoLote").value:"TODOS";
+    const totalDisp=motoresPorEscopo_(escopo).length;
+    const anterior=Number(sel.value)||6;
+    const opcoes=[];
+    if(totalDisp<=6){
+      opcoes.push(Math.max(1,totalDisp||6));
+    }else{
+      for(let v=6;v<totalDisp;v+=3)opcoes.push(v);
+      opcoes.push(totalDisp);
+    }
+    sel.replaceChildren();
+    opcoes.forEach(v=>{
+      const label=v===totalDisp?("Todos disponíveis ("+v+")"):(v+" motores");
+      sel.append(new Option(label,String(v)));
+    });
+    const escolhido=opcoes.includes(anterior)?anterior:opcoes[0];
+    sel.value=String(escolhido);
+    loteAlvo=escolhido;
   }
   function candidatos(){
     return new Set(listaMotores().filter(m=>grupoMotor(m)!==0&&["EXCELENTE","QUALIFICADO"].includes(statusMotor(m,notaUnicaMotor(m))))
@@ -373,16 +442,18 @@
   }
   function iniciarProgressoRodada_(alvo){
     pararTimerProgresso_();
-    inicioOperacaoMs=Date.now();loteAlvo=Number(alvo)||6;
-    const prio=listaMotores().find(m=>m.presente&&m.ativoManual!==false&&m.prioridadeTesteManual===true)
-      ||listaMotores().find(m=>m.presente&&m.ativoManual!==false)||{};
+    inicioOperacaoMs=Date.now();
+    loteAlvo=Math.max(1,Number(alvo)||6);
+    const escopo=el("qiaUiEscopoLote")?el("qiaUiEscopoLote").value:"TODOS";
+    const pool=motoresPorEscopo_(escopo);
+    const prio=pool.find(m=>m.prioridadeTesteManual===true)||pool[0]||{};
     function tick(){
       const seg=Math.max(0,Math.floor((Date.now()-inicioOperacaoMs)/1000));
       const passo=Math.min(loteAlvo,Math.max(1,Math.floor(seg/12)+1));
       const pct=Math.min(92,(passo/loteAlvo)*92);
       const nomeMotor=prio.modelo?((prio.provedor||"")+" / "+prio.modelo):"selecionando motor";
       atualizarProgresso_(true,"Executando lote MED-01 ("+passo+" de "+loteAlvo+")",pct,
-        "Motor em análise: "+nomeMotor+" · Lote: "+passo+"/"+loteAlvo+" · Tempo decorrido: "+seg+"s",prio.id||"");
+        "Motor em análise: "+nomeMotor+" · Escopo: "+escopo+" · Lote: "+passo+"/"+loteAlvo+" · Tempo: "+seg+"s",prio.id||"");
       if(dados)renderTabela();
     }
     tick();timerProgresso=setInterval(tick,1000);
@@ -405,6 +476,9 @@
     el("qiaUiRodada").disabled=!pode||cp.automacaoLiberada!==true||cfg.ativa!==true||dirty||promptDirty;
     el("qiaUiPausar").disabled=!pode||cfg.ativa!==true;
     el("qiaUiPararClassificacao").disabled=!permitido()||busy;
+    if(el("qiaUiEscopoLote"))el("qiaUiEscopoLote").disabled=!pode||dirty||promptDirty;
+    if(el("qiaUiTamanhoLote"))el("qiaUiTamanhoLote").disabled=!pode||dirty||promptDirty;
+    if(el("qiaUiDestinoReset"))el("qiaUiDestinoReset").disabled=!pode||cfg.ativa===true||dirty||promptDirty;
     el("qiaUiCamposConfig").disabled=!pode||cfg.ativa===true;
     if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").disabled=!pode||cfg.ativa===true;
     el("qiaUiSalvarConfig").disabled=!pode||!dirty||cfg.ativa===true;
@@ -436,11 +510,13 @@
     if(cp.automacaoLiberada!==true)avisos.push("Testes periódicos indisponíveis nesta versão.");
     else if(!cfg.ativa&&!instalacoesProntas())avisos.push("Habilite ao menos uma instalação e confirme a gratuidade para ativar os testes.");
     texto("qiaUiAviso",avisos.join(" ")||"Avaliação única ativa no caso MED-01 (sem divisão em 3 etapas).");
-    const totalCand=candidatos();
-    texto("qiaUiFilaResumo","Relato completo (MED-01): "+totalCand+" motor(es) elegível(is) no topo.");
+    const naoTest=motoresPorEscopo_("NAO_TESTADOS").length;
+    const jaTest=motoresPorEscopo_("JA_TESTADOS").length;
+    const falhas=motoresPorEscopo_("COM_FALHA").length;
+    texto("qiaUiFilaResumo","Qualificados: "+candidatos()+" · Não testados: "+naoTest+" · Já testados: "+jaTest+" · Com falha: "+falhas);
     texto("qiaUiTotal",inteiro(m.filter(x=>x.presente).length));
     texto("qiaUiHistorico",inteiro(m.length)+" registros de motores e revisões");
-    texto("qiaUiQualificados",inteiro(totalCand));
+    texto("qiaUiQualificados",inteiro(candidatos()));
     texto("qiaUiInstalacoes",i.filter(x=>x.habilitada).length+" / "+i.length);
     texto("qiaUiProvedoresContagem",p.filter(x=>x.adaptadorDisponivel).length+" adaptadores disponíveis");
     const dia=new Date().toISOString().slice(0,10),usadas=cfg.diaUTC===dia?num(cfg.operacoesDia):0,semTeto=cfg.bancadaContinua===true;
@@ -609,6 +685,7 @@
     p.replaceChildren(new Option("Todos",""));
     listaProv().forEach(x=>p.append(new Option(x.nome||x.id,x.id)));
     p.value=Array.from(p.options).some(o=>o.value===valor)?valor:"";
+    popularSeletorLote_();
     renderTabela();renderProvedores();renderConfig();atualizarBotoes();
     el("qiaUiConteudo").hidden=false;el("qiaUiRestrito").hidden=true;
   }
@@ -675,7 +752,8 @@
     const acaoLivre=(acao==="qiaPararClassificacao"||acao==="qiaPausarAutomacao");
     if(!acaoLivre&&!editar())return;
     const id=++seq,g=geracao();busy=true;atualizarBotoes();
-    if(acao==="qiaExecutarRodada")iniciarProgressoRodada_(6);
+    const alvo=payload&&payload.maxOperacoes?Number(payload.maxOperacoes):loteAlvo;
+    if(acao==="qiaExecutarRodada")iniciarProgressoRodada_(alvo);
     else atualizarProgresso_(true,"Aplicando alteração na Central de IA",40,"","");
     let confirmou=false;
     try{
@@ -703,14 +781,28 @@
   TABS.forEach((a,i)=>{const b=el(a[0]);b.addEventListener("click",()=>escolherAba(i,false));});
   root.querySelectorAll(".qia-group-btn").forEach(b=>b.addEventListener("click",()=>{el("qiaUiFiltroGrupo").value=b.getAttribute("data-qia-grupo")||"";pagina=0;detalhe="";renderTabela();}));
   ["qiaUiFiltroGrupo","qiaUiFiltroProvedor","qiaUiFiltroEstado","qiaUiBusca"].forEach(id=>el(id).addEventListener(id==="qiaUiBusca"?"input":"change",()=>{pagina=0;detalhe="";renderTabela();}));
+  if(el("qiaUiEscopoLote"))el("qiaUiEscopoLote").addEventListener("change",()=>{popularSeletorLote_();mostrarTopo();});
+  if(el("qiaUiTamanhoLote"))el("qiaUiTamanhoLote").addEventListener("change",()=>{loteAlvo=Number(el("qiaUiTamanhoLote").value)||6;});
   el("qiaUiAnterior").addEventListener("click",()=>{pagina=Math.max(0,pagina-1);detalhe="";renderTabela();});
   el("qiaUiProxima").addEventListener("click",()=>{pagina++;detalhe="";renderTabela();});
   el("qiaUiRecarregar").addEventListener("click",recarregar);
   el("qiaUiBaixarDiagnostico").addEventListener("click",baixarDiagnostico);
-  el("qiaUiResetarNotas").addEventListener("click",()=>{if(editar()&&ctx().ativa!==true&&window.confirm("Zerar todas as notas e reclassificar do zero no caso MED-01?"))mutar("qiaResetarQualificacao",{},"Notas zeradas.");});
+  el("qiaUiResetarNotas").addEventListener("click",()=>{
+    if(!editar()||ctx().ativa===true)return;
+    const destino=el("qiaUiDestinoReset")?el("qiaUiDestinoReset").value:"GRUPO_3";
+    const msg=destino==="STAND_BY"
+      ?"Zerar todas as notas e enviar os motores para Stand-by?"
+      :"Zerar todas as notas e reclassificar do zero no Grupo 3 (MED-01)?";
+    if(window.confirm(msg))mutar("qiaResetarQualificacao",{destino:destino},"Notas zeradas.");
+  });
   el("qiaUiInicializar").addEventListener("click",()=>mutar("qiaInicializar",{},"Estrutura preparada."));
   el("qiaUiAtivar").addEventListener("click",()=>{if(editar()&&cap().automacaoLiberada===true&&window.confirm("Ativar os testes automáticos (MED-01)?"))mutar("qiaAtivarAutomacao",{},"Automação ativada.");});
-  el("qiaUiRodada").addEventListener("click",()=>{if(cap().automacaoLiberada===true&&ctx().ativa===true)mutar("qiaExecutarRodada",{},"Lote processado.");});
+  el("qiaUiRodada").addEventListener("click",()=>{
+    if(cap().automacaoLiberada!==true||ctx().ativa!==true)return;
+    const escopo=el("qiaUiEscopoLote")?el("qiaUiEscopoLote").value:"TODOS";
+    const maxOp=Number(el("qiaUiTamanhoLote")&&el("qiaUiTamanhoLote").value)||6;
+    mutar("qiaExecutarRodada",{escopo:escopo,maxOperacoes:maxOp},"Lote processado.");
+  });
   el("qiaUiPausar").addEventListener("click",()=>{if(ctx().ativa===true&&window.confirm("Pausar novos testes automáticos?"))mutar("qiaPausarAutomacao",{},"Automação pausada.");});
   el("qiaUiPararClassificacao").addEventListener("click",()=>{if(window.confirm("Parar a classificação imediatamente e liberar o bloqueio de rodada?"))mutar("qiaPararClassificacao",{},"Classificação interrompida.");});
   el("qiaUiNovaInstalacao").addEventListener("submit",ev=>{ev.preventDefault();const a=el("qiaUiApelido").value.trim();if(/^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$/.test(a))mutar("qiaCadastrarInstalacao",{provedor:"ollama",apelido:a},"Registro criado.");});
