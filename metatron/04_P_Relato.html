@@ -1,4 +1,4 @@
-<!-- METATRON | 04_P_Relato.html | V2 Central de IA automática | 23/12/2026 -->
+<!-- METATRON | 04_P_Relato.html | V3 Central de IA chamada única | 24/12/2026 -->
 <!-- ==============================================================
      TELA 2: BREVE RELATO INTELIGENTE (04_P_Relato.html)
      ============================================================== -->
@@ -1336,6 +1336,7 @@
   function relatoMiaTerminal_(j) { return !!j && (j.estado === 'CONCLUIDO' || j.estado === 'CANCELADO'); }
   function relatoMiaAtivoLocal_() { return !!relatoMiaId_ && !relatoMiaTerminal_(relatoMiaJob_); }
   function relatoMiaTesteResultado_() { return !!ultimoResultadoRelatoIA_; }
+  function relatoMiaVersaoSuportada_(j) { return !!j && (j.versaoFluxo === 18 || j.versaoFluxo === 17); }
 
   function relatoMiaNovoUUID_() {
     if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('O navegador não permite gerar um identificador seguro.');
@@ -1389,7 +1390,7 @@
     if (abrir) abrir.disabled = bloqueado || pendente || relatoMiaConsultaInicial_;
     const atualizar = relatoMiaEl_('relatoMiaAtualizar');
     if (atualizar) atualizar.disabled = relatoMiaConsultaInicial_ || bloqueado;
-    relatoMiaVisivel_('relatoMiaRetomar', pendente && !relatoMiaEmCurso_ && !relatoMiaCancelando_ && (!relatoMiaJob_ || relatoMiaJob_.versaoFluxo === 17), 'inline-block');
+    relatoMiaVisivel_('relatoMiaRetomar', pendente && !relatoMiaEmCurso_ && !relatoMiaCancelando_ && (!relatoMiaJob_ || relatoMiaVersaoSuportada_(relatoMiaJob_)), 'inline-block');
     relatoMiaVisivel_('relatoMiaPausar', pendente && relatoMiaEmCurso_ && !relatoMiaCancelando_, 'inline-block');
     alternarBotaoCancelarRelatoIA_((pendente && !relatoMiaCancelando_ && !relatoMiaCriacao_) || (!relatoMiaId_ && geracaoRelatoEmAndamento_));
     const revisar = relatoMiaEl_('btnRevisarRelatoDocs'), salvar = relatoMiaEl_('btnSalvarRelatoDrive');
@@ -1521,7 +1522,23 @@
   }
   function relatoMiaAplicarStatusCentral_(res){
     const d=res&&res.dados;
-    if(!res||res.sucesso!==true||!d||d.modoFila!=='CENTRAL_AUTOMATICA'||d.ativa!==true||d.somenteDadosFicticios!==true||d.dadosReaisLiberados!==false||d.versaoFluxo!==17||!d.motoresPorFuncao||typeof d.pronto!=='boolean') throw new Error('Central integrada indisponível.');
+    if(!res||res.sucesso!==true||!d||d.ativa!==true||d.somenteDadosFicticios!==true||d.dadosReaisLiberados!==false||!d.motoresPorFuncao||typeof d.pronto!=='boolean') throw new Error('Central integrada indisponível.');
+
+    if (d.modoFila === 'CENTRAL_UNICA' || d.versaoFluxo === 18) {
+      const qtdUnico = Number(d.motoresPorFuncao.RELATO_COMPLETO);
+      if (!Number.isSafeInteger(qtdUnico) || qtdUnico < 0) throw new Error('Ranking indisponível.');
+      relatoMiaModo_='CENTRAL';
+      relatoMiaPronto_=d.pronto===true&&qtdUnico>0;
+      relatoMiaTexto_('relatoMiaModo',relatoMiaPronto_?'Disponível · chamada única':'Aguardando qualificação');
+      relatoMiaTexto_('relatoMiaFuncoes','Candidatos disponíveis — Relato completo: '+qtdUnico+'.');
+      relatoMiaTexto_('relatoMiaDescricao',(relatoMiaPronto_?'Seleção automática em chamada única pelo ranking. O servidor revalida o candidato antes do envio.':'A geração está bloqueada até haver candidato elegível para relato completo. Consulte a Central de IA.')+' Automação de testes: '+(d.automacaoAtiva===true?'ativa':'pausada')+'. Use exclusivamente dados fictícios.');
+      relatoMiaVisivel_('relatoMiaConfirmacaoBox',true,'flex');
+      if(!relatoMiaPronto_) relatoMiaEl_('relatoMiaConfirmacao').checked=false;
+      relatoMiaAtualizarBotoes_();
+      return relatoMiaPronto_;
+    }
+
+    if (d.modoFila !== 'CENTRAL_AUTOMATICA' || d.versaoFluxo !== 17) throw new Error('Central integrada indisponível.');
     const contagens=RELATO_FUNCOES_CENTRAL_.map(f=>d.motoresPorFuncao[f]);
     if(contagens.some(n=>!Number.isSafeInteger(n)||n<0)) throw new Error('Ranking indisponível.');
     relatoMiaModo_='CENTRAL';
@@ -1595,7 +1612,7 @@
       aoAbrirBreveRelatoMultiIA_();
       return;
     }
-    if (relatoMiaJob_.versaoFluxo !== 17) {
+    if (!relatoMiaVersaoSuportada_(relatoMiaJob_)) {
       relatoMiaPausadoLocal_ = true;
       relatoMiaFinalizarAcompanhamento_('Pausado','Trabalho de versão anterior. É possível cancelar ou consultar o histórico; para continuar, inicie um novo teste integral na Central.','err');
       return;
@@ -1611,7 +1628,7 @@
       return;
     }
     if (relatoMiaJob_.proximaAcao === 'CONSULTAR' || relatoMiaJob_.proximaAcao === 'PROCESSAR') {
-      relatoMiaStatus_('loading', relatoMiaJob_.mensagem || 'Processando a próxima etapa da fila automática da Central...');
+      relatoMiaStatus_('loading', relatoMiaJob_.mensagem || 'Processando a chamada única na Central...');
       relatoMiaAgendar_(relatoMiaJob_.proximaAcao, relatoMiaJob_.proximaAcao === 'CONSULTAR' ? (relatoMiaJob_.aguardarMs || 2000) : 350, token, sessao);
       return;
     }
@@ -1634,8 +1651,6 @@
         if(relatoMiaVigente_(token,sessao))relatoMiaPararMonitor_();
       }
       if (!relatoMiaVigente_(token,sessao)) return;
-      // Resposta de criação perdida: só reenvia a MESMA solicitação com o MESMO UUID,
-      // mediante retomada explícita do usuário, nunca cria um segundo trabalho.
       if (acao === 'INICIAR' && (!res || !res.sucesso)) {
         if(res && res.sucesso===false && ['FILA_VAZIA','VALIDACAO','PRIVACIDADE','LIMITE_EXECUCAO'].includes(res.codigoErro)){
           relatoMiaDesvincular_();pararTimerRelato_('Não iniciado');relatoMiaStatus_('err',res.erro||'A Central não iniciou o teste.');relatoMiaAtualizarBotoes_();aoAbrirBreveRelatoMultiIA_();return;
@@ -1675,9 +1690,7 @@
   }
 
   function retomarTrabalhoRelatoMultiIA_() {
-    if (relatoMiaEmCurso_ || relatoMiaCancelando_ || relatoDocOperacao_ || !relatoMiaAtivoLocal_() || (relatoMiaJob_ && relatoMiaJob_.versaoFluxo !== 17)) return;
-    // Quando a criação não foi confirmada, a tentativa idempotente utiliza o mesmo texto e ID.
-    // Caso exista job confirmado, sempre consulta antes de seguir (salvo retomada manual da fila).
+    if (relatoMiaEmCurso_ || relatoMiaCancelando_ || relatoDocOperacao_ || !relatoMiaAtivoLocal_() || (relatoMiaJob_ && !relatoMiaVersaoSuportada_(relatoMiaJob_))) return;
     const acao = relatoMiaCriacao_ ? 'INICIAR' : relatoMiaJob_ && relatoMiaJob_.proximaAcao === 'RETOMAR_MANUAL' ? 'REINICIAR' : 'CONSULTAR';
     relatoMiaIniciarAcompanhamento_(acao);
   }
@@ -1727,7 +1740,6 @@
   }
 
   function limparSessaoMultiIARelato_() {
-    // Hook do painel: não cancela trabalhos persistidos, nem age com credenciais antigas.
     relatoMiaDesvincular_();
     ++relatoMiaConsultaSeq_;
     relatoMiaConsultaInicial_ = false;
@@ -1743,7 +1755,6 @@
     if(sel) sel.textContent = '';
     const check = relatoMiaEl_('relatoMiaConfirmacao');
     if(check) check.checked = false;
-    // Limpa toda a interface, inclusive dados do atendimento, sem apagar documentos no Drive.
     docIdRascunhoRelato_ = ''; urlRascunhoRelato_ = '';
     reiniciarTelaBreveRelato(true);
   }
@@ -1751,7 +1762,7 @@
   async function processarRelatoIA() {
     if (geracaoRelatoEmAndamento_ || transcricaoAudioEmAndamento_ || relatoDocOperacao_ || relatoMiaAtivoLocal_() || relatoMiaConsultaInicial_) return;
     if (!relatoMiaSessaoValida_()) { relatoMiaStatus_('err','Entre novamente no METATRON para consultar a Central.'); return; }
-    if (!relatoMiaPronto_) { relatoMiaStatus_('err','A Central ainda não possui candidatos disponíveis em todas as funções. Atualize os dados.'); return; }
+    if (!relatoMiaPronto_) { relatoMiaStatus_('err','A Central ainda não possui candidatos disponíveis para relato completo. Atualize os dados.'); return; }
     const texto = relatoMiaEl_('transcricaoInput').value;
     if (!texto.trim()) { relatoMiaStatus_('err','Cole a transcrição antes de gerar o Breve Relato.'); return; }
     if (!relatoMiaEl_('relatoMiaConfirmacao').checked) { relatoMiaStatus_('err','Confirme que a transcrição contém somente dados fictícios.'); return; }
