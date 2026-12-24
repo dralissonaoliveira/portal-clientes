@@ -22,7 +22,7 @@
   #view-central-ia .qia-btn.primary:hover:not(:disabled){background:#235b49!important;}
   #view-central-ia .qia-btn.danger {color:#a13e36!important;border-color:#ebd1cd!important;background:#fff9f7!important;}
   #view-central-ia .qia-btn:disabled {opacity:.53;cursor:not-allowed;}
-  #view-central-ia button:focus-visible,#view-central-ia input:focus-visible,#view-central-ia select:focus-visible {outline:2px solid #a47c34;outline-offset:2px;}
+  #view-central-ia button:focus-visible,#view-central-ia input:focus-visible,#view-central-ia select:focus-visible,#view-central-ia textarea:focus-visible {outline:2px solid #a47c34;outline-offset:2px;}
   #view-central-ia .qia-card {background:#fff;border:1px solid #dedfd7;border-radius:11px;padding:18px;min-width:0;box-shadow:0 2px 7px #1f2e2908;}
   #view-central-ia .qia-overview {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
   #view-central-ia .qia-metric {background:#fff;border:1px solid #dedfd7;border-radius:9px;padding:15px 16px;min-width:0;}
@@ -50,6 +50,7 @@
   #view-central-ia .qia-field {display:flex;flex-direction:column;gap:5px;min-width:0;}
   #view-central-ia .qia-field label,#view-central-ia .qia-label {font-size:.76rem;color:#3f5047;font-weight:650;margin:0;}
   #view-central-ia .qia-field input,#view-central-ia .qia-field select {min-width:0;width:100%;box-sizing:border-box;min-height:36px;margin:0!important;padding:8px 10px!important;font-size:.82rem!important;background:#fff!important;border:1px solid #d7ded8!important;border-radius:7px!important;color:#26352d!important;box-shadow:none!important;}
+  #view-central-ia .qia-prompt-textarea {width:100%;min-height:320px;box-sizing:border-box;margin:8px 0 0!important;padding:12px 14px!important;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.82rem!important;line-height:1.55;background:#fafbf8!important;border:1px solid #d7ded8!important;border-radius:8px!important;color:#26352d!important;resize:vertical;}
   #view-central-ia .qia-table-scroll {overflow-x:auto;border:1px solid #e5e7e1;border-radius:8px;margin-top:10px;}
   #view-central-ia table {width:100%;border-collapse:collapse;text-align:left;min-width:840px;font-size:.8rem;}
   #view-central-ia th {color:#64716a;background:#f7f8f5;text-transform:none;letter-spacing:0;font-size:.72rem;font-weight:700;padding:11px 10px;border-bottom:1px solid #e0e4dd;white-space:nowrap;}
@@ -143,6 +144,7 @@
         <button type="button" class="qia-tab" id="qiaUiTabMotores" role="tab" aria-selected="true" aria-controls="qiaUiMotores">Motores</button>
         <button type="button" class="qia-tab" id="qiaUiTabProvedores" role="tab" aria-selected="false" aria-controls="qiaUiProvedores" tabindex="-1">Provedores</button>
         <button type="button" class="qia-tab" id="qiaUiTabConfig" role="tab" aria-selected="false" aria-controls="qiaUiConfig" tabindex="-1">Configurações</button>
+        <button type="button" class="qia-tab" id="qiaUiTabPrompt" role="tab" aria-selected="false" aria-controls="qiaUiPrompt" tabindex="-1">Prompt</button>
       </div>
       <section id="qiaUiMotores" class="qia-card" role="tabpanel" aria-labelledby="qiaUiTabMotores">
         <div class="qia-title"><h2>Ranking de motores</h2><span id="qiaUiRankingNota" class="qia-muted"></span></div>
@@ -196,6 +198,24 @@
         </form>
         <p class="qia-formnotice" style="margin-top:14px;">Os limites de operações são internos e não representam as cotas ou preços dos provedores. A meta de tempo é indicativa; a qualidade prevalece. O tempo máximo é aplicado a cada tentativa, não ao relato inteiro. Avaliações vencidas, erros críticos e falhas recorrentes podem impedir a aprovação.</p>
       </section>
+      <section id="qiaUiPrompt" class="qia-card" role="tabpanel" aria-labelledby="qiaUiTabPrompt" hidden>
+        <div class="qia-title">
+          <h2>Prompt do Breve Relato (chamada única)</h2>
+          <span class="qia-pill" id="qiaUiPromptBadge">Padrão do sistema</span>
+        </div>
+        <p class="qia-muted">Edite aqui as instruções de redação usadas pela chamada única do Breve Relato sem mexer no código. O contrato JSON de saída continua sendo anexado automaticamente pelo servidor.</p>
+        <div class="qia-field" style="margin-top:12px;">
+          <label for="qiaUiPromptTexto">Instruções do prompt</label>
+          <textarea id="qiaUiPromptTexto" class="qia-prompt-textarea" maxlength="24000" placeholder="Cole ou edite o prompt do Breve Relato..."></textarea>
+        </div>
+        <div class="qia-statusline" style="margin-top:12px;">
+          <div class="qia-actions">
+            <button type="button" class="qia-btn primary" id="qiaUiSalvarPrompt" disabled>Salvar prompt</button>
+            <button type="button" class="qia-btn" id="qiaUiRestaurarPrompt" disabled>Restaurar padrão</button>
+          </div>
+          <span class="qia-muted" id="qiaUiPromptMeta">0 / 24.000 caracteres</span>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -245,8 +265,13 @@
     ]]
   ];
   const CAMPOS=GRUPOS.flatMap(g=>g[1]);
-  const TABS=[["qiaUiTabMotores","qiaUiMotores"],["qiaUiTabProvedores","qiaUiProvedores"],["qiaUiTabConfig","qiaUiConfig"]];
-  let dados=null,busy=false,precisaAtualizar=false,seq=0,dirty=false,pagina=0,detalhe="",aba=0;
+  const TABS=[
+    ["qiaUiTabMotores","qiaUiMotores"],
+    ["qiaUiTabProvedores","qiaUiProvedores"],
+    ["qiaUiTabConfig","qiaUiConfig"],
+    ["qiaUiTabPrompt","qiaUiPrompt"]
+  ];
+  let dados=null,promptDados=null,promptCarregado=false,busy=false,precisaAtualizar=false,seq=0,dirty=false,promptDirty=false,pagina=0,detalhe="",aba=0;
   const porPagina=15;
   const urlsDiagnostico=new Set();
   function admin(){return typeof usuarioEhAdmin!=="undefined"&&usuarioEhAdmin===true&&
@@ -294,28 +319,46 @@
   }
   function exportacaoPermitida(){return editar()&&cap().diagnosticoExportavel===true;}
 
+  function atualizarPromptMeta_(){
+    const ta=el("qiaUiPromptTexto");
+    const len=ta?ta.value.length:0;
+    const badge=el("qiaUiPromptBadge");
+    const pers=!!(promptDados&&promptDados.personalizado);
+    if(badge){
+      badge.className="qia-pill "+(pers?"ok":"");
+      badge.textContent=pers?"Personalizado no servidor":"Padrão do sistema";
+    }
+    const extra=promptDados&&promptDados.atualizadoEm?(" · Atualizado em "+data(promptDados.atualizadoEm)):"";
+    texto("qiaUiPromptMeta",len.toLocaleString("pt-BR")+" / 24.000 caracteres"+(promptDirty?" · Não salvo":extra));
+  }
+
   function atualizarBotoes(){
     const pode=editar(),cfg=ctx(),cp=cap();
     el("qiaUiRecarregar").disabled=!permitido()||busy;
     el("qiaUiBaixarDiagnostico").disabled=!exportacaoPermitida();
-    el("qiaUiInicializar").disabled=!pode||cfg.ativa===true||dirty;
+    el("qiaUiInicializar").disabled=!pode||cfg.ativa===true||dirty||promptDirty;
     texto("qiaUiInicializar",listaInst().length?"Sincronizar estrutura":"Preparar central");
-    el("qiaUiAtivar").disabled=!pode||cp.automacaoLiberada!==true||cfg.ativa===true||dirty||!instalacoesProntas();
-    el("qiaUiRodada").disabled=!pode||cp.automacaoLiberada!==true||cfg.ativa!==true||dirty;
+    el("qiaUiAtivar").disabled=!pode||cp.automacaoLiberada!==true||cfg.ativa===true||dirty||promptDirty||!instalacoesProntas();
+    el("qiaUiRodada").disabled=!pode||cp.automacaoLiberada!==true||cfg.ativa!==true||dirty||promptDirty;
     el("qiaUiPausar").disabled=!pode||cfg.ativa!==true;
     el("qiaUiCamposConfig").disabled=!pode||cfg.ativa===true;
     if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").disabled=!pode||cfg.ativa===true;
     el("qiaUiSalvarConfig").disabled=!pode||!dirty||cfg.ativa===true;
     el("qiaUiRestaurar").disabled=busy||!dados||!dirty;
-    el("qiaUiCadastrar").disabled=!pode||dirty||!listaInst().length;
+    const taPrompt=el("qiaUiPromptTexto");
+    if(taPrompt)taPrompt.disabled=!pode||cfg.ativa===true;
+    el("qiaUiSalvarPrompt").disabled=!pode||cfg.ativa===true||!promptDirty;
+    el("qiaUiRestaurarPrompt").disabled=!pode||cfg.ativa===true||!(promptDados&&promptDados.personalizado);
+    el("qiaUiCadastrar").disabled=!pode||dirty||promptDirty||!listaInst().length;
     el("qiaUiApelido").disabled=el("qiaUiCadastrar").disabled;
     texto("qiaUiConfigStatus",precisaAtualizar?"Atualize os dados antes de editar.":cfg.ativa===true?"Pause a automação antes de modificar as regras.":dirty?"Alterações ainda não salvas.":"Regras salvas no servidor.");
     root.setAttribute("aria-busy",busy?"true":"false");
-    root.querySelectorAll("[data-qia-mutate]").forEach(b=>{b.disabled=!pode||dirty||b.dataset.qiaIndisponivel==="1";});
-    root.querySelectorAll("[data-qia-input]").forEach(b=>{b.disabled=!pode||dirty||b.dataset.qiaIndisponivel==="1";});
+    root.querySelectorAll("[data-qia-mutate]").forEach(b=>{b.disabled=!pode||dirty||promptDirty||b.dataset.qiaIndisponivel==="1";});
+    root.querySelectorAll("[data-qia-input]").forEach(b=>{b.disabled=!pode||dirty||promptDirty||b.dataset.qiaIndisponivel==="1";});
+    atualizarPromptMeta_();
   }
-  function marcar(b,indisponivel){b.dataset.qiaMutate="1";b.dataset.qiaIndisponivel=indisponivel?"1":"0";b.disabled=!editar()||dirty||!!indisponivel;return b;}
-  function marcarInput(b,indisponivel){b.dataset.qiaInput="1";b.dataset.qiaIndisponivel=indisponivel?"1":"0";b.disabled=!editar()||dirty||!!indisponivel;return b;}
+  function marcar(b,indisponivel){b.dataset.qiaMutate="1";b.dataset.qiaIndisponivel=indisponivel?"1":"0";b.disabled=!editar()||dirty||promptDirty||!!indisponivel;return b;}
+  function marcarInput(b,indisponivel){b.dataset.qiaInput="1";b.dataset.qiaIndisponivel=indisponivel?"1":"0";b.disabled=!editar()||dirty||promptDirty||!!indisponivel;return b;}
   function mostrarTopo(){
     const cfg=ctx(),cp=cap(),m=listaMotores(),i=listaInst(),p=listaProv();
     const st=el("qiaUiAutomacaoEstado");
@@ -457,14 +500,14 @@
     a.append(save);
     if(c.planoGratuitoConfirmado===true){
       a.append(marcar(btn("Revogar gratuidade","",()=>{
-        if(!editar()||dirty||indisponivel||!window.confirm("Revogar a confirmação de gratuidade e bloquear o uso desta chave, mantendo-a cadastrada?"))return;
+        if(!editar()||dirty||promptDirty||indisponivel||!window.confirm("Revogar a confirmação de gratuidade e bloquear o uso desta chave, mantendo-a cadastrada?"))return;
         limparCampos();
         mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:{semFaturamento:false}},"Gratuidade revogada.");
       }),indisponivel));
     }
     if(c.temChaveConfigurada===true){
       a.append(marcar(btn("Remover chave","danger",()=>{
-        if(!editar()||dirty||indisponivel||!window.confirm("Remover a credencial? A instalação deixará de ser elegível e o histórico será preservado."))return;
+        if(!editar()||dirty||promptDirty||indisponivel||!window.confirm("Remover a credencial? A instalação deixará de ser elegível e o histórico será preservado."))return;
         limparCampos();
         mutar("qiaSalvarCredencialProvedor",{provedor:p.id,credencial:{remover:true}},"Credencial removida.");
       }),indisponivel));
@@ -472,7 +515,7 @@
     f.append(a);
     if(indisponivel)f.append(criar("p","qia-muted","Pause a automação e aguarde as execuções em curso antes de alterar credenciais."));
     f.addEventListener("submit",ev=>{
-      ev.preventDefault();if(!editar()||dirty||indisponivel||cap().credenciaisProvedoresLiberadas!==true||p.permiteConfigurarNestaVersao!==true)return;
+      ev.preventDefault();if(!editar()||dirty||promptDirty||indisponivel||cap().credenciaisProvedoresLiberadas!==true||p.permiteConfigurarNestaVersao!==true)return;
       if(!chk.checked){feedback("aviso","Confirme expressamente a condição de gratuidade antes de salvar.");return;}
       const key=chave.value.trim(),account=conta.value.trim();
       if((!c.temChaveConfigurada&&!key)||(key&&(key.length<12||key.length>4096||/\s|[\x00-\x1f\x7f]/.test(key)))){feedback("erro","Informe uma chave de API válida.");return;}
@@ -509,6 +552,14 @@
       section.append(grid);container.append(section);
     });dirty=false;
   }
+  function renderPrompt_(obj){
+    promptDados=obj&&typeof obj==="object"?obj:{texto:"",padrao:"",personalizado:false,atualizadoEm:""};
+    const ta=el("qiaUiPromptTexto");
+    if(ta)ta.value=String(promptDados.texto||"");
+    promptDirty=false;
+    promptCarregado=true;
+    atualizarPromptMeta_();
+  }
   function render(){
     const p=el("qiaUiFiltroProvedor"),valor=p.value;
     p.replaceChildren(new Option("Todos",""));
@@ -517,13 +568,41 @@
     renderTabela();renderProvedores();renderConfig();atualizarBotoes();
     el("qiaUiConteudo").hidden=false;el("qiaUiRestrito").hidden=true;
   }
+  async function carregarPromptSeNecessario_(forcar){
+    if(!permitido()||busy)return;
+    if(promptCarregado&&!forcar)return;
+    const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Carregando prompt do Breve Relato…");
+    try{
+      const r=await chamar("qiaObterPromptRelato",{});if(!vigente(id,g))return;
+      renderPrompt_(r.prompt);feedback("","");
+    }catch(e){
+      if(vigente(id,g))feedback("erro",mensagemErro(e));
+    }finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
+  }
+  async function salvarPrompt_(restaurarPadrao){
+    if(!editar()||ctx().ativa===true)return;
+    const ta=el("qiaUiPromptTexto");
+    if(!ta)return;
+    if(restaurarPadrao&&!window.confirm("Restaurar o prompt para o padrão do sistema?"))return;
+    const textoEnviar=restaurarPadrao?"":ta.value;
+    const id=++seq,g=geracao();busy=true;atualizarBotoes();
+    feedback("",restaurarPadrao?"Restaurando prompt padrão…":"Salvando prompt…");
+    try{
+      const r=await chamar("qiaSalvarPromptRelato",{prompt:textoEnviar});if(!vigente(id,g))return;
+      renderPrompt_(r.prompt);feedback("",r.mensagem||"Prompt atualizado.");
+    }catch(e){
+      if(vigente(id,g))feedback("erro",mensagemErro(e));
+    }finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
+  }
   function escolherAba(i,focus){
     if(!Number.isInteger(i)||i<0||i>=TABS.length)return;
     if(aba===1&&i!==1){
       root.querySelectorAll("[data-qia-secret]").forEach(x=>x.value="");
       root.querySelectorAll("[data-qia-confirm]").forEach(x=>x.checked=false);
     }
-    aba=i;TABS.forEach((a,n)=>{const b=el(a[0]);b.setAttribute("aria-selected",n===i?"true":"false");b.tabIndex=n===i?0:-1;el(a[1]).hidden=n!==i;});if(focus)el(TABS[i][0]).focus();
+    aba=i;TABS.forEach((a,n)=>{const b=el(a[0]);b.setAttribute("aria-selected",n===i?"true":"false");b.tabIndex=n===i?0:-1;el(a[1]).hidden=n!==i;});
+    if(focus)el(TABS[i][0]).focus();
+    if(i===3&&permitido()&&!busy&&!promptCarregado)carregarPromptSeNecessario_(false);
   }
   function mensagemErro(e){
     return e&&typeof e.message==="string"&&e.message.length<=250?e.message:"Não foi possível comunicar com o servidor.";
@@ -566,17 +645,22 @@
   }
   async function recarregar(){
     if(!permitido()||busy)return;
-    if(dirty&&!window.confirm("Descartar as alterações nas regras e atualizar os dados?"))return;
+    if((dirty||promptDirty)&&!window.confirm("Descartar as alterações não salvas e atualizar os dados?"))return;
     const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Carregando a Central de IA…");
     try{
       const d=await obter();if(!vigente(id,g))return;
-      dados=d;precisaAtualizar=false;detalhe="";pagina=0;render();feedback("","");
+      dados=d;precisaAtualizar=false;detalhe="";pagina=0;promptCarregado=false;promptDirty=false;render();
+      if(aba===3){
+        const rp=await chamar("qiaObterPromptRelato",{});if(!vigente(id,g))return;
+        renderPrompt_(rp.prompt);atualizarBotoes();
+      }
+      feedback("","");
     }catch(e){
       if(vigente(id,g)){precisaAtualizar=true;feedback("erro",mensagemErro(e));}
     }finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   async function mutar(acao,payload,sucesso){
-    if(!editar()||(dirty&&acao!=="qiaSalvarConfiguracao"&&acao!=="qiaPausarAutomacao"))return;
+    if(!editar()||((dirty||promptDirty)&&acao!=="qiaSalvarConfiguracao"&&acao!=="qiaPausarAutomacao"))return;
     const id=++seq,g=geracao();busy=true;atualizarBotoes();feedback("","Enviando solicitação ao servidor…");
     let confirmou=false;
     try{
@@ -594,16 +678,18 @@
     }finally{if(vigente(id,g)){busy=false;atualizarBotoes();}}
   }
   function limpar(){
-    seq++;dados=null;busy=false;precisaAtualizar=false;dirty=false;pagina=0;detalhe="";
+    seq++;dados=null;promptDados=null;promptCarregado=false;busy=false;precisaAtualizar=false;dirty=false;promptDirty=false;pagina=0;detalhe="";
     for(const url of urlsDiagnostico)liberarUrlDiagnostico(url);
     el("qiaUiConteudo").hidden=true;el("qiaUiRestrito").hidden=true;feedback("","");
     el("qiaUiTabela").replaceChildren();el("qiaUiProvedoresGrid").replaceChildren();el("qiaUiCamposConfig").replaceChildren();
     el("qiaUiApelido").value="";el("qiaUiBusca").value="";el("qiaUiFiltroEstado").value="";el("qiaUiFiltroProvedor").replaceChildren(new Option("Todos",""));
     el("qiaUiFuncao").value="REDATOR";
+    if(el("qiaUiPromptTexto"))el("qiaUiPromptTexto").value="";
     if(el("qiaUiBancadaContinua"))el("qiaUiBancadaContinua").checked=false;
     ["qiaUiTotal","qiaUiQualificados","qiaUiInstalacoes","qiaUiOrcamento"].forEach(id=>texto(id,"—"));
     ["qiaUiHistorico","qiaUiProvedoresContagem","qiaUiUltimaRodada","qiaUiAviso","qiaUiFilaResumo","qiaUiBenchmark","qiaUiRankingNota","qiaUiContagem","qiaUiPagina"].forEach(id=>texto(id,""));
     el("qiaUiOrcamentoBar").style.width="0%";texto("qiaUiAutomacaoEstado","Não consultada");texto("qiaUiBancadaBadge","Bancada contínua");
+    atualizarPromptMeta_();
     escolherAba(0,false);atualizarBotoes();
   }
   window.prepararTelaCentralIA=function(){
@@ -629,6 +715,13 @@
   el("qiaUiPausar").addEventListener("click",()=>{if(ctx().ativa===true&&window.confirm("Pausar novos testes automáticos? Uma chamada já iniciada poderá terminar."))mutar("qiaPausarAutomacao",{},"Automação pausada.");});
   el("qiaUiNovaInstalacao").addEventListener("submit",ev=>{ev.preventDefault();const a=el("qiaUiApelido").value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$/.test(a)){feedback("erro","Informe um apelido sem espaços ou caracteres especiais.");return;}mutar("qiaCadastrarInstalacao",{provedor:"ollama",apelido:a},"Registro criado; ponte ainda pendente.");});
   el("qiaUiRestaurar").addEventListener("click",()=>{if(!dados||busy)return;renderConfig();atualizarBotoes();});
+  el("qiaUiPromptTexto").addEventListener("input",()=>{
+    const base=promptDados?String(promptDados.texto||""):"";
+    promptDirty=el("qiaUiPromptTexto").value!==base;
+    atualizarBotoes();
+  });
+  el("qiaUiSalvarPrompt").addEventListener("click",()=>salvarPrompt_(false));
+  el("qiaUiRestaurarPrompt").addEventListener("click",()=>salvarPrompt_(true));
   el("qiaUiFormConfig").addEventListener("submit",ev=>{
     ev.preventDefault();if(!editar()||!dirty||ctx().ativa===true)return;
     const config={bancadaContinua:!!(el("qiaUiBancadaContinua")&&el("qiaUiBancadaContinua").checked)};
